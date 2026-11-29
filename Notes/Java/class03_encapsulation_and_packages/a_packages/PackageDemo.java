@@ -1,0 +1,41 @@
+package class03_encapsulation_and_packages.a_packages;
+
+// Importing classes from sub-packages
+//import class03_encapsulation_and_packages.a_packages.school.math.Teacher;
+//import class03_encapsulation_and_packages.a_packages.school.science.Teacher;
+
+// Since both classes are named "Teacher", we use fully qualified name for the second one
+
+//import class03_encapsulation_and_packages.a_packages.school.math.Teacher;
+/*
+a
+  b
+    c
+      d.txt
+ */
+//import class03_encapsulation_and_packages.a_packages.school.math.Teacher;
+//import class03_encapsulation_and_packages.a_packages.school.science.Teacher;
+
+
+import class03_encapsulation_and_packages.a_packages.school.math.Teacher;
+//import class03_encapsulation_and_packages.a_packages.school.science.Teacher;
+
+
+//class3.a_packages.PackageDemo
+public class PackageDemo {
+    public static void main(String[] args) {
+        // Using the imported math.Teacher directly
+        Teacher mathTeacher = new Teacher("Mr. Sharma");
+        mathTeacher.teach();
+
+        // Using fully qualified name for science.Teacher (to avoid name conflict)
+        class03_encapsulation_and_packages.a_packages.school.science.Teacher scienceTeacher =
+                new class03_encapsulation_and_packages.a_packages.school.science.Teacher("Ms. Gupta");
+
+
+        scienceTeacher.teach();
+
+        // Key takeaway: Two classes with the SAME name "Teacher" can exist
+        // in different packages without any conflict!
+    }
+}
