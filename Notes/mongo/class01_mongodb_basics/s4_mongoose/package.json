@@ -1,0 +1,9 @@
+{
+  "name": "mongoose-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "MongooseDemo.js",
+  "scripts": { "start": "node MongooseDemo.js" },
+  "dependencies": { "mongoose": "^8.0.0" }
+}

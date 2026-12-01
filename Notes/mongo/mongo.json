@@ -1,0 +1,42 @@
+{
+  "ongoing": false,
+  "weight": 6,
+  "title": "MongoDB & Mongoose",
+  "image": "../../assets/images/thumbnails/mongodb.webp",
+  "subtitle": "Learn NoSQL database design and querying with MongoDB",
+  "description": "Understand MongoDB fundamentals, data modeling, and practical usage with Mongoose for backend development.",
+  "category": "Development",
+  "navbar": [
+    {
+      "subheading": "Fundamentals",
+      "link": [
+        {
+          "type": "articles",
+          "url": "mongo-introduction",
+          "title": "Introduction to MongoDB"
+        },
+        {
+          "type": "articles",
+          "url": "mongo-data-modelling",
+          "title": "MongoDB Data Modelling and Performance"
+        }
+      ]
+    },
+    {
+      "subheading": "Practical Usage",
+      "link": [
+        {
+          "type": "articles",
+          "url": "mongo-cheatsheet",
+          "title": "MongoDB Cheatsheet"
+        },
+        {
+          "type": "articles",
+          "url": "mongo-mongoose-cheatsheet",
+          "title": "Mongoose Cheatsheet"
+        }
+      ]
+    }
+  ],
+  "status": "in-progress"
+}

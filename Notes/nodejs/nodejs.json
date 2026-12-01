@@ -1,0 +1,77 @@
+{
+  "ongoing": false,
+  "weight": 3,
+  "title": "Node.js",
+  "image": "../../assets/images/thumbnails/nodejs.webp",
+  "subtitle": "Learn server-side JavaScript and backend fundamentals",
+  "description": "A structured path to mastering Node.js from basics to scalability and performance.",
+  "category": "Development",
+  "navbar": [
+    {
+      "subheading": "Fundamentals",
+      "link": [
+        {
+          "type": "articles",
+          "url": "nodejs-introduction",
+          "title": "Introduction to Node.js"
+        },
+        {
+          "type": "articles",
+          "url": "nodejs-getting-started",
+          "title": "Getting Started"
+        },
+        {
+          "type": "articles",
+          "url": "nodejs-modules-dependencies",
+          "title": "Modules & Dependencies"
+        },
+        {
+          "type": "articles",
+          "url": "nodejs-core-modules",
+          "title": "Essential Core Modules"
+        }
+      ]
+    },
+    {
+      "subheading": "How Node Works",
+      "link": [
+        {
+          "type": "articles",
+          "url": "nodejs-event-loop",
+          "title": "Event Loop"
+        },
+        {
+          "type": "articles",
+          "url": "nodejs-thread-pool",
+          "title": "Thread Pool & Worker Threads"
+        }
+      ]
+    },
+    {
+      "subheading": "Building Node.js Apps",
+      "link": [
+        {
+          "type": "articles",
+          "url": "nodejs-events-and-errors",
+          "title": "Events & Error Handling"
+        },
+        {
+          "type": "articles",
+          "url": "nodejs-streams-and-buffers",
+          "title": "Streams & Buffers"
+        },
+        {
+          "type": "articles",
+          "url": "nodejs-clustering",
+          "title": "Clustering"
+        },
+        {
+          "type": "articles",
+          "url": "nodejs-middleware",
+          "title": "Middleware Pattern"
+        }
+      ]
+    }
+  ],
+  "status": "in-progress"
+}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Event Handling Demo</title>
+<style>body{font-family:sans-serif;max-width:640px;margin:1rem auto;padding:0 1rem}pre{background:#f4f4f4;padding:.5rem;white-space:pre-wrap}button{margin:2px}</style><style>#outer{padding:20px;background:#eef}#inner{padding:20px;background:#fe9}</style></head>
+<body>
+  <h1>Event Handling Demo</h1>
+  <div id="outer">outer
+    <div id="inner">inner <button id="btn">Click me</button></div>
+  </div>
+  <p><a id="link" href="https://example.com">Link (default blocked)</a></p>
+  <ul id="menu"><li>Home</li><li>About</li><li>Contact</li></ul>
+  <input id="task" placeholder="type here (keydown)">
+  <pre id="out"></pre>
+  <script>
+    const out = document.getElementById("out");
+    const log = (m) => { console.log(m); out.textContent += m + "\n"; };
+    const $ = (id) => document.getElementById(id);
+
+    // Event object + bubbling vs capturing: click the button
+    $("outer").addEventListener("click", (e) => log("outer CAPTURE (target=" + e.target.id + ")"), true);
+    $("outer").addEventListener("click", (e) => log("outer bubble  (currentTarget=" + e.currentTarget.id + ")"));
+    $("inner").addEventListener("click", () => log("inner bubble"));
+    $("btn").addEventListener("click", (e) => {
+      log("button: type=" + e.type + " x=" + e.clientX + " y=" + e.clientY);
+      // e.stopPropagation();   // uncomment: outer/inner bubble handlers would not run
+    });
+
+    // preventDefault
+    $("link").addEventListener("click", (e) => { e.preventDefault(); log("link click: navigation prevented"); });
+
+    // Delegation: one listener for every li
+    $("menu").addEventListener("click", (e) => {
+      const li = e.target.closest("li");
+      if (li) log("delegated: clicked " + li.textContent);
+    });
+
+    // Keyboard
+    $("task").addEventListener("keydown", (e) => log("keydown key=" + e.key + " value so far='" + e.target.value + "'"));
+
+    // once option: fires one time only
+    $("btn").addEventListener("click", () => log("(once) first click only"), { once: true });
+  </script>
+</body>
+</html>

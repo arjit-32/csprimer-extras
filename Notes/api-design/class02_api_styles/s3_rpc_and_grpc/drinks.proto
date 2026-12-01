@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package coffee;
+
+// The contract shared by client and server.
+service DrinkService {
+  rpc GetDrink (DrinkRequest) returns (Drink);     // unary: 1 request -> 1 response
+  rpc ListDrinks (Empty) returns (stream Drink);   // server streaming: 1 request -> many responses
+}
+
+message DrinkRequest { int32 id = 1; }
+message Empty {}
+message Drink {
+  int32 id = 1;       // field NUMBERS identify fields on the wire: never reuse or renumber
+  string name = 2;
+  double price = 3;
+}

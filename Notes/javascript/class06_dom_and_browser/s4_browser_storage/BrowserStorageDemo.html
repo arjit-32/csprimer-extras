@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Browser Storage Demo</title>
+<style>body{font-family:sans-serif;max-width:640px;margin:1rem auto;padding:0 1rem}pre{background:#f4f4f4;padding:.5rem;white-space:pre-wrap}button{margin:2px}</style></head>
+<body>
+  <h1>Browser Storage Demo</h1>
+  <p>Reload the page: counters keep going. Open a new tab: session counter restarts.</p>
+  <button id="clear">Clear all</button>
+  <pre id="out"></pre>
+  <script>
+    const out = document.getElementById("out");
+    const log = (m) => { console.log(m); out.textContent += m + "\n"; };
+
+    // localStorage: persists, strings only
+    const visits = Number(localStorage.getItem("visits") || 0) + 1;
+    localStorage.setItem("visits", visits);
+    log("localStorage visits (persists): " + visits);
+
+    // sessionStorage: per tab
+    const tabVisits = Number(sessionStorage.getItem("tabVisits") || 0) + 1;
+    sessionStorage.setItem("tabVisits", tabVisits);
+    log("sessionStorage visits (this tab): " + tabVisits);
+
+    // Objects need JSON
+    localStorage.setItem("user", JSON.stringify({ name: "Ann", tags: ["a", "b"] }));
+    const user = JSON.parse(localStorage.getItem("user"));
+    log("parsed object: " + user.name + ", tags=" + user.tags);
+    log("without JSON you would get: " + String({ name: "Ann" }));
+
+    // Cookie (note: some browsers ignore cookies on file:// pages; use a local server if empty)
+    document.cookie = "theme=dark; max-age=3600; path=/; SameSite=Lax";
+    log("document.cookie: '" + document.cookie + "'  (HttpOnly cookies never appear here)");
+
+    document.getElementById("clear").onclick = () => {
+      localStorage.clear(); sessionStorage.clear();
+      document.cookie = "theme=; max-age=0; path=/";
+      log("cleared; reload to see counters reset");
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "class03_building_apps",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Express demos (run npm install first)",
+  "main": "index.js",
+  "dependencies": {
+    "express": "^5.1.0",
+    "express-session": "^1.18.0",
+    "zod": "^4.0.0"
+  }
+}

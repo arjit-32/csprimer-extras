@@ -1,0 +1,8 @@
+{
+  "name": "graphql-demo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "GraphQL notes demo",
+  "scripts": { "start": "node GraphQLDemo.js" },
+  "dependencies": { "graphql": "^16.9.0" }
+}

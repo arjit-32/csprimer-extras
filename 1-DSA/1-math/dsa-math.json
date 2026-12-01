@@ -1,0 +1,151 @@
+{
+  "weight": 3,
+  "title": "Math",
+  "subtitle": "Numbers, divisors and primes",
+  "description": "Practice core math problems on digits, GCD, primes and modular arithmetic.",
+  "category": "DSA",
+  "status": "in-progress",
+  "time": "",
+  "image": "../../assets/images/thumbnails/dsa-math.webp",
+  "navbar": [
+    {
+      "subheading": "Digits & Number Properties",
+      "link": [
+        {
+          "type": "articles",
+          "url": "dsa-math-count-number-of-digits-in-an-integer",
+          "title": "Count number of digits in an integer",
+          "status": "planned"
+        },
+        {
+          "type": "articles",
+          "url": "dsa-math-reverse-a-number",
+          "title": "Reverse a number",
+          "status": "planned"
+        },
+        {
+          "type": "articles",
+          "url": "dsa-math-check-if-a-number-is-a-palindrome",
+          "title": "Check if a number is a palindrome",
+          "status": "planned"
+        },
+        {
+          "type": "articles",
+          "url": "dsa-math-check-if-a-number-is-armstrong-number",
+          "title": "Check if a number is Armstrong number",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "subheading": "Factorials & Combinatorics Basics",
+      "link": [
+        {
+          "type": "articles",
+          "url": "dsa-math-compute-factorial-of-a-number",
+          "title": "Compute factorial of a number",
+          "status": "planned"
+        },
+        {
+          "type": "articles",
+          "url": "dsa-math-compute-factorial-of-large-numbers-modulo-10-9-7",
+          "title": "Compute factorial of large numbers modulo 10^9+7",
+          "status": "planned"
+        },
+        {
+          "type": "articles",
+          "url": "dsa-math-count-trailing-zeros-in-factorial",
+          "title": "Count trailing zeros in factorial",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "subheading": "GCD / LCM",
+      "link": [
+        {
+          "type": "articles",
+          "url": "dsa-math-find-gcd-of-two-numbers",
+          "title": "Find GCD of two numbers",
+          "status": "planned"
+        },
+        {
+          "type": "articles",
+          "url": "dsa-math-find-lcm-of-two-numbers",
+          "title": "Find LCM of two numbers",
+          "status": "planned"
+        },
+        {
+          "type": "articles",
+          "url": "dsa-math-gcd-of-an-array-of-numbers",
+          "title": "GCD of an array of numbers",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "subheading": "Prime Numbers",
+      "link": [
+        {
+          "type": "articles",
+          "url": "dsa-math-check-if-a-number-is-prime",
+          "title": "Check if a number is prime",
+          "status": "planned"
+        },
+        {
+          "type": "articles",
+          "url": "dsa-math-print-all-primes-up-to-n",
+          "title": "Print all primes up to N",
+          "status": "planned"
+        },
+        {
+          "type": "articles",
+          "url": "dsa-math-sieve-of-eratosthenes",
+          "title": "Sieve of Eratosthenes",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "subheading": "Prime Factors & Divisors",
+      "link": [
+        {
+          "type": "articles",
+          "url": "dsa-math-print-prime-factors-of-a-number",
+          "title": "Print prime factors of a number",
+          "status": "planned"
+        },
+        {
+          "type": "articles",
+          "url": "dsa-math-count-number-of-divisors-of-a-number",
+          "title": "Count number of divisors of a number",
+          "status": "planned"
+        },
+        {
+          "type": "articles",
+          "url": "dsa-math-sum-of-divisors-of-a-number",
+          "title": "Sum of divisors of a number",
+          "status": "planned"
+        }
+      ]
+    },
+    {
+      "subheading": "Power & Modulo",
+      "link": [
+        {
+          "type": "articles",
+          "url": "dsa-math-compute-a-n",
+          "title": "Compute a^n",
+          "status": "planned"
+        },
+        {
+          "type": "articles",
+          "url": "dsa-math-compute-a-n-m",
+          "title": "Compute (a^n) % m",
+          "status": "planned"
+        }
+      ]
+    }
+  ],
+  "resources": []
+}

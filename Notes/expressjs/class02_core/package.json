@@ -1,0 +1,10 @@
+{
+  "name": "class02_core",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Express demos (run npm install first)",
+  "main": "index.js",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

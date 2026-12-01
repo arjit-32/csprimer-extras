@@ -1,0 +1,27 @@
+// Prisma 6 style. Prisma 7: check docs (new generator, prisma.config.ts, driver adapter).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")   // mysql://root:secret@localhost:3306/notes_prisma
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  posts     Post[]                       // one-to-many (virtual, no column)
+}
+
+model Post {
+  id       Int     @id @default(autoincrement())
+  title    String
+  isPublic Boolean @default(false)
+  author   User    @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId Int                           // the real FK column
+
+  @@index([authorId])
+}

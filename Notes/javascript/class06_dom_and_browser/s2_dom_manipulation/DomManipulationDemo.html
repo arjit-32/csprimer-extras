@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>DOM Manipulation Demo</title>
+<style>body{font-family:sans-serif;max-width:640px;margin:1rem auto;padding:0 1rem}pre{background:#f4f4f4;padding:.5rem;white-space:pre-wrap}button{margin:2px}</style></head>
+<body>
+  <h1 id="title">Task List</h1>
+  <ul class="tasks">
+    <li class="task"><a href="#a">Buy milk</a></li>
+    <li class="task"><a href="#b">Write notes</a></li>
+    <li class="task"><a href="#c">Sleep</a></li>
+  </ul>
+  <pre id="out"></pre>
+  <script>
+    const out = document.getElementById("out");
+    const log = (m) => { console.log(m); out.textContent += m + "\n"; };
+
+    // Select
+    const title = document.getElementById("title");
+    const items = document.querySelectorAll("ul.tasks li");       // static NodeList
+    const live = document.getElementsByClassName("task");         // live HTMLCollection
+    log("1. select: " + items.length + " items, first = " + document.querySelector(".task a").textContent);
+
+    // Modify content and style
+    title.textContent = "My Tasks";
+    title.style.color = "#06c";
+    log("2. title -> " + title.textContent);
+
+    // Classes and attributes
+    const link = items[0].querySelector("a");
+    link.classList.add("done");
+    link.classList.toggle("hot");
+    link.setAttribute("href", "https://example.com");
+    log("3. class=" + link.className + ", href=" + link.getAttribute("href") + ", hasAttr=" + link.hasAttribute("href"));
+
+    // Traverse
+    const second = items[1];
+    log("4. traverse: prev=" + second.previousElementSibling.textContent + ", next=" + second.nextElementSibling.textContent + ", parent=" + second.parentElement.tagName);
+
+    // Create + add
+    const li = document.createElement("li");
+    li.className = "task";
+    li.textContent = "New task";               // textContent is XSS-safe
+    items[0].parentElement.append(li);
+    log("5. after append, live collection length = " + live.length + " (static list still " + items.length + ")");
+
+    // Replace + remove
+    const h = document.createElement("h2");
+    h.id = "title"; h.textContent = "Replaced heading";
+    title.replaceWith(h);
+    items[2].remove();
+    log("6. after replace/remove, live length = " + live.length);
+
+    // HTMLCollection -> array to use array methods
+    log("7. reversed: " + Array.from(live).reverse().map((e) => e.textContent).join(" | "));
+  </script>
+</body>
+</html>

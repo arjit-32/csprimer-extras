@@ -1,0 +1,127 @@
+{
+  "ongoing": false,
+  "weight": 4,
+  "title": "Express.js",
+  "image": "../../assets/images/thumbnails/express-js.webp",
+  "subtitle": "Build scalable backend APIs with Express.js",
+  "description": "Learn Express.js from routing basics to production-ready backend systems.",
+  "category": "Development",
+  "navbar": [
+    {
+      "subheading": "Getting Started",
+      "link": [
+        {
+          "type": "articles",
+          "url": "express-introduction",
+          "title": "Introduction"
+        },
+        {
+          "type": "articles",
+          "url": "express-getting-started",
+          "title": "Getting Started with Express"
+        },
+        {
+          "type": "articles",
+          "url": "express-routing",
+          "title": "Routing"
+        },
+        {
+          "type": "articles",
+          "url": "express-route-query-parameter",
+          "title": "Route & Query Parameters"
+        },
+        {
+          "type": "articles",
+          "url": "express-sending-responses",
+          "title": "Sending Responses"
+        }
+      ]
+    },
+    {
+      "subheading": "Core Concepts",
+      "link": [
+        {
+          "type": "articles",
+          "url": "express-middlewares",
+          "title": "Middleware"
+        },
+        {
+          "type": "articles",
+          "url": "express-serving-static-files",
+          "title": "Serving Static Files"
+        },
+        {
+          "type": "articles",
+          "url": "express-advanced-routing",
+          "title": "Advanced Routing"
+        },
+        {
+          "type": "articles",
+          "url": "express-error-handling",
+          "title": "Error Handling"
+        }
+      ]
+    },
+    {
+      "subheading": "Building Real Apps",
+      "link": [
+        {
+          "type": "articles",
+          "url": "express-environment-variables",
+          "title": "Environment Variables"
+        },
+        {
+          "type": "articles",
+          "url": "express-input-validation-with-zod",
+          "title": "Input Validation (Zod)"
+        },
+        {
+          "type": "articles",
+          "url": "express-database-integration",
+          "title": "Database Integration"
+        },
+        {
+          "type": "articles",
+          "url": "express-modular-architecture",
+          "title": "Modular Architecture"
+        },
+        {
+          "type": "articles",
+          "url": "express-session-storage",
+          "title": "Sessions"
+        }
+      ]
+    },
+    {
+      "subheading": "Production & Best Practices",
+      "link": [
+        {
+          "type": "articles",
+          "url": "express-linting",
+          "title": "Linting"
+        },
+        {
+          "type": "articles",
+          "url": "express-security-best-practices",
+          "title": "Security Best Practices"
+        },
+        {
+          "type": "articles",
+          "url": "express-logging",
+          "title": "Logging"
+        },
+        {
+          "type": "articles",
+          "url": "express-testing",
+          "title": "Testing (Jest + Supertest)"
+        },
+        {
+          "type": "articles",
+          "url": "express-deployment",
+          "title": "Deployment Basics"
+        }
+      ]
+    }
+  ],
+  "status": "in-progress"
+}

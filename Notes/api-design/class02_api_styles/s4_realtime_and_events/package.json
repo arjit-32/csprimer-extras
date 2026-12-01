@@ -1,0 +1,7 @@
+{
+  "name": "realtime-demo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Realtime / events notes demo (WebSocketDemo.js needs ws; RealtimeDemo.js is built-ins only)",
+  "dependencies": { "ws": "^8.18.0" }
+}

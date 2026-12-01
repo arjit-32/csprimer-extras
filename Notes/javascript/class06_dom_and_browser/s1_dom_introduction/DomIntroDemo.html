@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>DOM Intro Demo</title>
+<style>body{font-family:sans-serif;max-width:640px;margin:1rem auto;padding:0 1rem}pre{background:#f4f4f4;padding:.5rem;white-space:pre-wrap}button{margin:2px}</style></head>
+<body>
+  <h1>DOM Intro Demo</h1>
+  <div id="box" class="box">Hello <span>World</span><!-- a comment --></div>
+  <ul id="list"><li>Item 1</li><li>Item 2</li></ul>
+  <pre id="out"></pre>
+  <script>
+    const out = document.getElementById("out");
+    const log = (m) => { console.log(m); out.textContent += m + "\n"; };
+
+    // 1. Walk the tree, printing node type numbers (1 element, 3 text, 8 comment)
+    function walk(node, depth) {
+      const label = node.nodeType === 1 ? "<" + node.nodeName.toLowerCase() + ">" :
+                    node.nodeType === 3 ? JSON.stringify(node.nodeValue) : "#" + node.nodeName;
+      log("  ".repeat(depth) + "type " + node.nodeType + " " + label);
+      node.childNodes.forEach((c) => walk(c, depth + 1));
+    }
+    log("--- 1. childNodes of #box ---");
+    walk(document.getElementById("box"), 0);
+
+    // 2. children (elements only) vs childNodes (everything)
+    const list = document.getElementById("list");
+    log("--- 2. #list children=" + list.children.length + " childNodes=" + list.childNodes.length);
+
+    // 3. DocumentFragment: build off-DOM, insert once (one reflow)
+    const frag = document.createDocumentFragment();
+    for (let i = 3; i <= 5; i++) {
+      const li = document.createElement("li");
+      li.textContent = "Item " + i;
+      frag.appendChild(li);
+    }
+    log("--- 3. fragment nodeType=" + frag.nodeType);
+    list.appendChild(frag);
+
+    // 4. Reflow vs repaint (layout read after write forces a reflow)
+    list.style.color = "teal";            // repaint only
+    list.style.padding = "10px";          // reflow (geometry)
+    log("--- 4. forced layout read, offsetHeight=" + list.offsetHeight);
+
+    // 5. Lifecycle events
+    document.addEventListener("DOMContentLoaded", () => log("--- DOMContentLoaded (DOM ready)"));
+    window.addEventListener("load", () => log("--- load (images/CSS done)"));
+  </script>
+</body>
+</html>

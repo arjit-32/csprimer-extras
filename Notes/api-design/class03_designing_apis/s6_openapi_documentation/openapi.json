@@ -1,0 +1,40 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Drinks API", "version": "1.0.0" },
+  "paths": {
+    "/drinks": {
+      "get": {
+        "operationId": "listDrinks",
+        "responses": { "200": { "description": "List of drinks" } }
+      },
+      "post": {
+        "operationId": "createDrink",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NewDrink" } } }
+        },
+        "responses": { "201": { "description": "Created" }, "422": { "description": "Validation error" } }
+      }
+    },
+    "/drinks/{id}": {
+      "get": {
+        "operationId": "getDrink",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer" } }],
+        "responses": { "200": { "description": "A drink" }, "404": { "description": "Not found" } }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "NewDrink": {
+        "type": "object",
+        "required": ["name", "price"],
+        "properties": {
+          "name": { "type": "string" },
+          "price": { "type": "number" },
+          "size": { "type": "string", "enum": ["S", "M", "L"] }
+        }
+      }
+    }
+  }
+}
