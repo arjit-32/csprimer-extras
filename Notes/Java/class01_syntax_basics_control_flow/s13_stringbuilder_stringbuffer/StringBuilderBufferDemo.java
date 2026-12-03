@@ -1,71 +1,59 @@
 package class01_syntax_basics_control_flow.s13_stringbuilder_stringbuffer;
 
 /**
- * StringBuilderBufferDemo — Demonstrates mutable string operations,
- * capacity growth, and benchmark comparison between String (+), StringBuilder, and StringBuffer.
+ * StringBuilderBufferDemo — mutable buffers, capacity growth, and the O(n²) loop-concatenation cost.
  */
 public class StringBuilderBufferDemo {
 
     public static void main(String[] args) {
-        System.out.println("=== 1. StringBuilder Core Operations ===");
+
+        System.out.println("=== 1. Core operations (all return 'this', so they chain) ===");
         StringBuilder sb = new StringBuilder("Java");
-        System.out.println("Initial string  : " + sb);
-        System.out.println("Initial capacity: " + sb.capacity()); // 16 + 4 = 20
-
-        sb.append(" 21");
-        sb.append(" LTS");
-        System.out.println("After appends   : " + sb);
-
+        System.out.println("capacity of new StringBuilder(\"Java\"): " + sb.capacity());   // 20 = 16 + 4
+        sb.append(" 21").append(" LTS");
+        System.out.println(sb);                                 // Java 21 LTS
         sb.insert(4, " Standard Edition");
-        System.out.println("After insert    : " + sb);
+        System.out.println(sb);                                 // Java Standard Edition 21 LTS
+        sb.delete(4, 21);                                       // end index exclusive
+        System.out.println(sb);                                 // Java 21 LTS
+        System.out.println(new StringBuilder("level").reverse());   // level (palindrome check idea)
 
-        sb.delete(4, 21); // Removes " Standard Edition"
-        System.out.println("After delete    : " + sb);
+        System.out.println("\n=== 2. Capacity growth: new = old * 2 + 2 ===");
+        StringBuilder cap = new StringBuilder();
+        System.out.println("default: " + cap.capacity());        // 16
+        cap.append("1234567890123456");                          // exactly 16 chars
+        System.out.println("16 chars: " + cap.capacity());       // 16
+        cap.append("X");                                         // 17th char forces growth
+        System.out.println("17 chars: " + cap.capacity());       // 34
+        cap.append("Y".repeat(18));                              // 35 chars: 34 * 2 + 2 = 70
+        System.out.println("35 chars: " + cap.capacity());       // 70
 
-        sb.reverse();
-        System.out.println("After reverse   : " + sb);
-        sb.reverse(); // Flip back
+        System.out.println("\n=== 3. Equality gotcha ===");
+        StringBuilder x = new StringBuilder("hi");
+        StringBuilder y = new StringBuilder("hi");
+        System.out.println("equals: " + x.equals(y) + ", contentEquals: " + "hi".contentEquals(y)); // false, true
 
-        System.out.println("\n=== 2. Capacity Growth Formula ===");
-        StringBuilder capDemo = new StringBuilder(); // Default 16
-        System.out.println("Default capacity: " + capDemo.capacity());
+        System.out.println("\n=== 4. Loop concatenation cost (timings vary by machine) ===");
+        int n = 50_000;
 
-        capDemo.append("1234567890123456"); // Exactly 16 chars
-        System.out.println("Capacity at 16 chars: " + capDemo.capacity());
-
-        capDemo.append("X"); // Exceeds 16 -> expands: (16 * 2) + 2 = 34
-        System.out.println("Capacity after 17th char (new = old*2 + 2): " + capDemo.capacity());
-
-        System.out.println("\n=== 3. Performance Benchmark (15,000 Appends) ===");
-        int iterations = 15_000;
-
-        // 1. String concatenation with '+'
-        long startStr = System.currentTimeMillis();
+        long t0 = System.nanoTime();
         String s = "";
-        for (int i = 0; i < iterations; i++) {
-            s += "a";
-        }
-        long durationStr = System.currentTimeMillis() - startStr;
+        for (int i = 0; i < n; i++) s += "a";                    // copies the whole string each time
+        long plusMs = (System.nanoTime() - t0) / 1_000_000;
 
-        // 2. StringBuilder (Non-synchronized)
-        long startSb = System.currentTimeMillis();
-        StringBuilder fastSb = new StringBuilder();
-        for (int i = 0; i < iterations; i++) {
-            fastSb.append("a");
-        }
-        long durationSb = System.currentTimeMillis() - startSb;
+        t0 = System.nanoTime();
+        StringBuilder fast = new StringBuilder();
+        for (int i = 0; i < n; i++) fast.append("a");
+        long sbMs = (System.nanoTime() - t0) / 1_000_000;
 
-        // 3. StringBuffer (Synchronized)
-        long startSbf = System.currentTimeMillis();
-        StringBuffer threadSafeBuf = new StringBuffer();
-        for (int i = 0; i < iterations; i++) {
-            threadSafeBuf.append("a");
-        }
-        long durationSbf = System.currentTimeMillis() - startSbf;
+        t0 = System.nanoTime();
+        StringBuffer sync = new StringBuffer();
+        for (int i = 0; i < n; i++) sync.append("a");
+        long sbufMs = (System.nanoTime() - t0) / 1_000_000;
 
-        System.out.printf("String (+) concatenation : %,d ms (Slow O(N^2) heap allocations)%n", durationStr);
-        System.out.printf("StringBuffer (Thread-safe): %,d ms%n", durationSbf);
-        System.out.printf("StringBuilder (Fastest)  : %,d ms%n", durationSb);
-        System.out.println("Conclusion: StringBuilder is orders of magnitude faster for single-threaded string construction.");
+        System.out.println("String +      : " + plusMs + " ms   (O(n^2))");
+        System.out.println("StringBuilder : " + sbMs + " ms   (amortised O(n))");
+        System.out.println("StringBuffer  : " + sbufMs + " ms   (same algorithm + lock cost)");
+        System.out.println("lengths equal : " + (s.length() == fast.length() && fast.length() == sync.length())); // true
     }
 }

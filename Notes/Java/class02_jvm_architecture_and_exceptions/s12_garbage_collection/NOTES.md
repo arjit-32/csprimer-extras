@@ -1,52 +1,72 @@
-# JVM Garbage Collection (GC) Fundamentals
+# Garbage Collection
 
-## 1. What is Garbage Collection?
-In languages like C and C++, developers must manually allocate and free memory (`malloc` / `free`), leading to memory leaks and dangling pointer crashes.
-In Java, **Garbage Collection (GC)** is an automatic background process in the JVM that finds unreferenced objects on the Heap and reclaims their memory.
+## What & why
+Java frees memory for you: the GC reclaims heap objects that your program can no longer reach. You can't
+have dangling pointers or double-frees — but you **can** still run out of memory (leaks, below).
+The cost: GC work and occasional **stop-the-world (STW)** pauses where application threads halt.
 
----
-
-## 2. How Does the JVM Detect Dead Objects? (Reachability Analysis)
-Java does **not** use naive reference counting (which fails on circular references).
-Instead, HotSpot uses **Tracing Garbage Collection (Root Reachability)**:
-- Starts from known **GC Roots**:
-  1. Local variables and parameters in active thread stack frames.
-  2. Static variables in Metaspace.
-  3. Active JNI (native) references.
-- An object is **alive** if there is an unbroken chain of references from at least one GC Root.
-- Any object unreachable from any GC Root is deemed **garbage** and will be collected.
-
----
-
-## 3. The Generational Hypothesis & Heap Architecture
-Most allocated objects in software die very young (temporary variables, loop buffers, request DTOs).
-To optimize performance, HotSpot splits the Java Heap into distinct generations:
-
+## "Garbage" = unreachable, not "unused" — GC roots
+HotSpot does **tracing** (not reference counting, which can't collect cycles: A→B→A is garbage if nothing
+else points in). Start from the **GC roots** and mark everything reachable; the rest is garbage.
+GC roots: local variables/parameters in live stack frames, **static fields** (via `Class` objects), active
+threads, JNI references, and monitors/classloaders the JVM itself holds.
+```java
+Order o = new Order();   // reachable: local 'o' is a root
+o = null;                // unreachable -> *eligible* for collection (not collected immediately)
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                         Java Heap                           │
-│  ┌───────────────────────────────┐ ┌─────────────────────┐  │
-│  │       Young Generation        │ │   Old Generation    │  │
-│  │ ┌──────────┐ ┌─────┐ ┌─────┐  │ │     (Tenured)       │  │
-│  │ │   Eden   │ │ S0  │ │ S1  │  │ │                     │  │
-│  │ └──────────┘ └─────┘ └─────┘  │ │                     │  │
-│  └───────────────────────────────┘ └─────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
+A cycle with no root path is collected; a small object held by a `static` map is **never** collected.
+
+## Generational hypothesis → generational heap
+Empirically *most objects die young* (request DTOs, loop temporaries). So the heap is split:
 ```
+Young generation: Eden | Survivor S0 | S1      Old (tenured) generation
+ new objects ──► minor GC copies survivors ──► survivors age ──► promoted after N survivals
+```
+- **Minor GC**: only the young gen; frequent and fast (cost ∝ *live* objects, not garbage).
+- Objects that survive enough minor GCs (**tenuring threshold**, adaptive, **max 15** — the age is a
+  4-bit field) or are too big (humongous) go to Old.
+- **Major / Full GC**: old gen / whole heap — the expensive one. Many Full GCs = tuning or leak problem.
+- G1 and ZGC are *region-based*, but the young/old idea (G1) still applies; ZGC and Shenandoah do most work concurrently.
 
-1. **Eden Space**: Newly instantiated objects (`new Object()`) are placed here.
-2. **Survivor Spaces (S0 & S1)**: Objects that survive a **Minor GC** in Eden are copied to Survivor spaces. They alternate between S0 and S1 with an aging counter (Tenuring Threshold).
-3. **Old Generation (Tenured)**: Objects that survive multiple collection rounds (default 15 cycles) are promoted here (e.g. database connection pools, caches).
-4. **Minor GC vs. Full GC**:
-   - **Minor GC**: Fast, cleans only the Young Generation.
-   - **Major / Full GC**: Cleans the entire Heap; causes longer Stop-The-World (STW) pauses.
+## Which collector?
+| Collector | Flag | Optimises for |
+|---|---|---|
+| Serial | `-XX:+UseSerialGC` | tiny heaps, single CPU, CLI tools |
+| Parallel | `-XX:+UseParallelGC` | **throughput** (batch jobs) |
+| **G1** | `-XX:+UseG1GC` (default since Java 9) | balanced; target pause `-XX:MaxGCPauseMillis=200` |
+| **ZGC** | `-XX:+UseZGC` (generational by default in newer JDKs) | very low pause (sub-ms…few ms), huge heaps |
+| Shenandoah | `-XX:+UseShenandoahGC` (some builds) | low pause, concurrent compaction |
 
----
+Trade-off triangle: **throughput vs latency vs footprint** — pick two.
 
-## 4. Modern Garbage Collectors Overview
-- **Serial GC** (`-XX:+UseSerialGC`): Single-threaded; for small CLI tools.
-- **Parallel GC** (`-XX:+UseParallelGC`): Multi-threaded throughput collector for batch processing.
-- **G1 GC** (`-XX:+UseG1GC`): Default in Java 9+; divides heap into hundreds of dynamic regions to meet target pause times.
-- **ZGC** (`-XX:+UseZGC`): Ultra-low latency collector (sub-millisecond pause times even on terabyte-sized heaps).
+## Reference strengths (control *when* an object may be collected)
+| Type | Collected when | Use |
+|---|---|---|
+| Strong (normal `=`) | never while reachable | default |
+| `SoftReference` | memory is tight | memory-sensitive caches |
+| `WeakReference` | next GC (if only weakly reachable) | canonicalising maps (`WeakHashMap`), metadata keyed by object |
+| `PhantomReference` | after finalisation-ready; `get()` always null | post-mortem cleanup (`java.lang.ref.Cleaner`) |
 
-> **Important**: `System.gc()` is merely a **request/hint** to the JVM. The JVM is free to ignore it!
+## Memory leaks in a GC'd language
+A leak = objects that are **reachable but no longer needed**. The GC can't know that. The usual suspects:
+1. **Static collections** that only grow: `static Map<String, Session> CACHE` with no eviction. → bound it (LRU, Caffeine) or use weak/soft refs.
+2. **Listeners / callbacks never unregistered** — the publisher keeps the subscriber alive.
+3. **`ThreadLocal` in thread pools** — the pool thread lives forever, so the value (and its classloader!) does too. Always `remove()` in `finally`.
+4. Inner classes / lambdas capturing `this` and stored somewhere long-lived.
+5. Unclosed resources (streams, connections) — leak native memory/handles, not just heap. try-with-resources.
+6. Classloader leaks on redeploy → `OutOfMemoryError: Metaspace`.
+
+Diagnose: `jstat -gcutil` (Old doesn't shrink after Full GC), `jmap -histo:live`, heap dump → Eclipse MAT "dominator tree" / "path to GC roots".
+
+## `System.gc()` and `finalize()`
+- `System.gc()` is a **hint**; the JVM may ignore it (and `-XX:+DisableExplicitGC` makes it a no-op). Don't ship it.
+- `Object.finalize()` is **deprecated for removal** (Java 18, JEP 421): unpredictable timing, can resurrect
+  objects, slows GC. Use try-with-resources for deterministic cleanup, `Cleaner` as a safety net.
+
+## See it
+```bash
+java -Xlog:gc -Xmx64m ...GarbageCollectionDemo
+# [0.201s][info][gc] GC(3) Pause Young (Normal) (G1 Evacuation Pause) 30M->5M(64M) 2.1ms
+#                                                          before->after(heap size)  pause time
+```
+`GarbageCollectionDemo` shows reachability, weak references, and a leak-by-static-cache you can watch grow.

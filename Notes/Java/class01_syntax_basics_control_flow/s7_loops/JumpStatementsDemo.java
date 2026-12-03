@@ -1,53 +1,52 @@
 package class01_syntax_basics_control_flow.s7_loops;
 
 /**
- * JumpStatementsDemo — Demonstrates break, continue, and return.
- *
- * break    → exit the loop completely
- * continue → skip the current iteration, go to the next
- * return   → exit the entire method (optionally return a value)
+ * JumpStatementsDemo — break, continue, labeled break, return.
  */
 public class JumpStatementsDemo {
 
     public static void main(String[] args) {
 
-        // -----------------------------------------------
-        // BREAK — stop the loop as soon as condition is met
-        // -----------------------------------------------
         System.out.println("--- break: find first even number ---");
         int[] numbers = {1, 3, 7, 4, 9, 12};
-
         for (int n : numbers) {
             if (n % 2 == 0) {
-                System.out.println("Found even number: " + n);
-                break;  // stop searching after the first match
+                System.out.println("Found even number: " + n);   // 4
+                break;
             }
         }
 
-        // -----------------------------------------------
-        // CONTINUE — skip certain values, keep looping
-        // -----------------------------------------------
         System.out.println("\n--- continue: skip odd numbers ---");
         for (int i = 1; i <= 8; i++) {
-            if (i % 2 != 0) {
-                continue;  // skip odd numbers
-            }
-            System.out.println(i);  // only even numbers print
+            if (i % 2 != 0) continue;
+            System.out.print(i + " ");                          // 2 4 6 8
         }
+        System.out.println();
 
-        // -----------------------------------------------
-        // RETURN — exit the method and optionally return a value
-        // -----------------------------------------------
-        System.out.println("\n--- return: get a discount label ---");
-        System.out.println(getDiscountLabel(850));
-        System.out.println(getDiscountLabel(450));
+        System.out.println("\n--- labeled break: leave nested loops ---");
+        boolean[][] taken = {
+            {true,  true,  false},
+            {true,  false, false},
+        };
+        String firstFree = "none";
+        search:
+        for (int row = 0; row < taken.length; row++) {
+            for (int col = 0; col < taken[row].length; col++) {
+                if (!taken[row][col]) {
+                    firstFree = "row " + row + ", seat " + col;
+                    break search;                               // plain 'break' would only exit the inner loop
+                }
+            }
+        }
+        System.out.println("First free seat: " + firstFree);     // row 0, seat 2
+
+        System.out.println("\n--- return: early exit ---");
+        System.out.println(discountLabel(850));                   // Premium — 20% off
+        System.out.println(discountLabel(450));                   // Standard — no discount
     }
 
-    // This method uses return to exit early
-    static String getDiscountLabel(int price) {
-        if (price > 500) {
-            return "Premium — 20% off!";  // exits here if condition is true
-        }
-        return "Standard — no discount";   // fallback return
+    static String discountLabel(int price) {
+        if (price > 500) return "Premium — 20% off";
+        return "Standard — no discount";
     }
 }

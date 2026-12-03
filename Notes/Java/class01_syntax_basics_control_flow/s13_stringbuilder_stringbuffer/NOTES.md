@@ -1,48 +1,51 @@
-# StringBuilder and StringBuffer: Mutable String Buffers
+# StringBuilder (and StringBuffer) — Building Strings Efficiently
 
-## 1. The Problem with String Concatenation (`+`)
-Because `String` is **immutable**, concatenating strings in a loop creates thousands of discarded intermediate objects on the Java heap:
+## Why `+` in a loop is slow
+`String` is immutable (s12), so every `s += x` allocates a new string and **copies all previous characters**.
 ```java
-// SEVERE PERFORMANCE ANTI-PATTERN:
 String s = "";
-for (int i = 0; i < 10_000; i++) {
-    s += i; // Allocates a NEW String on every single iteration!
-}
-// Time Complexity: O(N^2) | Millions of bytes wasted on Heap!
+for (int i = 0; i < n; i++) s += i;     // copies 1 + 2 + ... + n chars → O(n²) time, lots of garbage
 ```
+Misconception to avoid: modern javac (Java 9+) compiles a *single* `a + b + c` expression to an efficient
+`invokedynamic` call (`StringConcatFactory`), so one-off concatenation is fine and often optimal.
+It does **not** fix concatenation across loop iterations — each iteration is a separate expression
+producing a new full-length string.
 
----
+## The fix: a mutable buffer
+```java
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < n; i++) sb.append(i).append(',');   // amortised O(1) per append
+String result = sb.toString();                          // one copy at the end → O(n) total
+```
+Internally: a `char`/`byte` array with spare capacity and a `length` counter.
+- `append` writes into spare space; if full, it allocates a bigger array and copies (like `ArrayList`).
+- Growth: `newCapacity = oldCapacity * 2 + 2` (or the required size if larger).
+  Starting at 16: 16 → 34 → 70 → ... so copies happen only O(log n) times — that's why it's *amortised* O(1).
+- `new StringBuilder("Java")` has capacity `16 + 4 = 20`. If you know the size, pre-size with
+  `new StringBuilder(expected)` to avoid regrowth.
 
-## 2. The Solution: `StringBuilder` vs. `StringBuffer`
+## StringBuilder vs StringBuffer
+| | `StringBuilder` (Java 5) | `StringBuffer` (Java 1.0) |
+|---|---|---|
+| Synchronised | No | Yes — every method locks |
+| Speed | Faster | Slower (lock overhead) |
+| Use | Default | Legacy code only |
 
-Both classes maintain an internal mutable character/byte buffer that can be modified in-place:
+`StringBuffer`'s thread safety is also **narrower than it looks**: two threads each calling `append` are safe,
+but a compound action ("check length then append") is not atomic. In practice a buffer is local to one method,
+so you don't need it. If threads really share text, use proper synchronisation (class 9).
 
-| Feature | `StringBuilder` (Java 5) | `StringBuffer` (Java 1.0) |
-| :--- | :--- | :--- |
-| **Mutability** | **Mutable** (modifies in place) | **Mutable** (modifies in place) |
-| **Thread Safety** | **Not thread-safe** (no synchronization) | **Thread-safe** (all methods are `synchronized`) |
-| **Speed / Performance** | **Extremely Fast** (Zero lock overhead) | **Slower** due to synchronization locks |
-| **Recommended Use** | **Default choice for 99% of code** | Only when multiple threads share the same buffer |
+## Everyday methods
+`append`, `insert(i, x)`, `delete(start, end)` (end exclusive), `deleteCharAt`, `reverse`, `setCharAt`,
+`setLength(0)` to reuse, `length`, `charAt`, and `toString` to get an immutable `String`.
+Method chaining works because each returns `this`.
 
----
+## When to use what
+- A single expression or a couple of `+` → just use `+` / `String.format`.
+- Building text in a loop, or many appends → `StringBuilder`.
+- Joining a collection with a delimiter → `String.join(", ", items)` or `Collectors.joining` (class 8).
+- Reversing a string, palindromes, in-place edits → `StringBuilder`.
 
-## 3. Buffer Capacity & Resizing Formula
-
-- **Default Initial Capacity**: **16 characters**.
-- **Expansion Formula**: When the buffer exceeds its current capacity, it expands according to:
-  $$\text{newCapacity} = (\text{oldCapacity} \times 2) + 2$$
-  (Or larger if the required string exceeds that).
-- **Optimization Tip**: If you know the final text will be large, pre-allocate the capacity to avoid internal array copies:
-  ```java
-  StringBuilder sb = new StringBuilder(1024); // Reserves 1 KB upfront
-  ```
-
----
-
-## 4. Key Methods
-- `append(value)`: Appends text, primitives, or objects to the end.
-- `insert(offset, value)`: Inserts characters at a specific index.
-- `delete(start, end)`: Removes characters between `start` (inclusive) and `end` (exclusive).
-- `reverse()`: Reverses characters in-place.
-- `setCharAt(index, ch)`: Mutates a single character.
-- `toString()`: Produces the final immutable `String`.
+## Gotcha
+`StringBuilder` does not override `equals`/`hashCode`: `sb1.equals(sb2)` is identity. Compare `sb1.toString()`
+or use `contentEquals` / `compareTo`.

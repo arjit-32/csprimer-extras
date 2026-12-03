@@ -3,69 +3,80 @@ package class01_syntax_basics_control_flow.s12_strings;
 import java.util.Arrays;
 
 /**
- * StringBasicsDemo — Complete demonstration of String operations, immutability,
- * comparison (== vs .equals), slicing, and essential utility methods.
+ * StringBasicsDemo — immutability, the pool, ==/equals, constant folding, common methods.
  */
 public class StringBasicsDemo {
 
     public static void main(String[] args) {
-        System.out.println("=== 1. String Immutability Demo ===");
+
+        System.out.println("=== 1. Immutability ===");
         String original = "Java Programming";
-        String modified = original.toUpperCase();
+        original.toUpperCase();                                  // result thrown away
+        System.out.println("still: " + original);                // Java Programming
+        original = original.toUpperCase();
+        System.out.println("rebound: " + original);              // JAVA PROGRAMMING
 
-        System.out.println("Original string (unchanged): " + original);
-        System.out.println("Modified string (new copy) : " + modified);
+        System.out.println("\n=== 2. The pool: == vs equals ===");
+        String a = "hello";
+        String b = "hello";
+        String c = new String("hello");
+        System.out.println("a == b          : " + (a == b));                // true  (pooled)
+        System.out.println("a == c          : " + (a == c));                // false (new object)
+        System.out.println("a.equals(c)     : " + a.equals(c));             // true
+        System.out.println("a == c.intern() : " + (a == c.intern()));       // true
 
-        System.out.println("\n=== 2. The == vs .equals() Comparison Trap ===");
-        String literal1 = "BelCorp";
-        String literal2 = "BelCorp";
-        String heapString = new String("BelCorp");
+        System.out.println("\n=== 3. Constant folding ===");
+        String folded = "hel" + "lo";
+        String part = "hel";
+        String runtime = part + "lo";
+        final String constPart = "hel";
+        String folded2 = constPart + "lo";
+        System.out.println("\"hel\"+\"lo\" == \"hello\"      : " + (folded == "hello"));    // true
+        System.out.println("part + \"lo\" == \"hello\"      : " + (runtime == "hello"));    // false
+        System.out.println("final part + \"lo\" == \"hello\": " + (folded2 == "hello"));    // true
 
-        System.out.println("literal1 == literal2     : " + (literal1 == literal2));     // true (same SCP memory address)
-        System.out.println("literal1 == heapString   : " + (literal1 == heapString));   // FALSE! (different memory addresses)
-        System.out.println("literal1.equals(heapString): " + literal1.equals(heapString)); // TRUE! (same characters)
+        System.out.println("\n=== 4. Null-safe comparison ===");
+        String input = null;
+        System.out.println("\"ADMIN\".equals(null): " + "ADMIN".equals(input));    // false
+        try {
+            input.equals("ADMIN");
+        } catch (NullPointerException e) {
+            System.out.println("input.equals(...) -> NullPointerException");
+        }
 
-        // Case-insensitive comparison
-        System.out.println("'belcorp'.equalsIgnoreCase(literal1): " + "belcorp".equalsIgnoreCase(literal1));
+        System.out.println("\n=== 5. Slicing and searching ===");
+        String message = "Learn Java with Examples";
+        System.out.println(message.substring(6));                      // Java with Examples
+        System.out.println(message.substring(6, 10));                  // Java  (end exclusive)
+        System.out.println(message.indexOf("Java") + " " + message.indexOf("Rust"));   // 6 -1
+        System.out.println(message.contains("with") + " " + message.charAt(0));        // true L
 
-        System.out.println("\n=== 3. Slicing with substring() ===");
-        String message = "Learn Java with Antigravity";
-        System.out.println("Full message: \"" + message + "\"");
-        System.out.println("substring(6)       : \"" + message.substring(6) + "\"");       // "Java with Antigravity"
-        System.out.println("substring(6, 10)   : \"" + message.substring(6, 10) + "\"");   // "Java" (endIndex is exclusive)
+        System.out.println("\n=== 6. Cleaning ===");
+        String raw = "   user@domain.com   \n";
+        System.out.println("[" + raw.strip() + "] " + "   ".isBlank() + " " + "   ".isEmpty());   // true false
 
-        System.out.println("\n=== 4. Searching & Inspecting ===");
-        System.out.println("Length of message  : " + message.length());
-        System.out.println("charAt(0) (first)  : " + message.charAt(0));
-        System.out.println("charAt(last)       : " + message.charAt(message.length() - 1));
-        System.out.println("contains('Java')   : " + message.contains("Java"));
-        System.out.println("startsWith('Learn'): " + message.startsWith("Learn"));
-        System.out.println("indexOf('Java')    : " + message.indexOf("Java"));
+        System.out.println("\n=== 7. split takes a regex ===");
+        System.out.println(Arrays.toString("Alice,Eng,Pune".split(",")));      // [Alice, Eng, Pune]
+        System.out.println("a.b".split(".").length);                           // 0  ('.' matches every char)
+        System.out.println(Arrays.toString("a.b".split("\\.")));               // [a, b]
 
-        System.out.println("\n=== 5. Cleaning, Trimming & Blank Checking ===");
-        String rawInput = "   user@domain.com   \n";
-        String cleaned = rawInput.strip(); // Modern Java 11+ strip (handles Unicode whitespace)
-        System.out.printf("Raw input length: %d -> Cleaned: \"%s\" (Length: %d)%n", 
-            rawInput.length(), cleaned, cleaned.length());
+        System.out.println("\n=== 8. UTF-16: length counts code units ===");
+        String emoji = "\uD83D\uDE00";   // one emoji = two UTF-16 chars
+        System.out.println(emoji.length() + " chars, " + emoji.codePointCount(0, emoji.length()) + " code point");  // 2, 1
 
-        System.out.println("\"\".isEmpty()      : " + "".isEmpty());        // true
-        System.out.println("\"   \".isBlank()   : " + "   ".isBlank());     // true (Java 11+)
-        System.out.println("\"   \".isEmpty()   : " + "   ".isEmpty());     // false (has length 3)
+        System.out.println("\n=== 9. Formatting and text blocks ===");
+        System.out.println(String.format("%s earned %,d XP (%.1f%%)", "Asha", 12500, 87.456)); // Asha earned 12,500 XP (87.5%)
+        String json = """
+                {"name": "Asha", "xp": 120}
+                """;
+        System.out.print(json);                                                // {"name": "Asha", "xp": 120}
 
-        System.out.println("\n=== 6. Splitting, Replacing & Joining ===");
-        String csvData = "Alice,Engineering,Bengaluru,95000";
-        String[] fields = csvData.split(",");
-        System.out.println("Split CSV into array: " + Arrays.toString(fields));
-
-        String joined = String.join(" | ", fields);
-        System.out.println("Joined back with delimiter: " + joined);
-
-        String replaced = csvData.replace(",", " - ");
-        System.out.println("Replaced commas: " + replaced);
-
-        System.out.println("\n=== 7. String.format() ===");
-        String report = String.format("Employee: %s | Role: %s | Salary: $%,.2f", 
-            fields[0], fields[1], Double.parseDouble(fields[3]));
-        System.out.println(report);
+        System.out.println("\n=== 10. switch on a string ===");
+        String cmd = new String("stop");                  // not pooled, yet switch still matches (uses equals)
+        switch (cmd) {
+            case "start" -> System.out.println("starting");
+            case "stop"  -> System.out.println("stopping");                    // stopping
+            default      -> System.out.println("unknown");
+        }
     }
 }

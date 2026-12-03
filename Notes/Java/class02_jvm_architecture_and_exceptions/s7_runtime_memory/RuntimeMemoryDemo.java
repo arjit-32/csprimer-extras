@@ -1,114 +1,67 @@
 package class02_jvm_architecture_and_exceptions.s7_runtime_memory;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * RuntimeMemoryDemo — Where do things live in JVM memory?
+ * RuntimeMemoryDemo — stack frames vs heap objects, plus both classic memory errors.
  *
- * Method Area → class info, static variables
- * Heap        → objects, instance variables
- * Stack       → local variables, method call frames
- * PC Register → current instruction (per thread)
- *
- * T1 -> M1 -> M2
- * T1 -> f1 -> f1 -> f1 ->
- *
- * f1 () {
- *     Print(5);
- *     f1();
- * }
- *
- *
- *
- *
- *
- *
- * t1 -> u1
- * t2 -> u2
- * t3 -> u3
- * t1
- * // createUser() {
- *     f1();
- *     --
- * }
- *
- * // getUser() {
- *
- * }
- *
- * f1 () {
- *     --
- *     f2()
- *     --
- *     --
- * }
- *
- * f2() {
- *     --
- *     f3()
- *     --
- * }
- * t1 -> createUser -> f1 -> f2
- * f3() {
- *     --
- *     --
- *     --
- *     --
- * }
+ * Run normally for parts 1-2. For part 3 use a tiny heap so it fails fast:
+ *   java -Xmx32m class02_jvm_architecture_and_exceptions.s7_runtime_memory.RuntimeMemoryDemo oom
  */
 public class RuntimeMemoryDemo {
 
-    // Static variable → Method Area
-    static String className = "Backend Engineering";
+    record Order(String id, int qty) { }
 
-    // Instance variable → Heap (part of the object)
-    String studentName;
-    int xp;
+    // static field: lives in the Class mirror on the heap
+    static final String STORE = "Main Warehouse";
 
-    public RuntimeMemoryDemo(String name, int xp) {
-        this.studentName = name;
-        this.xp = xp;
+    static double priceOf(Order o) {
+        double unit = 19.99;                 // local primitive -> lives in this frame
+        return o.qty() * unit;               // o is a copy of the REFERENCE; same heap object
     }
 
-    // Each call to this method creates a frame on the Java Stack
-    public void displayInfo() {
-        // local variable → lives on the Stack
-        // t1
-        String label = "Learner Info";
-        //infiniteRecursion(5);
-        System.out.println(label + ": " + studentName + " (XP: " + xp + ")");
+    static int recurse(int depth) {
+        return recurse(depth + 1);           // no base case -> one frame per call
     }
 
-    // Demonstrate StackOverflowError with infinite recursion
-    public static void infiniteRecursion(int depth) {
-        System.out.println("Depth: " + depth);
-        infiniteRecursion(depth + 1);  // never stops → StackOverflow!
+    static int deepest = 0;
+    static void measure(int depth) {
+        deepest = depth;
+        measure(depth + 1);
     }
 
     public static void main(String[] args) {
-        System.out.println("=== Runtime Memory Demo ===\n");
+        // ---- 1. Frames and references -----------------------------------------------
+        int qty = 3;                                   // primitive in main's frame
+        Order order = new Order("A-101", qty);         // object on heap; 'order' = reference
+        Order alias = order;                           // second reference, SAME object
+        System.out.println("same object? " + (order == alias));            // true
+        System.out.printf("total = %.2f%n", priceOf(order));               // total = 59.97
 
-        // Method Area — static variable
-        System.out.println("[Method Area] className = " + className);
-
-        // Heap — creating objects
-        RuntimeMemoryDemo s1 = new RuntimeMemoryDemo("Alice", 100);
-        RuntimeMemoryDemo s2 = new RuntimeMemoryDemo("Bob", 200);
-        System.out.println("[Heap] Created 2 student objects\n");
-
-        // Stack — method calls push/pop frames
-        System.out.println("[Stack] Calling displayInfo() — pushes a frame:");
-        // t1
-        s1.displayInfo();
-        // ,main
-        // ------
-        s2.displayInfo();
-        System.out.println("[Stack] displayInfo() returned — frame popped\n");
-
-        // StackOverflowError demo
-        System.out.println("[Stack] StackOverflowError demo:");
+        // ---- 2. StackOverflowError ---------------------------------------------------
         try {
-            infiniteRecursion(1);
+            measure(1);
         } catch (StackOverflowError e) {
-            System.out.println("Caught StackOverflowError! Too many frames.");
+            // The depth varies with -Xss and JIT state; typically 10,000 - 50,000
+            System.out.println("StackOverflowError after ~" + deepest + " frames");
+        }
+
+        // ---- 3. OutOfMemoryError (only when asked) -----------------------------------
+        if (args.length > 0 && args[0].equals("oom")) {
+            List<byte[]> leak = new ArrayList<>();      // reachable from a local -> never collected
+            try {
+                while (true) {
+                    leak.add(new byte[1024 * 1024]);    // 1 MB each
+                }
+            } catch (OutOfMemoryError e) {
+                int held = leak.size();
+                leak = null;                            // make it collectable so we can still print
+                System.out.println("OutOfMemoryError after ~" + held + " MB: " + e.getMessage());
+                // -> "Java heap space"
+            }
+        } else {
+            System.out.println("(pass 'oom' and -Xmx32m to see OutOfMemoryError: Java heap space)");
         }
     }
 }

@@ -1,26 +1,16 @@
-# Exercise — Airtribe Learner Manager
+# Exercise — Learner Manager
 
-## Session #1 | Introduction to Java Basics
-
----
+Class 1 capstone. Combines: variables, casting, `if`/`switch`, loops, methods, arrays, `Scanner`.
 
 ## Background
-You are building a simple **Learner Management System (LMS)** for Airtribe.
-The system lets an instructor manage learners from a console menu.
+Build a console **Learner Management System (LMS)** that lets an instructor manage learners from a menu.
 
----
+## Data per learner
+- **Name** (`String`), **Age** (`int`), **XP** (`int`, experience points)
 
-## Requirements
-
-### Data to store per learner
-Each learner has:
-- **Name** (String)
-- **Age** (int)
-- **XP** (int — experience points / grade proxy)
-
-### Menu Options
+## Menu
 ```
-===== Airtribe Learner Manager =====
+===== Learner Manager =====
 1. Add Learner
 2. Display All Learners
 3. Calculate Average XP
@@ -28,57 +18,33 @@ Each learner has:
 Select: _
 ```
 
----
-
-## Functional Requirements
-
-### 1. Add Learner
-- Accept name, age, and XP from user input
-- Validate age: must be between **18 and 100**
-  - If invalid → print an error message and do NOT add the learner
-
-### 2. Display All Learners
-- Print all learner details in a formatted list
-- If no learners added yet → print a friendly message
-
-### 3. Calculate Average XP
-- Compute and print the average XP of all learners
-- If no learners → print a friendly message
-
-### 4. Exit
-- Print a goodbye message and stop the program
-
----
+## Functional requirements
+1. **Add Learner** — read name, age, XP. Age must be **18–100**; otherwise print an error and do **not** add.
+   Also reject an empty name and negative XP. When the list is full (10), say so.
+2. **Display All Learners** — formatted list; friendly message when empty.
+3. **Calculate Average XP** — decimal result with 2 places; friendly message when empty.
+4. **Exit** — print a goodbye and stop. Any other choice → "Invalid option".
 
 ## Constraints
-- Use a **single class** with a `main` method
-- Use **arrays** to store learners (fixed max size of 10)
-- Use `Scanner` for user input
-- Use `switch` for menu selection
-- Use `if-else` for age validation
-- Use a `while` loop to keep the menu running until user exits
+- A single class with `main`, small helper methods.
+- Parallel arrays (`String[] names`, `int[] ages`, `int[] xpValues`) of fixed size 10, plus a `count`.
+- `Scanner` for input, `switch` for the menu, `if`/`else` for validation, a `while` loop for the program loop.
 
----
-
-## Expected Output (sample)
+## Sample session
 ```
-===== Airtribe Learner Manager =====
+===== Learner Manager =====
 1. Add Learner
-2. Display All Learners
-3. Calculate Average XP
-4. Exit
+...
 Select: 1
-
 Enter name: Alice
 Enter age: 22
 Enter XP: 120
-✓ Learner added successfully!
+Learner added successfully!
 
 Select: 1
 Enter name: Bob
 Enter age: 15
-Enter XP: 80
-✗ Invalid age. Age must be between 18 and 100.
+Invalid age. Age must be between 18 and 100.
 
 Select: 2
 --- Learner List ---
@@ -91,24 +57,23 @@ Select: 4
 Goodbye!
 ```
 
----
+## Things to think about (the traps this exercise sets)
+- **Newline trap (s14):** mixing `nextInt()` and `nextLine()` skips an input. Either consume the leftover newline
+  or read every value with `nextLine()` and parse it.
+- **Bad input:** typing `abc` at "Select:" makes `nextInt()` throw `InputMismatchException`. How would you survive that?
+- **Average (s4):** `total / count` is integer division. Where must the cast go?
+- **Only `count` slots are valid:** looping to `names.length` prints `null` entries.
+- **Parallel arrays are fragile.** What breaks if you delete learner 2? (This is the motivation for classes in s9.)
 
-## Hints
-- Declare parallel arrays: `String[] names`, `int[] ages`, `int[] xpValues`
-- Keep a `count` variable to track how many learners have been added
-- Use `scanner.nextLine()` for strings and `scanner.nextInt()` for numbers
-- To calculate average: `sum / count` (cast to double for decimal result)
+## Stretch goals
+- Add "Search by name" (remember: compare strings with `equals`, s12).
+- Add "Highest XP learner".
+- Add "Remove learner" by shifting later elements left.
 
----
-
-## Compile & Run
+## Run
 ```bash
-# Compile
-javac LearnerManagementSystem.java
-
-# Run
-java LearnerManagementSystem
+# from Notes/Java
+javac class01_syntax_basics_control_flow/s10_exercise/LearnerManagementSystem.java
+java  class01_syntax_basics_control_flow.s10_exercise.LearnerManagementSystem
 ```
-
-> The solution is in `LearnerManagementSystem.java` in this same package.
-> Try solving it yourself first before looking at the solution!
+The reference solution is `LearnerManagementSystem.java` in this folder — try it yourself first.

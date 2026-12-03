@@ -1,28 +1,63 @@
 # Inheritance
 
-## What is Inheritance?
-A mechanism where a new class (child/subclass) inherits properties and behaviors
-from an existing class (parent/superclass) using the `extends` keyword.
+## The question to ask first: "is-a" or "has-a"?
+- **is-a** → inheritance (`SavingsAccount` *is a* `BankAccount`)
+- **has-a** → composition (a `Car` *has an* `Engine`; it is not an engine)
 
-## Why Inheritance?
-- **Code Reuse**: Don't repeat common fields/methods in every class.
-- **Hierarchical Relationships**: Models real-world "is-a" relationships (Dog IS-A Animal).
-- **Extensibility**: Child class can add new fields/methods or override existing ones.
+Inheritance means: *every* operation valid on the parent must stay valid and sensible on the child
+(Liskov Substitution Principle). If you can't promise that, don't use `extends`.
 
-## Types of Inheritance in Java
+```java
+class SavingsAccount extends BankAccount {   // child gets the parent's non-private members
+    void addInterest() { ... }               // and may add or override behaviour
+}
+```
 
-| Type | Description | Supported? |
-|------|-------------|------------|
-| **Single** | One child extends one parent | Yes |
-| **Multilevel** | A -> B -> C (chain) | Yes |
-| **Hierarchical** | One parent, multiple children | Yes |
-| **Multiple** | One child extends two parents | No (Diamond Problem) |
-| **Hybrid** | Combination of above types | Partially (no multiple) |
+## What is actually inherited?
+- Object layout: a `SavingsAccount` object in the heap **contains** all parent fields, including `private` ones.
+  The child just cannot *name* them (compile-time access rule). Use parent's getters.
+- Public/protected/package(same package) methods are inherited and can be overridden.
+- **Constructors are NOT inherited** – but every child constructor must call one (see `c_this_and_super`).
+- Every class implicitly `extends Object` → `toString()`, `equals()`, `hashCode()` come from there.
 
-## Diamond Problem
-Java does NOT support multiple inheritance with classes to avoid ambiguity.
-If class D extends both B and C, and both B and C have the same method,
-which version should D inherit? This ambiguity is the Diamond Problem.
+## When inheritance goes wrong
+| Smell | Example | Why it hurts |
+|---|---|---|
+| LSP violation | `Square extends Rectangle` – `setWidth()` must also change height | Code written against `Rectangle` breaks |
+| Forced behaviour | `Penguin extends Bird` where `Bird.fly()` exists | Child must throw/ignore parent's contract |
+| Fragile base class | `Stack extends Vector` (real JDK mistake) | Stack exposes `insertElementAt()`, breaking stack discipline |
+| Reuse-only | `Report extends ArrayList` just to get `add()` | A Report *is not* a list; API leaks |
 
-## Example in this folder
-- `InheritanceDemo.java` - Single, Multilevel, and Hierarchical inheritance examples.
+**Prefer composition**: hold the thing and expose only what you need.
+```java
+class Stack<T> {
+    private final Deque<T> items = new ArrayDeque<>();   // has-a, hidden
+    void push(T t) { items.push(t); }
+    T pop()        { return items.pop(); }
+}
+```
+Rule of thumb: *"Favor composition over inheritance."* Use inheritance for genuine type hierarchies,
+composition for code reuse.
+
+## Types of inheritance
+| Shape | Java? |
+|---|---|
+| Single (B extends A) | Yes |
+| Multilevel (C → B → A) | Yes |
+| Hierarchical (B, C both extend A) | Yes |
+| Multiple (extends A, B) | **No for classes** |
+| Hybrid | Only the legal combos above; multiple *type* inheritance is achieved through interfaces |
+
+### Why no multiple class inheritance? The diamond problem
+If `D extends B, C` and both override `A.move()`, which one does `D` get? Also two copies of A's state?
+Java avoids it: a class has one parent. A class may `implements` many interfaces (type, not state),
+and if two interfaces supply the same `default` method the class **must** override and choose
+(`B.super.move()`). Covered in class05.
+
+## Pitfalls / interview points
+- `private` members aren't inherited *for access*, but exist in memory.
+- `final class` can't be extended (`String`); `final` method can't be overridden.
+- Inheritance is a compile-time, permanent coupling: changing the parent can silently break every child.
+- Don't call overridable methods from constructors (see `c_this_and_super`).
+
+Run: `InheritanceDemo.java`

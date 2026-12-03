@@ -1,44 +1,54 @@
-# Class Loading in JVM
+# Class Loading
 
-## Three Types of Class Loaders
+Classes are **not** loaded when the JVM starts; they are loaded **lazily, on first use**. A class goes
+through: **Loading → Linking (verify, prepare, resolve) → Initialization** (s5, s6).
 
+## The built-in loaders (Java 9+)
 ```
-   Bootstrap ClassLoader        (loads core Java: java.lang, java.util)
-          ▲
-          │  parent
-   Extension/Platform ClassLoader  (loads ext libraries)
-          ▲
-          │  parent
-   Application ClassLoader      (loads YOUR classes from classpath)
+Bootstrap loader      java.base, java.logging ... (core JDK modules)   getClassLoader() == null
+      ▲ parent
+Platform loader       other JDK modules (java.sql, java.net.http ...)  "PlatformClassLoader"
+      ▲ parent
+Application loader    YOUR classes + libraries on the classpath/modulepath   "app"
 ```
+- Bootstrap is native code (C++) in HotSpot, so Java sees it as `null`:
+  `String.class.getClassLoader()` → `null`.
+- **The Extension ClassLoader no longer exists.** Java 9 removed `lib/ext` and the `-Djava.ext.dirs`
+  mechanism and replaced it with the Platform loader. `rt.jar` is gone too — JDK classes come from the
+  modular runtime image (`lib/modules`). Older tutorials (and old interview answers) still say
+  "Bootstrap / Extension / Application".
+- You can write your own `ClassLoader` (plugin systems, app servers such as Tomcat, hot reload).
+  Each loader defines a **namespace**: the same class name loaded by two loaders = two *different* types
+  (the cause of baffling `ClassCastException: X cannot be cast to X`).
 
-## 1. Bootstrap ClassLoader
-- Loads **core Java classes** (`java.lang.String`, `java.util.List`)
-- Written in C/C++ (not a Java class)
-- Returns `null` when queried: `String.class.getClassLoader()` → `null`
-- Loads from `rt.jar` (Java 8) or `java.base` module (Java 9+)
+## Parent delegation — the exact rule
+> Asked to load `X`, a loader first **delegates to its parent**; only if the parent cannot find it
+> does the loader try to load it itself.
 
-## 2. Extension (Platform) ClassLoader
-- Loads classes from `lib/ext/` directory
-- Parent: Bootstrap ClassLoader
-- In Java 9+, called **Platform ClassLoader**
+Trace for `com.shop.Order`:
+`app` → asks `platform` → asks `bootstrap` (not found) → `platform` (not found) → `app` loads it.
 
-## 3. Application (System) ClassLoader
-- Loads **your classes** from the classpath (`-cp` or `CLASSPATH`)
-- Parent: Extension ClassLoader
-- `MyClass.class.getClassLoader()` → `AppClassLoader`
+(Not "bootstrap tries, then control goes back down" as an after-thought: delegation always goes **up first**.)
 
-## Parent Delegation Model
-When a class needs to be loaded:
-1. Application ClassLoader asks its parent (Platform)
-2. Platform asks its parent (Bootstrap)
-3. Bootstrap tries to load — if it can't, control goes back down
-4. Platform tries — if it can't, Application tries
-5. If nobody can load it → `ClassNotFoundException`
+**Why?**
+- *Security*: you cannot replace `java.lang.String` or `java.lang.Object` by putting your own copy on the
+  classpath — bootstrap always wins. Core classes stay trustworthy.
+- *Consistency*: each class has one canonical definition per hierarchy, not one per caller.
 
-**Why?** This prevents user code from overriding core Java classes (security!).
+Create `java/lang/String.java` yourself and the JVM answers
+`SecurityException: Prohibited package name: java.lang`.
 
-## Class Loading Process
-1. **Loading** — find and read the `.class` file
-2. **Linking** — verify, prepare, and resolve (see s5)
-3. **Initialization** — run static blocks and assign static values (see s6)
+## `ClassNotFoundException` vs `NoClassDefFoundError`
+| | `ClassNotFoundException` | `NoClassDefFoundError` |
+|---|---|---|
+| Kind | checked **Exception** | **Error** (`LinkageError`) |
+| When | *you* load by name at runtime: `Class.forName("x")`, `loadClass`, JDBC driver / reflection by string | a class that was present at *compile time* is missing (or failed to initialise) at *run time* |
+| Typical cause | typo, wrong classpath, missing driver jar | dependency jar not deployed; **static initializer threw earlier** (s6) |
+
+## Useful facts
+- Loaded once per loader — `Class` objects are cached; repeated `Class.forName` is cheap.
+- Context class loader (`Thread.currentThread().getContextClassLoader()`) is how frameworks (JDBC,
+  ServiceLoader, Spring) find classes from a *child* loader that parent-first delegation cannot see.
+- See what loads: `java -Xlog:class+load:file=classes.log MainClass` (not `-verbose:class` output format of Java 8).
+
+Run `ClassLoadingDemo` to print the hierarchy for `String`, a JDK module class and your own class.

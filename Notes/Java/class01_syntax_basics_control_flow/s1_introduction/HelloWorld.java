@@ -1,132 +1,24 @@
 package class01_syntax_basics_control_flow.s1_introduction;
 
-import class01_syntax_basics_control_flow.s3_variables_scope.VariableScopeDemo;
-
 /**
- * HelloWorld — The very first Java program.
+ * HelloWorld — the smallest complete Java program.
  *
- * Every Java program needs:
- *  1. A class (same name as the file)
- *  2. A main method — this is where execution starts
- */
-/*
-[___31___          _23_     __        ]
-class Movie {
-    string title = "Durandhar" / "Pa"
-    int duration
-    List<String> genre
-
-    List<String> topGenuresForThisMovie() {
-         // top 2 genures
-    }
-}
-
-
-----
-1      1      1      1
-2^3   2^2    2^1    2^0
-0-15
-NULL
-{
-"T1", ["Comedy"]
-}
-{
-"T2", 110, ["Thriller"]
-}
-
-obj1 -> changed the class definition -> rerun the program (
-
-
-
-
-class Person {
-   string name;
-   int age;
-}
-----------------[------]--------------------------
-Person producer1 = new Person("p1", 40);
-Person director1 = new Person("d1", 50);
-Person producer2 = new Person("p2", 30);
-
-Movie movie1 = new Movie("T1", 1000, null, null, ["Action", "Comedy"])
-movie1.producer.age;
-Movie movie2 = new Movie("T2", 1001, producer2, director1)
-1200
-1204
-
-
-class Show {
-   seatsBooked;
-   startTime
-   seatMap
-
-   selectSeat(...) {
-
-   }
-
-}
-----------------
-----------------
-----------------
-----------------
-
-1000 - 4 bytes (int)
-[number,address] - "12345duration, 1200"
-1200 -> "Durandhar"
-1200 - 1230 / 1250
-class Car {
-   color
-   engine
-   mileage
-
-   stop()
-   start()
-   break()
-}
-
-objects - instance of a class
------------------
-__  __    __
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-------------------
+ * Try after compiling:   javap -c class01_syntax_basics_control_flow.s1_introduction.HelloWorld
+ * You will see getstatic / ldc / invokevirtual: that is the bytecode the JVM executes.
  */
 public class HelloWorld {
 
-    // main()     // main() is the entry point of every Java applicationis the entry point of every Java application
+    // The JVM calls this before any object exists, hence 'static'.
     public static void main(String[] args) {
-        VariableScopeDemo s1 = new VariableScopeDemo("Alice", 120);
-        // Movie movie1 = new Movie("Durandhar2", "url");
-        // Movie movie2 = new Movie("Durandhar", "url2");
-        // System.out.println() prints text to the console and adds a new line
-        System.out.println("Hello, World!");
-
-        // System.out.print() prints without adding a new line at the end
-        System.out.print("Java is ");
+        System.out.println("Hello, World!");   // println adds a newline
+        System.out.print("Java is ");          // print does not
         System.out.print("fun!");
+        System.out.println();
 
-        System.out.println(); // just prints a blank new line
-        System.out.println("Welcome to Backend Engineering Launchpad!");
-    }
-
-    public static void main1() {
-
+        // args holds command-line arguments: java HelloWorld Alice Bob
+        System.out.println("Arguments received: " + args.length);   // 0 when none given
+        for (String arg : args) {
+            System.out.println("  arg: " + arg);
+        }
     }
 }

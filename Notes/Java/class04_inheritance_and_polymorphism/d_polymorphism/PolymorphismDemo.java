@@ -1,175 +1,62 @@
 package class04_inheritance_and_polymorphism.d_polymorphism;
 
-/*
-A
-{
-   int a;
-   Car b;
-}
-car1 {
-   numOfDoors = 5;
-}
-car2 {
-   numOfDoors = 4;
-}
-obj1
-{
-   a = 5;
-   b = car1;
-}
-obj2
-{
-   a = 5;
-   b = car2;
-}
+import java.util.List;
 
-class A {
-   int test() {
-   }
-}
-
-class B extends A {
-
-   int test() {
-   }
-
-   int xyz() {
-     super.test();
-   }
-}
-
-class C extends B {
-
-}
- */
+/** Runtime polymorphism with a payment example; dispatch rules; casting. */
 public class PolymorphismDemo {
 
-    // ==================== RUNTIME POLYMORPHISM (Method Overriding) ====================
+    static abstract class PaymentMethod {
+        String label = "generic";                          // fields are NOT polymorphic
+        abstract void pay(double amount);
+        PaymentMethod copy() { return this; }
+        static String kind() { return "PaymentMethod"; }   // static: hidden, not overridden
+    }
 
-    static class Animal {
-        String name;
+    static class UpiPayment extends PaymentMethod {
+        String label = "upi";
+        @Override void pay(double amount) { System.out.println("UPI paid " + amount); }
+        @Override UpiPayment copy() { return new UpiPayment(); }   // covariant return
+        static String kind() { return "UpiPayment"; }
+        void scanQr() { System.out.println("scanning QR"); }
+    }
 
-        Animal(String name) {
-            this.name = name;
-        }
-
-        // This method will be OVERRIDDEN by child classes
-        void makeSound() {
-            System.out.println(name + " makes a generic sound.");
-        }
-
-        void displayInfo(int xyz) {
-            System.out.println("I am an animal named " + name);
-        }
-
-        void t1() {
-            System.out.println("t1 " + name);
+    static class CardPayment extends PaymentMethod {
+        boolean credit = true;
+        @Override void pay(double amount) {
+            double fee = credit ? amount * 0.02 : 0;
+            System.out.println("Card paid " + amount + " (fee " + fee + ")");
         }
     }
 
-    static class Dog extends Animal {
-        String breed;
-        Dog(String name, String breed) {
-            super(name);
-            this.breed = breed;
-        }
-
-        @Override  // tells compiler we intend to override
-        void makeSound() {
-            System.out.println(name + " says: Woof! Woof!");
-        }
-
-        void displayInfo(int xyz) {
-            System.out.println("I am an dog named " + name);
-        }
-
-        void t1() {
-            System.out.println("t1111111 " + name);
-        }
-
-        void test() {
-            System.out.println("Hello");
-        }
+    static class WalletPayment extends PaymentMethod {
+        @Override void pay(double amount) { System.out.println("Wallet paid " + amount); }
     }
 
-    static class Cat extends Animal {
-        Cat(String name) {
-            super(name);
-        }
-
-        @Override
-        void makeSound() {
-            System.out.println(name + " says: Meow!");
-        }
-
-        void x1() {
-
-        }
-    }
-
-    static class Cow extends Animal {
-        Cow(String name) {
-            super(name);
-        }
-
-        @Override
-        void makeSound() {
-            System.out.println(name + " says: Moo!");
-        }
-    }
-
-    // ==================== MAIN ====================
     public static void main(String[] args) {
+        // One loop, any number of payment types - no if/else chain.
+        List<PaymentMethod> methods = List.of(new UpiPayment(), new CardPayment(), new WalletPayment());
+        for (PaymentMethod m : methods) m.pay(1000);
+        // UPI paid 1000.0
+        // Card paid 1000.0 (fee 20.0)
+        // Wallet paid 1000.0
 
-        // --- Normal usage (no polymorphism) ---
-//        System.out.println("=== Normal Object Creation ===");
-//        Dog dog = new Dog("Buddy", "XYZ");
-//        dog.makeSound();
-//        dog.displayInfo(2);
-//
-//        Cat cat = new Cat("Whiskers");
-//        cat.makeSound();
-//        cat.displayInfo(2);
+        PaymentMethod pm = new UpiPayment();
+        // pm.scanQr();                       // compile error: reference type has no scanQr()
+        System.out.println(pm.label);         // generic   (field: reference type)
+        System.out.println(pm.kind());        // PaymentMethod (static: reference type)
+        ((UpiPayment) pm).scanQr();           // downcast OK: scanning QR
 
-        // --- Runtime Polymorphism: Parent reference, child object ---
-        System.out.println("\n=== Runtime Polymorphism ===");
-        // The REFERENCE type is Animal, but the ACTUAL object is Dog/Cat/Cow
-        // JVM decides which makeSound() to call at RUNTIME based on actual object
-        //Dog a3 = new Dog("Rex", "XYZ");
-        Animal a1 = new Dog("Rex", "XYZ");
-        //Dog a2 = new Animal("ABC");
-        a1.makeSound();
+        // Pattern matching for instanceof (Java 16+)
+        for (PaymentMethod m : methods) {
+            if (m instanceof CardPayment card && card.credit) {
+                System.out.println("credit card found");     // printed once
+            }
+        }
 
-        //a1.test();
-       // a1.
-        //String b1 = a1.breed;
-        ((Dog) a1).test();
-//        //System.out.println(a1.breed);
-//        Animal a2 = new Cat("Luna");
-//        //Animal a3 = new Cow("Gau Mata");
-//
-//        //Dog a4 = new Animal("test");
-//       // a1.test();
-//        a3.displayInfo(1);
-//        //a1.xyz();
-//        //Dog d1 = (Dog) a2;
-//        //a1.makeSound();
-//        //a1.name
-
-//        a1.makeSound();  // Dog's makeSound() — decided at runtime
-//        a2.makeSound();  // Cat's makeSound() — decided at runtime
-//        a3.makeSound();  // Cow's makeSound() — decided at runtime
-//
-//        // displayInfo() is NOT overridden, so Animal's version is called
-//        a1.displayInfo(1);
-//
-//        // --- Polymorphism with arrays (powerful pattern!) ---
-//        System.out.println("\n=== Polymorphism with Array ===");
-        Animal[] animals = { new Dog("Tommy", "XYZ"), new Cat("Kitty"), new Cow("Nandi") };
-
-        // Same loop, different behavior — this is the power of polymorphism!
-        for (Animal animal : animals) {
-            animal.makeSound();
+        try {
+            CardPayment bad = (CardPayment) pm;              // actual object is UpiPayment
+        } catch (ClassCastException e) {
+            System.out.println("ClassCastException");        // ClassCastException
         }
     }
 }

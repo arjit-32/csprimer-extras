@@ -1,245 +1,68 @@
 package class04_inheritance_and_polymorphism.a_inheritance;
-/*
-Vehicle - no of wheels, capacity, weight, colour
 
-Car, Bike, Truck
-class A {
-
-   move(int a) {
-   Logic 1
-   }
-}
-
-class B {
-//   move() {
-//   Logic 2
-//   }
-}
-
-class C extends A,B {
-}
-
-class A {
-
-   move();
-   xyz();
-}
-
-class B extends A {
-
-   move();
-   abc();
-   // overriden
-   xyz();
-}
-
-class C extends B {
-   move();
-   abc();
-   // overriden
-   xyz();
-}
-
------------------
-Animal - (___, ____)
-
-Dog - (__, animal)
-
-Dog d = new Dog();
-d.name;
-
- */
-
-
-/*
-Class A {
-   xyz() {
-     Print (Hello)
-   }
-
-   abc() {
-   }
-}
-
-class B {
-   xyz() {
-       Print (World)
-   }
-   abc() {
-   }
-}
-
-class C extends A,B {
-   xyz() {
-       Print (XYZ)
-   }
-
-}
- */
-
-
-
+/** Inheritance basics, a legitimate hierarchy, and an LSP violation with the composition fix. */
 public class InheritanceDemo {
 
-    // ==================== SINGLE INHERITANCE ====================
-    // One parent, one child
-
-    static class Animal {
-        private String name  = "abc";
-
-        void eat() {
-            System.out.println(name + " is eating.");
-        }
-
-        void sleep() {
-            System.out.println(name + " is sleeping.");
-        }
-
-        static void help() {
-            System.out.println("Help Animal");
-        }
-
-        public void setName(String name) {
-            this.name = name;
-        }
+    // ---- Legitimate is-a hierarchy (single, multilevel, hierarchical) ----
+    static class BankAccount {
+        private double balance;                       // private: exists in child objects, not accessible
+        BankAccount(double opening) { this.balance = opening; }
+        void deposit(double amt)    { balance += amt; }
+        double getBalance()         { return balance; }
+        @Override public String toString() { return getClass().getSimpleName() + "[" + balance + "]"; }
     }
 
-    // Dog "is-a" Animal — inherits name, eat(), sleep()
-    static class Dog extends Animal {
-        String breed;
-
-        void bark() {
-            System.out.println(super.name + " says: Woof! Woof!");
-        }
-
-        //@Override
-//        void eat() {
-//            System.out.println(name + " dog is eating.");
-//        }
-
-
+    static class SavingsAccount extends BankAccount {          // single
+        SavingsAccount(double opening) { super(opening); }     // constructors are not inherited
+        void addInterest(double rate)  { deposit(getBalance() * rate); }
     }
 
-    // ==================== MULTILEVEL INHERITANCE ====================
-    // Chain: Vehicle -> Car -> ElectricCar
-
-    static class Vehicle {
-        String brand = "test";
-
-        void move() {
-            System.out.println(brand + " vehicle started.");
-        }
+    static class StudentSavingsAccount extends SavingsAccount { // multilevel
+        StudentSavingsAccount(double opening) { super(opening); }
     }
 
-    static class Car extends Vehicle {
-        int numDoors;
-
-        void move() {
-            System.out.println(brand + numDoors + " vehicle started.");
-        }
-
-        void drive() {
-            System.out.println(brand + " car is driving with " + numDoors + " doors.");
-        }
+    static class CurrentAccount extends BankAccount {          // hierarchical (sibling of Savings)
+        CurrentAccount(double opening) { super(opening); }
     }
 
-    // ElectricCar inherits from Car, which inherits from Vehicle
-    static class ElectricCar extends Car {
-        int batteryLife;
-        /*int numDoors;
-        /*
-        String brand;*/
-
-        @Override
-        void drive() {
-            System.out.println(brand + " car is driving with " + numDoors + " doors.");
-        }
-        void chargeBattery() {
-            System.out.println(brand + " is charging. Battery: " + batteryLife + " hrs.");
-        }
+    // ---- LSP violation: Square is NOT substitutable for Rectangle ----
+    static class Rectangle {
+        protected int w, h;
+        void setWidth(int w)  { this.w = w; }
+        void setHeight(int h) { this.h = h; }
+        int area()            { return w * h; }
+    }
+    static class Square extends Rectangle {
+        @Override void setWidth(int w)  { this.w = w; this.h = w; }
+        @Override void setHeight(int h) { this.w = h; this.h = h; }
     }
 
-    // ==================== HIERARCHICAL INHERITANCE ====================
-    // One parent, multiple children
-
-    static class Shape {
-        String color;
-
-        void displayColor() {
-            System.out.println("Color: " + color);
-        }
+    static int stretchAndMeasure(Rectangle r) {   // written against Rectangle's contract
+        r.setWidth(5);
+        r.setHeight(4);
+        return r.area();                          // caller expects 20
     }
 
-    static class Circle extends Shape {
-        double radius;
-
-        double area() {
-            return Math.PI * radius * radius;
-        }
-
-        void displayColor() {
-            System.out.println("Color: " + color);
-        }
+    // ---- Composition alternative: reuse without claiming "is-a" ----
+    static class Stack<T> {
+        private final java.util.Deque<T> items = new java.util.ArrayDeque<>();
+        void push(T t) { items.push(t); }
+        T pop()        { return items.pop(); }
     }
 
-    static class Rectangle extends Shape {
-        double length, width;
-
-        double area() {
-            return length * width;
-        }
-    }
-
-    // ==================== MAIN ====================
     public static void main(String[] args) {
+        SavingsAccount s = new StudentSavingsAccount(1000);
+        s.addInterest(0.05);
+        System.out.println(s);                    // StudentSavingsAccount[1050.0]
+        System.out.println(s instanceof BankAccount);        // true
+        System.out.println(s.toString().length() > 0
+                && s.hashCode() == System.identityHashCode(s)); // true (Object.hashCode inherited)
 
-        Car car = new Car();
-        car.move();
+        System.out.println(stretchAndMeasure(new Rectangle())); // 20
+        System.out.println(stretchAndMeasure(new Square()));    // 16  <-- surprise! LSP broken
 
-        // --- Single Inheritance ---
-        /*System.out.println("=== Single Inheritance ===");
-        Dog dog = new Dog();
-        //dog.name = "Buddy";       // inherited from Animal
-        dog.breed = "Labrador";   // Dog's own field
-        dog.setName("Buddy");
-       // dog.name = "Buddy1";
-        dog.eat();                // inherited method
-        dog.sleep();              // inherited method
-        dog.bark();               // Dog's own method
-
-        Animal.help();
-        Dog.help();
-
-        Animal animal = new Animal();
-        Animal animal1 = new Dog();
-        // Dog dog1 = new Animal();
-        animal1.eat();
-        ((Dog) animal1).bark();
-        //((Dog) animal1).bark();*/
-
-        // --- Multilevel Inheritance ---
-        /*System.out.println("\n=== Multilevel Inheritance ===");
-        ElectricCar tesla = new ElectricCar();
-        tesla.brand = "Tesla";       // from Vehicle (grandparent)
-        tesla.numDoors = 4;          // from Car (parent)
-        tesla.batteryLife = 12;      // ElectricCar's own field
-        tesla.move();               // from Vehicle
-        tesla.drive();               // from Car
-        tesla.chargeBattery();       // ElectricCar's own method
-
-        // --- Hierarchical Inheritance ---
-        /*System.out.println("\n=== Hierarchical Inheritance ===");
-        Circle circle = new Circle();
-        circle.color = "Red";        // from Shape
-        circle.radius = 5;
-        circle.displayColor();       // inherited
-        System.out.println("Circle area: " + circle.area());
-
-        Rectangle rect = new Rectangle();
-        rect.color = "Blue";         // from Shape
-        rect.length = 4;
-        rect.width = 6;
-        rect.displayColor();         // inherited
-        System.out.println("Rectangle area: " + rect.area());*/
+        Stack<String> st = new Stack<>();
+        st.push("a"); st.push("b");
+        System.out.println(st.pop());             // b
     }
 }

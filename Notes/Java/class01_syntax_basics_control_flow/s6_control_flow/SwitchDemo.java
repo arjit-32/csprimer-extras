@@ -1,62 +1,60 @@
 package class01_syntax_basics_control_flow.s6_control_flow;
 
 /**
- * SwitchDemo — Demonstrates the switch statement.
- *
- * Use switch when matching a single variable against several exact values.
- * The 'break' prevents fall-through to the next case.
+ * SwitchDemo — classic switch (fall-through), then the modern arrow/expression form.
  */
 public class SwitchDemo {
 
     public static void main(String[] args) {
 
-        // -----------------------------------------------
-        // switch on an int — classic menu selection
-        // -----------------------------------------------
-        int menuChoice = 2;
-        String name = "Test";
-
-        System.out.println("--- Menu ---");
-        Integer i;
-        /*
-        switch (name) {
-            case "123":
-                System.out.println("Add Learner");
-                break;
-            case "Test1":
-                System.out.println("Display All Learners");
-                break;
-            case "abc":
-                System.out.println("Calculate Average XP");
-                break;
-            default:
-                System.out.println("Invalid choice. Please select 1-3.");
-        }*/
-
-        // -----------------------------------------------
-        // switch on a String — common in real applications
-        // -----------------------------------------------
-        String day = "Saturday";
-
+        System.out.println("--- Classic: intentional grouping of labels ---");
+        String day = "SAT";
         switch (day) {
-            case "Saturday":
-                //break;
-            case "Sunday":
-                System.out.println(day + " is a weekend.");
+            case "SAT":
+            case "SUN":
+                System.out.println(day + " is a weekend");   // reached for SAT and SUN
                 break;
             default:
-                System.out.println(day + " is a weekday.");
+                System.out.println(day + " is a weekday");
         }
 
-        // -----------------------------------------------
-        // What happens WITHOUT break? (fall-through demo)
-        // -----------------------------------------------
-        int x = 1;
-        System.out.println("\n--- Fall-through (no break) ---");
-        switch (x) {
-            case 1: System.out.println("Case 1");  // prints this
-            case 2: System.out.println("Case 2");  // also prints this!
-            case 3: System.out.println("Case 3");  // and this!
+        System.out.println("\n--- Classic: accidental fall-through ---");
+        int step = 1;
+        switch (step) {
+            case 1: System.out.println("Case 1");            // prints
+            case 2: System.out.println("Case 2");            // ALSO prints (no break)
+            case 3: System.out.println("Case 3"); break;     // and this, then stops
+            case 4: System.out.println("Case 4");            // not reached
+        }
+
+        System.out.println("\n--- Modern switch expression ---");
+        String type = switch (day) {
+            case "SAT", "SUN" -> "weekend";
+            case "MON", "TUE", "WED", "THU", "FRI" -> "weekday";
+            default -> throw new IllegalArgumentException("Unknown day: " + day);
+        };
+        System.out.println(day + " -> " + type);             // SAT -> weekend
+
+        String plan = "PRO";
+        int fee = switch (plan) {
+            case "PRO" -> {
+                int base = 100;                              // a block needs 'yield'
+                yield base + 20;
+            }
+            case "FREE" -> 0;
+            default -> 50;
+        };
+        System.out.println(plan + " fee = " + fee);          // 120
+
+        System.out.println("\n--- switch on null throws ---");
+        String missing = null;
+        try {
+            switch (missing) {
+                case "A" -> System.out.println("A");
+                default -> System.out.println("other");
+            }
+        } catch (NullPointerException e) {
+            System.out.println("NullPointerException: guard null before switch");
         }
     }
 }

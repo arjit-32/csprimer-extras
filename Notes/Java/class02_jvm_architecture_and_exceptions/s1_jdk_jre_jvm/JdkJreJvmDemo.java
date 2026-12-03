@@ -1,52 +1,31 @@
 package class02_jvm_architecture_and_exceptions.s1_jdk_jre_jvm;
 
 /**
- * JdkJreJvmDemo — Demonstrating the relationship between JDK, JRE, and JVM.
+ * JdkJreJvmDemo — Which Java am I actually running?
  *
- * JDK = JRE + Development Tools (javac, javadoc, jdb)
- * JRE = JVM + Core Libraries (java.lang, java.util)
- * JVM = The engine that executes bytecode
+ * Typical output (values differ per machine):
+ *   JVM name        : OpenJDK 64-Bit Server VM
+ *   JVM vendor      : Eclipse Adoptium
+ *   Java version    : 21.0.2
+ *   Class-file ver  : 65.0        (Java 21 -> 65; Java 17 -> 61; Java 8 -> 52)
+ *   Is JDK?         : true        (the compiler module is present)
  */
 public class JdkJreJvmDemo {
 
     public static void main(String[] args) {
-        /*
-        A -> B -> C
-        D -> C
+        System.out.println("JVM name        : " + System.getProperty("java.vm.name"));
+        System.out.println("JVM vendor      : " + System.getProperty("java.vm.vendor"));
+        System.out.println("Java version    : " + System.getProperty("java.version"));
+        System.out.println("Java home       : " + System.getProperty("java.home"));
+        System.out.println("Class-file ver  : " + System.getProperty("java.class.version"));
+        System.out.println("OS / arch       : " + System.getProperty("os.name") + " / " + System.getProperty("os.arch"));
 
-        C
-        B D
-        A
-         */
-        // --- JVM Info ---
-        // The JVM is what runs this program right now
-        String jvmName = System.getProperty("java.vm.name");
-        String jvmVersion = System.getProperty("java.vm.version");
-        System.out.println("=== JVM Info ===");
-        System.out.println("JVM Name:    " + jvmName);
-        System.out.println("JVM Version: " + jvmVersion);
+        // A JDK contains the jdk.compiler module (javac); a jlink'd runtime usually does not.
+        boolean isJdk = ModuleLayer.boot().findModule("jdk.compiler").isPresent();
+        System.out.println("Is JDK?         : " + isJdk);
 
-        // --- JRE Info ---
-        // The JRE provides the runtime environment
-        String javaVersion = System.getProperty("java.version");
-        String javaHome = System.getProperty("java.home");
-        System.out.println("\n=== JRE Info ===");
-        System.out.println("Java Version: " + javaVersion);
-        System.out.println("Java Home:    " + javaHome);
-
-        // --- JDK Info ---
-        // The JDK includes the compiler (javac) and other dev tools
-        String javaVendor = System.getProperty("java.vendor");
-        String classVersion = System.getProperty("java.class.version");
-        System.out.println("\n=== JDK Info ===");
-        System.out.println("Vendor:        " + javaVendor);
-        System.out.println("Class Version: " + classVersion);
-
-        // --- Platform Independence ---
-        String os = System.getProperty("os.name");
-        String arch = System.getProperty("os.arch");
-        System.out.println("\n=== Platform Independence ===");
-        System.out.println("This same bytecode runs on: " + os + " (" + arch + ")");
-        System.out.println("The JVM makes it platform-independent!");
+        // Same bytecode, different platform-specific JVMs underneath.
+        System.out.println("\nThis same .class file runs unchanged on Windows, Linux and macOS —"
+                + "\nit is the JVM that is platform-specific, not the bytecode.");
     }
 }

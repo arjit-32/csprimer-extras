@@ -1,44 +1,36 @@
 package class02_jvm_architecture_and_exceptions.s2_compilation_bytecode;
 
 /**
- * CompilationDemo — Understanding the Java compilation process.
+ * CompilationDemo — a tiny class to disassemble with javap.
  *
- * Steps:
- *  1. javac CompilationDemo.java   →  compiles to bytecode (.class)
- *  2. java CompilationDemo          →  JVM runs the bytecode
- *  3. javap -c CompilationDemo      →  view the bytecode instructions
+ *   javac -d out CompilationDemo.java
+ *   javap -c -p -cp out class02_jvm_architecture_and_exceptions.s2_compilation_bytecode.CompilationDemo
  *
- * Try running: javap -c CompilationDemo.class
- * to see what the bytecode looks like!
+ * Expected bytecode for add():            iload_0, iload_1, iadd, ireturn
+ * Expected bytecode for lineTotal():      iload_0, i2d, dload_1, dmul, ldc2_w 0.9, dmul, dreturn
+ * Expected for SECONDS_PER_HOUR usage:    the folded constant 3600 (no multiplication at runtime)
  */
 public class CompilationDemo {
 
-    // This simple method will help us see bytecode with javap
-    public static int add(int a, int b) {
-        return a + b;  // In bytecode: iload_0, iload_1, iadd, ireturn
+    // Compile-time constant: javac folds 60 * 60 into 3600 and copies it into every user.
+    static final int SECONDS_PER_HOUR = 60 * 60;
+
+    static int add(int a, int b) {
+        return a + b;
     }
 
-    public static String greet(String name) {
-        return "Hello, " + name + "!";  // String concatenation in bytecode
+    static double lineTotal(int qty, double price) {
+        return qty * price * 0.9;   // 10% discount; note the implicit int -> double (i2d)
+    }
+
+    static int secondsIn(int hours) {
+        return hours * SECONDS_PER_HOUR;  // bytecode: iload_0, sipush 3600, imul, ireturn
     }
 
     public static void main(String[] args) {
-        System.out.println("=== Java Compilation Demo ===");
-
-        // Step 1: This .java file was compiled to bytecode by javac
-        System.out.println("This .java file was compiled into a .class file.");
-        System.out.println("The .class file contains bytecode (JVM instructions).");
-
-        // Step 2: JVM is executing the bytecode right now
-        int result = add(10, 20);
-        System.out.println("\nadd(10, 20) = " + result);
-
-        String greeting = greet("Student");
-        System.out.println(greeting);
-
-        // Step 3: You can inspect bytecode with javap
-        System.out.println("\n--- Try this in terminal ---");
-        System.out.println("javap -c CompilationDemo.class");
-        System.out.println("You'll see JVM instructions like iload, iadd, areturn");
+        System.out.println("add(2, 3)           = " + add(2, 3));            // 5
+        System.out.println("lineTotal(4, 25.0)  = " + lineTotal(4, 25.0));   // 90.0
+        System.out.println("secondsIn(2)        = " + secondsIn(2));         // 7200
+        System.out.println("class-file version  = " + System.getProperty("java.class.version"));
     }
 }

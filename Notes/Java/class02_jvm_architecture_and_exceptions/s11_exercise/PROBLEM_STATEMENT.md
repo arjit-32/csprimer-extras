@@ -1,7 +1,7 @@
 # Exercise — Learner Management System (Session 2)
 
 ## Problem Statement
-Build a **Learner Management System (LMS)** for Airtribe that manages learner records.
+Build a **Learner Management System (LMS)** that manages learner records.
 
 ## Requirements
 
@@ -23,6 +23,9 @@ Build a **Learner Management System (LMS)** for Airtribe that manages learner re
 - Handle `InputMismatchException` for invalid menu/number input
 - Handle `ArrayIndexOutOfBoundsException` if max capacity reached
 - Use try-catch to prevent program crashes on bad input
+- **Stretch:** replace the capacity check with your own `LearnerRegistryFullException` and the age check with an
+  `IllegalArgumentException` thrown by a `validateAge(int)` method (fail fast, then catch at the menu level).
+  Which of the two should be checked, and why? (See s9 notes.)
 
 ### Compilation & Execution
 Write the commands used to compile and run the program:
@@ -33,7 +36,7 @@ java LearnerManagementSystem
 
 ## Sample Output
 ```
-=== Airtribe Learner Management System ===
+=== Learner Management System ===
 1. Add Learner
 2. Display All Learners
 3. Calculate Average XP
@@ -44,6 +47,3 @@ Enter learner age: 22
 Enter learner XP: 85
 Learner added successfully!
 ```
-
-## Reference
-GitHub: https://github.com/airtribe-projects/bel-c8-java

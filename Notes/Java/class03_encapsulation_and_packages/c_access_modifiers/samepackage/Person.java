@@ -28,4 +28,19 @@ public class Person {
         // Can call private method from within the same class
         think();
     }
+
+    // Access control is per CLASS, not per object: code inside Person may read the
+    // private fields of ANY Person, not just 'this'.
+    public boolean sharesFearWith(Person other) {
+        return this.secret.equals(other.secret);   // other.secret is legal here
+    }
+}
+
+// A second top-level class in the same file must be package-private (only ONE public class per file,
+// and it must match the file name). Top-level classes can only be public or package-private;
+// 'private'/'protected' make sense only for nested classes (class04).
+class PersonFormatter {            // internal helper: not part of the package's public API
+    static String shout(Person p) {
+        return p.name.toUpperCase() + " (aka " + p.nickname + ")";   // default access works: same package
+    }
 }

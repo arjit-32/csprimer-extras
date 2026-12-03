@@ -4,7 +4,7 @@ import java.util.InputMismatchException;
 import java.util.Scanner;
 
 /**
- * LearnerManagementSystem — Menu-driven LMS for Airtribe.
+ * LearnerManagementSystem — Menu-driven Learner Management System.
  *
  * Demonstrates concepts from Session 1 & 2:
  *  - Variables, data types, arrays
@@ -97,7 +97,7 @@ public class LearnerManagementSystem {
         Scanner scanner = new Scanner(System.in);
         boolean running = true;
 
-        System.out.println("=== Airtribe Learner Management System ===\n");
+        System.out.println("=== Learner Management System ===\n");
 
         // Menu loop — keeps running until user exits
         while (running) {

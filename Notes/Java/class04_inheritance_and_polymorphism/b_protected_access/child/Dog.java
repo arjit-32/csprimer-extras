@@ -1,79 +1,40 @@
 package class04_inheritance_and_polymorphism.b_protected_access.child;
 
-
 import class04_inheritance_and_polymorphism.b_protected_access.parent.Animal;
 
-// Dog is in a DIFFERENT package than Animal
-// But it EXTENDS Animal, so it can access 'protected' members
-/*
-Dog {
-    private String breed;
-    Animal animal;
-}
-
----------
-
-
-Dog - object
-hidden reference of Animal
-
-A -> B -> C
-
-obj of c inside class A
- */
+/** Dog lives in a DIFFERENT package from Animal but extends it, so protected members are reachable. */
 public class Dog extends Animal {
 
-    private String breed;
-    //private Animal test;
+    private final String breed;
 
-    public Dog() {
-        super(1,"abc", 10);
-        //super();
-        //Animal a = new Animal();
-    }
-    public Dog(int a, String b, int c, String d) {
-       super(a, b, c, "Dog");
-        //super();
-        this.breed = breed;
+    public Dog(int id, String name, int age, String breed) {
+        super(id, name, age, "Dog");
+        this.breed = breed;                       // (the old demo self-assigned: this.breed = breed on a missing param)
     }
 
-    public static void check() {
-        System.out.println("Dog");
-    }
-
-    public void showDetails() {
-        //System.out.println(test.name);
-        // protected fields — accessible because Dog is a SUBCLASS of Animal
-        System.out.println("Dog name: " + name);     // protected — OK via inheritance
-        System.out.println("Dog age: " + age);        // protected — OK via inheritance
-        System.out.println("Dog breed: " + breed);    // private to Dog — OK
-
-        int abc = Dog.xyz;
-
-        // public field — always accessible
-        System.out.println("Species: " + species);    // public — OK
-
-        // private field from parent — NOT accessible even in subclass
-         //System.out.println("ID: " + id);           // COMPILE ERROR!
-
-        // protected method from parent — accessible in subclass
-        displayInfo();                                 // protected — OK via inheritance
+    public void showDetails(Dog otherDog, Animal plainAnimal) {
+        System.out.println("name  = " + name);              // protected via this: OK
+        System.out.println("age   = " + age);               // protected via this: OK
+        System.out.println("breed = " + breed);             // Dog's own private
+        System.out.println("other = " + otherDog.name);     // protected via a Dog reference: OK
+        // System.out.println(plainAnimal.name);            // COMPILE ERROR: reference type is Animal
+        // plainAnimal.displayInfo();                       // COMPILE ERROR: same reason
+        // System.out.println(id);                          // COMPILE ERROR: private in Animal
+        displayInfo();                                       // protected method via this: OK
+        System.out.println("species= " + plainAnimal.species); // public: always OK
     }
 
     public static void main(String[] args) {
-
-        Dog.check();
-        System.out.println("=== Protected Access from Different Package Subclass ===");
-        Dog dog = new Dog();
-        dog.showDetails();
-
-        System.out.println("\n=== What a non-subclass in this package CANNOT do ===");
-        // If we create an Animal object here (not a subclass relationship),
-        // we CANNOT access protected members:
-        Animal animal = new Animal(2, "Kitty", 2, "Cat");
-        // animal.name = "Test";       // COMPILE ERROR! Different package, not a subclass reference
-        // animal.displayInfo();       // COMPILE ERROR!
-        animal.eat();                  // public — OK
-        System.out.println(animal.species);  // public — OK
+        Dog rex = new Dog(1, "Rex", 3, "Labrador");
+        Dog fido = new Dog(2, "Fido", 5, "Beagle");
+        rex.showDetails(fido, new Animal(3, "Kitty", 2, "Cat"));
+        // Output:
+        // name  = Rex
+        // age   = 3
+        // breed = Labrador
+        // other = Fido
+        // [LOG] Animal id=1
+        // Name: Rex | Age: 3 | Species: Dog
+        // species= Cat
     }
 }

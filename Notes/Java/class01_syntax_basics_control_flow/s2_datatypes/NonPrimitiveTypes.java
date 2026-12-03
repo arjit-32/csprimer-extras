@@ -1,88 +1,59 @@
 package class01_syntax_basics_control_flow.s2_datatypes;
 
+import java.util.Arrays;
+
 /**
- * NonPrimitiveTypes — Demonstrates reference/non-primitive data types.
+ * NonPrimitiveTypes — references, null, and pass-by-value.
  *
- * Non-primitives store a reference (address) to the actual data.
- * They CAN be null.
- * Examples: String, Arrays, and any class you create.
- * 32 bits
- * ______________ (1 sign, 31 bits)
- *
- * ____(ref name)
- *
- * _________|_________|(Airtribe)
- *
- * |___________(AirtribeX)
- *
- *
- * -----------10--------------
- * -------------------------   11112350
- * -------------------------
- * ---ABCDEF----------------------ABCDE
- * ------------ABCD-------------
- *
- * obj1
- * {
- *     "title": "ABCDE", // 456 --> title = "XYZ"
- *     "duration": 100 // 345 -> 1000
- * }
- * 123 -> address of obj1
- * duration -> prim
- * 123 -> {
- *     789, // 32 bit address
- *     100
- * }
- *
- * class {
- *
- * }
- *
- *
- *
- * User u1  = new User("ABC");
- * func1 (User u) {
- *    u - memory address
- *     User u2 = u;
- *     u2 = same memory address of u
- *     u2.name = "XYZ";
- *     Print(u.name) --- XYZ
- * }
- *
- * func2 () {
- *      User u1  = new User("ABC");
- *      Print(u1.name) --- ABC
- *     func1(u1);
-        Print(u1.name) --- XYZ
- * }
+ *   Learner a = new Learner("Asha");     a ──▶ [ Learner{name="Asha"} ]
+ *   Learner b = a;                       b ──┘   (same object, two handles)
  */
 public class NonPrimitiveTypes {
 
+    static class Learner {
+        String name;
+        Learner(String name) { this.name = name; }
+    }
+
+    // Caller's object is mutated: both variables point at the same heap object.
+    static void rename(Learner l) { l.name = "Zed"; }
+
+    // Only the local copy of the handle is re-pointed; the caller is unaffected.
+    static void replace(Learner l) { l = new Learner("Q"); }
+
+    // Primitives: a copy of the value, so swapping is impossible.
+    static void swap(int x, int y) { int t = x; x = y; y = t; }
+
     public static void main(String[] args) {
 
-        String name1;
-        int i;
-        Integer i1 = 4;
-        // String — a sequence of characters (most used non-primitive)
-        String name    = "Airtribe";
-        String city    = null;  // non-primitives can be null; primitives cannot
+        Learner a = new Learner("Asha");
+        Learner b = a;                       // copies the HANDLE, not the object
+        b.name = "Bina";
+        System.out.println("a.name = " + a.name);        // Bina  (shared object)
+        System.out.println("a == b : " + (a == b));      // true  (same handle)
 
-        System.out.println("Name: " + name);
-        System.out.println("City: " + city);  // prints: City: null
+        Learner c = new Learner("Bina");
+        System.out.println("a == c : " + (a == c));      // false (equal data, different objects)
 
-        // Array — a fixed-size collection of the same type
-        int[]    scores  = {95, 88, 72, 100};  // int array
-        String[] fruits  = {"Apple", "Mango", "Banana"};
+        rename(a);
+        System.out.println("after rename : " + a.name);  // Zed
+        replace(a);
+        System.out.println("after replace: " + a.name);  // Zed — unchanged!
 
-        // Access elements using index (starts at 0)
-        System.out.println("First score: " + scores[0]);   // 95
-        System.out.println("Last fruit:  " + fruits[2]);   // Banana
+        int p = 1, q = 2;
+        swap(p, q);
+        System.out.println("after swap: " + p + ", " + q); // 1, 2 — unchanged
 
-        // Array length property
-        System.out.println("Number of scores: " + scores.length);
+        // null: a reference that points nowhere
+        Learner ghost = null;
+        try {
+            System.out.println(ghost.name);
+        } catch (NullPointerException e) {
+            System.out.println("NPE: dereferenced null");
+        }
 
-        // Strings have useful built-in methods
-        System.out.println("Uppercase: " + name.toUpperCase());
-        System.out.println("Length:    " + name.length());
+        // Arrays are objects too
+        int[] scores = {95, 88, 72, 100};
+        System.out.println(Arrays.toString(scores) + " length=" + scores.length);
     }
 }

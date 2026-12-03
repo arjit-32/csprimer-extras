@@ -1,22 +1,13 @@
 package class04_inheritance_and_polymorphism.b_protected_access.parent;
 
 // This class is in the SAME package as Animal
-/*
-BA {
-accNumber
-}
-
-HDFCBA extends BA {
-}
-ICICIBA
- */
 public class SamePackageTest {
 
     public static void main(String[] args) {
         Animal animal = new Animal(1, "Leo", 5, "Lion");
 
         // public — accessible everywhere
-        System.out.println("species (public): " + animal.name);
+        System.out.println("species (public): " + animal.species);
         animal.eat();
 
         // protected — accessible in same package (even without inheritance!)

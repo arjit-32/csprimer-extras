@@ -1,91 +1,76 @@
 package class03_encapsulation_and_packages.b_encapsulation;
 
-import java.awt.desktop.SystemEventListener;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
-/*
-BankAccount b = new BankAccount("Rajath", 100);
-b.balance = 1000;
+/**
+ * A well-encapsulated account. The INVARIANTS this class guarantees, no matter who calls it:
+ *   1. balance is never negative
+ *   2. the holder name is never blank
+ *   3. balance only changes through deposit/withdraw, and every change is recorded in history
+ * Outside code cannot break these because the representation (balance, history) is private
+ * and there is deliberately NO setBalance().
  */
 public class BankAccount {
 
-    // Private fields - cannot be accessed directly from outside
-    public String accountHolder;
+    private final String accountNumber;      // final + no setter => immutable identity
+    private String accountHolder;
     private double balance;
-    int age;
+    private final List<Double> history = new ArrayList<>();   // +deposit, -withdrawal
 
-    // Constructor
-    public BankAccount(String accountHolder, double initialBalance) {
-        this.accountHolder = accountHolder;
-        //balance = 100000;
-        if (initialBalance >= 0) {
-            this.balance = initialBalance;
-        } else {
-            this.balance = 0;
-            System.out.println("Initial balance cannot be negative. Setting to 0.");
+    public BankAccount(String accountNumber, String accountHolder, double openingBalance) {
+        if (openingBalance < 0) {
+            throw new IllegalArgumentException("Opening balance cannot be negative: " + openingBalance);
         }
+        this.accountNumber = accountNumber;
+        setAccountHolder(accountHolder);      // reuse the validation (a subclass could override this - another reason to make it final or private later)
+        this.balance = openingBalance;
     }
 
-    public static BankAccount getInstance() {
-        BankAccount bankAccount = new BankAccount("A", 100);
-        bankAccount.balance = 100;
-        return new BankAccount("ABC", 199);
+    // ---- Queries -------------------------------------------------------------------------
+    public String getAccountNumber() { return accountNumber; }
+    public String getAccountHolder() { return accountHolder; }
+    public double getBalance()       { return balance; }
+
+    /**
+     * Returns a READ-ONLY VIEW of the history. Returning 'history' itself would let callers
+     * add/clear entries and silently corrupt our state (see LeakyAccountDemo).
+     * Use List.copyOf(history) instead if you want a snapshot rather than a live view.
+     */
+    public List<Double> getHistory() {
+        return Collections.unmodifiableList(history);
     }
 
-    // Getter for accountHolder
-    public String getAccountHolder() {
-        // balance = 10000;
-        return accountHolder;
-    }
-
-    public int getAge() {
-        return this.age;
-    }
-
-    public void setAge(int age) {
-        if (age > 0 && age < 100) {
-            this.age = age;
-        }
-    }
-
-    // Getter for balance
-    public double getBalance() {
-        return balance;
-    }
-
-    public void setBalance(double newBalance) {
-        balance = newBalance;
-    }
-
-    // Setter for accountHolder (no validation needed here)
+    // ---- Commands: behaviour, not raw field access ---------------------------------------
     public void setAccountHolder(String accountHolder) {
-        if (accountHolder.isBlank()) {
-            System.out.println("Not a valid name");
-        } else {
-            this.accountHolder = accountHolder;
+        if (accountHolder == null || accountHolder.isBlank()) {
+            throw new IllegalArgumentException("Account holder name must not be blank");
         }
+        this.accountHolder = accountHolder.strip();
     }
-
-    // No direct setter for balance! Instead, we provide controlled methods:
 
     public void deposit(double amount) {
-        if (amount > 0) {
-            balance += amount;
-            System.out.println("Deposited: " + amount + " | New Balance: " + balance);
-        } else {
-            System.out.println("Deposit amount must be positive.");
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Deposit must be positive: " + amount);
         }
+        balance += amount;
+        history.add(amount);
     }
 
     public void withdraw(double amount) {
-        //balance = balance-amount;
-        // amount - 50, balance - 100
-        if (amount > 0 && amount <= balance) {
-            balance -= amount;
-            System.out.println("Withdrawn: " + amount + " | New Balance: " + balance);
-        } else if (amount > balance) {
-            System.out.println("Insufficient balance! Current balance: " + balance);
-        } else {
-            System.out.println("Withdrawal amount must be positive.");
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Withdrawal must be positive: " + amount);
         }
+        if (amount > balance) {
+            throw new IllegalStateException("Insufficient funds: balance=" + balance + ", requested=" + amount);
+        }
+        balance -= amount;
+        history.add(-amount);
+    }
+
+    @Override
+    public String toString() {
+        return accountNumber + " [" + accountHolder + "] balance=" + balance;
     }
 }

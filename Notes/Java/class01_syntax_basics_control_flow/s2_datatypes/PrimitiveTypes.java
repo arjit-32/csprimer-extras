@@ -1,52 +1,54 @@
 package class01_syntax_basics_control_flow.s2_datatypes;
 
+import java.math.BigDecimal;
+
 /**
- * PrimitiveTypes — Demonstrates the 8 primitive data types in Java.
- *
- * Primitives hold values directly. They are NOT objects.
- * They CANNOT be null.
- *
- *
- * String s = "ABC";
- * s = "ABCD"
- * char c = 'A';
- *
- * ____________i=5_____________
- * ________variable(s)_________________
- * ___"ABCD"______________"ABCDDEJWnivbdvdsvbidvbpd"________
- *
- *
- *
- * -----------------------
+ * PrimitiveTypes — the 8 primitives plus the failure modes you must know.
  */
 public class PrimitiveTypes {
 
     public static void main(String[] args) {
 
-        // Integer types (whole numbers)
-        byte  smallNum  = 100;          // -128 to 127
-        short mediumNum = 30000;        // -32,768 to 32,767
-        int   age       = 25;           // most common integer type
-        long  bigNum    = 9_999_999_999L; // L suffix required for long literals
-
-        // Floating point types (decimal numbers)
-        float  price   = 9.99f;   // f suffix required for float literals
-        double precise = 3.14159; // more precise; default for decimals
-
-        // Character type (a single character)
-        char grade = 'A'; // use single quotes for char
-
-        // Boolean type (true or false only)
+        // --- The eight primitives ---
+        byte  smallNum  = 100;
+        short mediumNum = 30000;
+        int   age       = 25;
+        long  bigNum    = 9_999_999_999L;   // L suffix: otherwise the literal is an int
+        float  price    = 9.99f;            // f suffix: otherwise the literal is a double
+        double precise  = 3.14159;
+        char   grade    = 'A';
         boolean isJavaFun = true;
+        System.out.println(smallNum + " " + mediumNum + " " + age + " " + bigNum);
+        System.out.println(price + " " + precise + " " + grade + " " + isJavaFun);
 
-        // Print them all
-        System.out.println("byte:    " + smallNum);
-        System.out.println("short:   " + mediumNum);
-        System.out.println("int:     " + age);
-        System.out.println("long:    " + bigNum);
-        System.out.println("float:   " + price);
-        System.out.println("double:  " + precise);
-        System.out.println("char:    " + grade);
-        System.out.println("boolean: " + isJavaFun);
+        // --- Ranges are constants on the wrapper classes ---
+        System.out.println("int range: " + Integer.MIN_VALUE + " .. " + Integer.MAX_VALUE);
+
+        // --- Overflow wraps around silently ---
+        int max = Integer.MAX_VALUE;
+        System.out.println("MAX + 1 = " + (max + 1));            // -2147483648
+        try {
+            Math.addExact(max, 1);
+        } catch (ArithmeticException e) {
+            System.out.println("addExact caught: " + e.getMessage()); // integer overflow
+        }
+
+        // --- Floating point is approximate ---
+        System.out.println("0.1 + 0.2        = " + (0.1 + 0.2));         // 0.30000000000000004
+        System.out.println("0.1 + 0.2 == 0.3 = " + (0.1 + 0.2 == 0.3));  // false
+        System.out.println("close enough?      " + (Math.abs((0.1 + 0.2) - 0.3) < 1e-9)); // true
+
+        // --- Money: BigDecimal from a String, never from a double ---
+        BigDecimal a = new BigDecimal("0.10");
+        BigDecimal b = new BigDecimal("0.20");
+        System.out.println("BigDecimal 0.10 + 0.20 = " + a.add(b));      // 0.30
+
+        // --- char is a number (UTF-16 code unit) ---
+        char c = 'A';
+        System.out.println("'A' + 1 = " + (c + 1));          // 66  (char promoted to int)
+        System.out.println("(char)('A' + 1) = " + (char) (c + 1)); // B
+        System.out.println("emoji length: " + "\uD83D\uDE00".length()); // 2 — one code point, two chars
+
+        // --- Defaults apply to fields, NOT locals (see s3) ---
     }
 }

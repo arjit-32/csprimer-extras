@@ -1,79 +1,89 @@
 package class02_jvm_architecture_and_exceptions.s9_exception_handling;
 
+import java.util.Objects;
+
 /**
- * ExceptionHandlingDemo — Understanding try-catch and exception types.
+ * ExceptionHandlingDemo — common unchecked exceptions and how to handle (or better, avoid) them.
  *
- *
- * f1 () {
- *     -
- *     -
- *     f1()
- *     -
- *     -
- * }
- * t1 (1 billions)-> f1 -> f1 -> f1 -> f1 ->
- * Exception Hierarchy:
- *   Throwable → Error (irrecoverable)
- *             → Exception → Checked (compiler enforced)
- *                         → Unchecked/RuntimeException (programming errors)
+ * Expected output:
+ *   1. ArithmeticException: / by zero
+ *   2. NPE: Cannot invoke "String.length()" because "couponCode" is null
+ *   3. AIOOBE: Index 5 out of bounds for length 3
+ *   4. NumberFormatException: For input string: "twelve"
+ *   5. Multi-catch: IllegalArgumentException — quantity must be positive: -2
+ *   6. Fail fast: coupon must not be null
+ *   7. Control flow done right: 12 is a number? true / twelve? false
  */
 public class ExceptionHandlingDemo {
 
     public static void main(String[] args) {
-        System.out.println("=== Exception Handling Demo ===\n");
-       // int result1 = 10 / 0;
-        // 1. ArithmeticException (Unchecked)
-        System.out.println("--- ArithmeticException ---");
-        int a = 5, b = 0;
+        // 1. ArithmeticException — integer divide by zero (bug in the caller's logic)
         try {
-            int result =  a/ b;  // division by zero!
+            int items = 5, people = 0;
+            System.out.println(items / people);
         } catch (ArithmeticException e) {
-            System.out.println("Caught: " + e.getMessage());
+            System.out.println("1. ArithmeticException: " + e.getMessage());     // / by zero
         }
 
-        // 2. NullPointerException (Unchecked)
-        System.out.println("\n--- NullPointerException ---");
+        // 2. NullPointerException — helpful NPE messages since Java 14 tell you WHICH variable
         try {
-            String name = null;
-            int length = name.length();
-            // null has no methods!
-           // int res = a/b;
+            String couponCode = null;
+            couponCode.length();
         } catch (NullPointerException e) {
-            System.out.println("Caught: Cannot call methods on null!");
+            System.out.println("2. NPE: " + e.getMessage());
         }
 
-        // 3. ArrayIndexOutOfBoundsException (Unchecked)
-        /*System.out.println("\n--- ArrayIndexOutOfBoundsException ---");
-        //try {
-            int[] arr = {1, 2, 3};
-            // int n =
-            int value = arr[5];  // index 5 doesn't exist!
-        //} catch (ArrayIndexOutOfBoundsException e) {
-           // System.out.println("Caught: " + e.getMessage());
-        //}
-
-        // 4. Multiple catch blocks
-        System.out.println("\n--- Multiple Catch Blocks ---");
+        // 3. ArrayIndexOutOfBoundsException
         try {
-            String text = "hello";
-            int number = Integer.parseInt(text);  // not a number!
-        } catch (NumberFormatException e) {
-            System.out.println("Caught NumberFormatException: " + e.getMessage());
-        } catch (Exception e) {
-            System.out.println("Caught generic exception: " + e.getMessage());
+            int[] scores = {80, 90, 70};
+            int x = scores[5];
+        } catch (ArrayIndexOutOfBoundsException e) {
+            System.out.println("3. AIOOBE: " + e.getMessage());
         }
 
-        // 5. Finally block — always executes
-        System.out.println("\n--- Finally Block ---");
+        // 4. NumberFormatException — catch order: most specific first, general last
         try {
-            System.out.println("Inside try block");
-            int x = 10 / 2;  // no error here
-        } catch (Exception e) {
-            System.out.println("Caught: " + e.getMessage());
-        } finally {
-            System.out.println("Finally block ALWAYS runs (cleanup here)");
+            Integer.parseInt("twelve");
+        } catch (NumberFormatException e) {            // subclass of IllegalArgumentException
+            System.out.println("4. NumberFormatException: " + e.getMessage());
+        } catch (RuntimeException e) {                 // reversing these two would not compile
+            System.out.println("4. other runtime problem");
         }
 
-        System.out.println("\nProgram continues after exception handling!");*/
+        // 5. Multi-catch — for DIFFERENT, unrelated handling-identical types
+        try {
+            placeOrder(-2);
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            System.out.println("5. Multi-catch: " + e.getClass().getSimpleName() + " — " + e.getMessage());
+        }
+
+        // 6. Fail fast — reject bad input at the boundary with a clear message
+        try {
+            applyCoupon(null);
+        } catch (NullPointerException e) {
+            System.out.println("6. Fail fast: " + e.getMessage());
+        }
+
+        // 7. Don't use exceptions for control flow when a cheap check exists
+        System.out.println("7. Control flow done right: 12 is a number? " + isNumber("12")
+                + " / twelve? " + isNumber("twelve"));
+    }
+
+    static void placeOrder(int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("quantity must be positive: " + quantity);
+        }
+    }
+
+    static void applyCoupon(String code) {
+        Objects.requireNonNull(code, "coupon must not be null");   // throws NPE with our message
+    }
+
+    static boolean isNumber(String s) {
+        if (s == null || s.isEmpty()) return false;
+        for (int i = 0; i < s.length(); i++) {
+            if (!Character.isDigit(s.charAt(i))) return false;
+        }
+        return true;
     }
 }

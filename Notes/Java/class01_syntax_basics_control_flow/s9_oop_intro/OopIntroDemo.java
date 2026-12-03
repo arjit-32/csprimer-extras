@@ -1,64 +1,47 @@
 package class01_syntax_basics_control_flow.s9_oop_intro;
 
 /**
- * OopIntroDemo — A gentle introduction to Classes and Objects.
- *
- * Class  = Blueprint / Template (like a cookie cutter)
- * Object = An actual instance made from that blueprint (the cookie)
- *
- * This demo shows the basics before we dive into
- * Encapsulation, Inheritance, Polymorphism, Abstraction in future sessions.
+ * OopIntroDemo — from parallel arrays to a class, and why behaviour belongs with data.
  */
 public class OopIntroDemo {
 
-    // -----------------------------------------------
-    // Define a Class — this is the "blueprint"
-    // -----------------------------------------------
-    static class Student {
+    // Before: parallel arrays. Nothing stops them drifting apart or holding invalid data.
+    static String[] names = {"Alice", "Bob"};
+    static int[]    xps   = {150, 80};
 
-        // Fields (state) — what a student HAS
-        String name;
-        int    age;
-        int    xp;
+    // After: one type that owns its data and its rules.
+    static class Learner {
+        private final String name;
+        private int xp;
 
-        // Constructor — runs when we create a new Student object
-        Student(String name, int age, int xp) {
+        Learner(String name, int xp) {
             this.name = name;
-            this.age  = age;
-            this.xp   = xp;
+            this.xp = Math.max(0, xp);              // invariant: xp is never negative
         }
 
-        // Method (behaviour) — what a student CAN DO
-        void introduce() {
-            System.out.println("Hi! I'm " + name + ", age " + age + ", XP: " + xp);
+        void addXp(int n) {                         // behaviour that protects the invariant
+            if (n > 0) xp += n;
         }
 
-        // Method that returns a value
-        boolean isTopPerformer() {
-            return xp >= 100;  // top performer if xp >= 100
-        }
+        boolean isTopPerformer() { return xp >= 100; }
+
+        @Override
+        public String toString() { return name + " (xp=" + xp + ")"; }
     }
 
-    // -----------------------------------------------
-    // Main — create objects from the blueprint
-    // -----------------------------------------------
     public static void main(String[] args) {
+        xps[0] = -999;                              // arrays happily accept nonsense
+        System.out.println("parallel arrays: " + names[0] + " has xp " + xps[0]);
 
-        // Each 'new Student(...)' creates a separate object in memory
-        Student s1 = new Student("Alice", 22, 150);
-        Student s2 = new Student("Bob",   19, 80);
-        Student s3 = new Student("Carol", 21, 110);
+        Learner alice = new Learner("Alice", 150);
+        Learner bob   = new Learner("Bob", 80);
+        alice.addXp(-50);                           // ignored: rule enforced in one place
+        bob.addXp(30);
+        System.out.println(alice + " top? " + alice.isTopPerformer());   // Alice (xp=150) top? true
+        System.out.println(bob   + " top? " + bob.isTopPerformer());     // Bob (xp=110) top? true
 
-        // Each object has its own data but shares the same methods
-        s1.introduce();
-        s2.introduce();
-        s3.introduce();
-
-        System.out.println();
-
-        // Call the method that returns a boolean
-        System.out.println(s1.name + " top performer? " + s1.isTopPerformer()); // true
-        System.out.println(s2.name + " top performer? " + s2.isTopPerformer()); // false
-        System.out.println(s3.name + " top performer? " + s3.isTopPerformer()); // true
+        Learner alias = alice;                      // two handles, one object
+        alias.addXp(10);
+        System.out.println(alice);                  // Alice (xp=160)
     }
 }

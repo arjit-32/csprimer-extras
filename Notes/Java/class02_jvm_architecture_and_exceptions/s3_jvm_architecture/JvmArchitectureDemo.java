@@ -1,57 +1,45 @@
 package class02_jvm_architecture_and_exceptions.s3_jvm_architecture;
 
+import java.lang.management.ManagementFactory;
+import java.lang.management.MemoryMXBean;
+import java.lang.management.MemoryPoolMXBean;
+
 /**
- * JvmArchitectureDemo — Exploring JVM components at runtime.
+ * JvmArchitectureDemo — peek at the runtime areas of the JVM you are running.
  *
- * JVM has 4 main parts:
- *  1. Class Loader Subsystem — loads .class files
- *  2. Runtime Memory Areas   — heap, stack, method area, etc.
- *  3. Execution Engine        — interpreter + JIT + GC
- *  4. Native Interface (JNI)  — bridge to C/C++ code
+ * Sample output (HotSpot, G1):
+ *   Heap       : used=6MB committed=256MB max=4096MB
+ *   Pools: G1 Eden Space, G1 Old Gen, Metaspace, CodeHeap 'non-nmethods', ...
+ *   JIT compiler: HotSpot 64-Bit Tiered Compilers
+ *   Collectors  : G1 Young Generation, G1 Old Generation
+ *   Threads (platform): main + several JVM-internal ones
  */
 public class JvmArchitectureDemo {
 
-    // Static variable → stored in Method Area
-    static String courseName = "Backend Engineering Launchpad";
-
-    // Instance variable → stored in Heap (when object is created)
-    String studentName;
-
-    public JvmArchitectureDemo(String name) {
-        this.studentName = name;
-    }
-
-    public void study() {
-        // Local variable → stored in Java Stack
-        String topic = "JVM Architecture";
-        System.out.println(studentName + " is studying: " + topic);
-    }
-
     public static void main(String[] args) {
-        System.out.println("=== JVM Architecture Demo ===\n");
+        MemoryMXBean mem = ManagementFactory.getMemoryMXBean();
+        long mb = 1024 * 1024;
+        System.out.printf("Heap       : used=%dMB committed=%dMB max=%dMB%n",
+                mem.getHeapMemoryUsage().getUsed() / mb,
+                mem.getHeapMemoryUsage().getCommitted() / mb,
+                mem.getHeapMemoryUsage().getMax() / mb);
+        System.out.printf("Non-heap   : used=%dMB (Metaspace + code cache; native memory)%n",
+                mem.getNonHeapMemoryUsage().getUsed() / mb);
 
-        // 1. Method Area — stores class metadata, static vars
-        System.out.println("[Method Area] Static var courseName = " + courseName);
+        System.out.println("\nMemory pools the JVM manages:");
+        for (MemoryPoolMXBean pool : ManagementFactory.getMemoryPoolMXBeans()) {
+            System.out.println("  " + pool.getType() + "  " + pool.getName());   // HEAP / NON_HEAP
+        }
 
-        // 2. Heap — objects live here
-        JvmArchitectureDemo s1 = new JvmArchitectureDemo("Alice");
-        JvmArchitectureDemo s2 = new JvmArchitectureDemo("Bob");
-        System.out.println("[Heap] Created 2 objects: s1 and s2");
+        System.out.println("\nJIT compiler: " + ManagementFactory.getCompilationMXBean().getName());
+        ManagementFactory.getGarbageCollectorMXBeans()
+                .forEach(gc -> System.out.println("Collector   : " + gc.getName()));
 
-        // 3. Java Stack — each method call creates a frame on the stack
-        System.out.println("[Stack] main() frame is on the stack");
-        s1.study();  // study() frame pushed, then popped
-        s2.study();
+        // Each thread has its own stack and PC register; main is just one of several JVM threads.
+        System.out.println("\nCurrent thread : " + Thread.currentThread().getName());
+        System.out.println("Live threads   : " + ManagementFactory.getThreadMXBean().getThreadCount());
 
-        // 4. Garbage Collection — part of Execution Engine
-        s1 = null;  // s1 object is now eligible for GC
-        System.out.println("\n[GC] s1 set to null — eligible for garbage collection");
-
-        // 5. Runtime info
-        Runtime runtime = Runtime.getRuntime();
-        System.out.println("\n[Runtime Memory]");
-        System.out.println("Max Memory:   " + runtime.maxMemory() / 1024 / 1024 + " MB");
-        System.out.println("Total Memory: " + runtime.totalMemory() / 1024 / 1024 + " MB");
-        System.out.println("Free Memory:  " + runtime.freeMemory() / 1024 / 1024 + " MB");
+        // Static fields live in the Class object (heap); the class metadata in Metaspace.
+        System.out.println("Class mirror   : " + JvmArchitectureDemo.class + " (an object on the heap)");
     }
 }

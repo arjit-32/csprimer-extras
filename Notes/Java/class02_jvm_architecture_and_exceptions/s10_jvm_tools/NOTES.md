@@ -1,49 +1,43 @@
-# JVM Visualization Tools
+# JVM Tools — Looking Inside a Running Program
 
-## Useful Commands to Inspect JVM Internals
+All of these ship with the **JDK** (not a trimmed runtime). Use them when something is slow, leaking, hung
+or just mysterious. Most take a **PID** — find it with `jps -l` (or `jcmd` with no args).
 
-### 1. `javap` — Bytecode Disassembler
-View the bytecode instructions of a compiled class:
-```bash
-javap -c MyClass.class           # Show bytecode instructions
-javap -verbose MyClass.class     # Detailed info (constant pool, flags)
+## Cheat sheet
+| Question | Tool |
+|---|---|
+| What does my bytecode look like? | `javap -c -p -cp out pkg.Class` (`-v` adds constant pool/version) |
+| Which classes are loaded, from where? | `java -Xlog:class+load MainClass` |
+| What is the GC doing? | `java -Xlog:gc MainClass` (richer: `-Xlog:gc*`) |
+| Which JVM processes are running? | `jps -l` |
+| Everything-in-one diagnostic | `jcmd <pid> help` → `VM.flags`, `VM.version`, `GC.heap_info`, `Thread.print`, `GC.class_histogram`, `GC.heap_dump file.hprof` |
+| Why is my app hung / CPU-bound? | `jstack <pid>` (thread dump: states, locks, deadlock detection) |
+| What is eating the heap? | `jmap -histo:live <pid>` (class histogram), `jmap -dump:live,format=b,file=heap.hprof <pid>` |
+| GC stats over time | `jstat -gcutil <pid> 1000` (one sample per second: Eden/Old/Metaspace %, GC counts/time) |
+| Visual / production profiling | `jconsole`, VisualVM (separate download), **Java Flight Recorder**: `java -XX:StartFlightRecording=duration=60s,filename=app.jfr` → open in JDK Mission Control |
+
+`jcmd` is the modern umbrella; `jstack`/`jmap` are older single-purpose tools that still work.
+
+## Java 9+ logging: `-Xlog` replaced the old `-verbose` / `-XX:+PrintGC*` flags
+Old Java 8 output looked like `[Loaded java.lang.Object from ...]`. On Java 9+:
 ```
-
-### 2. `java -verbose:class` — Class Loading Trace
-See which classes the JVM loads at runtime:
-```bash
-java -verbose:class MyClass
+[0.012s][info][class,load] java.lang.Object source: shared objects file
+[0.140s][info][class,load] class02_...s10_jvm_tools.JvmToolsDemo source: file:/.../out/
 ```
-Shows output like:
-```
-[Loaded java.lang.Object from ...]
-[Loaded java.lang.String from ...]
-[Loaded MyClass from ...]
-```
+`source: shared objects file` = from the **CDS archive** (pre-parsed JDK classes → faster startup).
+(`-verbose:class` still works; it just maps to `-Xlog:class`.)
+Handy selectors: `-Xlog:class+load`, `-Xlog:class+unload`, `-Xlog:gc`, `-Xlog:safepoint`,
+`-Xlog:gc*:file=gc.log:time,uptime`.
 
-### 3. `jps` — List Java Processes
-```bash
-jps -l    # List all running Java processes with full class names
-```
+## Workflow: three typical incidents
+1. **High CPU** → `top -H -p <pid>` to find the hot thread id → convert to hex → find in `jstack` output (`nid=0x...`).
+2. **App frozen** → 3 × `jstack` a few seconds apart; threads `BLOCKED` on the same monitor, or "Found one Java-level deadlock".
+3. **Heap climbing** → `jstat -gcutil` (does Old keep growing after Full GC?) → `jmap -histo:live` twice → which class count grows →
+   heap dump + Eclipse MAT "path to GC roots" (s12).
 
-### 4. `jcmd` — JVM Diagnostic Commands
-```bash
-jcmd <pid> VM.flags          # Show JVM flags
-jcmd <pid> GC.heap_info      # Heap memory info
-jcmd <pid> Thread.print      # Thread dump
-```
+## Gotchas
+- A heap dump **pauses the JVM** and can be GBs — fine on staging, careful in prod (`-XX:+HeapDumpOnOutOfMemoryError` is the safe way).
+- `jps`/`jstack` can only see JVMs of the same OS user.
+- In containers, run the tool *inside* the container (or use `jcmd` via `kubectl exec`).
 
-### 5. `jvisualvm` — Visual JVM Monitor
-- GUI tool to monitor JVM in real-time
-- Shows memory usage, CPU, threads, GC activity
-- Launch with: `jvisualvm`
-
-## Quick Reference
-
-| Tool              | Purpose                              |
-|-------------------|--------------------------------------|
-| `javap -c`        | View bytecode instructions           |
-| `java -verbose:class` | Trace class loading              |
-| `jps -l`          | List running Java processes          |
-| `jcmd <pid>`      | JVM diagnostics                      |
-| `jvisualvm`       | Visual monitoring GUI                |
+Run `JvmToolsDemo` — it prints its PID, then waits ~60 s so you can attach the tools above.

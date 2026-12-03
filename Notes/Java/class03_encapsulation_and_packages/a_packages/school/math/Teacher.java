@@ -1,18 +1,10 @@
 package class03_encapsulation_and_packages.a_packages.school.math;
 
-/*
-// Library
-package = "XYZ"
-class Cache {
-}
-class3.a_packages.school.math.Teacher
-className = {package name}.{className}
-class3.a_packages.school.math.Teacher
-
-
- */
+// Fully qualified name = package + "." + class name
+// -> class03_encapsulation_and_packages.a_packages.school.math.Teacher
+// The file must live in the matching folder: <source root>/class03_encapsulation_and_packages/a_packages/school/math/Teacher.java
 public class Teacher {
-    private String name;
+    private final String name;
 
     public Teacher(String name) {
         this.name = name;

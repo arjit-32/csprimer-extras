@@ -1,10 +1,8 @@
 package class03_encapsulation_and_packages.a_packages.school.science;
 
-/*
-class3.a_packages.school.science.Teacher
- */
+// Same simple name as math.Teacher, but a completely different class.
 public class Teacher {
-    private String name;
+    private final String name;
 
     public Teacher(String name) {
         this.name = name;

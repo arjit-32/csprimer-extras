@@ -3,42 +3,53 @@ package class01_syntax_basics_control_flow.s14_console_scanner_input;
 import java.util.Scanner;
 
 /**
- * ScannerInputDemo — Demonstrates reading user input from console,
- * validating input, and solving the infamous nextInt() leftover newline trap.
+ * ScannerInputDemo — the newline trap, token vs line reading, and validating input.
+ * Input is simulated with a String so the demo runs without a keyboard.
  */
 public class ScannerInputDemo {
 
     public static void main(String[] args) {
-        System.out.println("=== 1. Simulating Input Stream with Scanner ===");
-        // We simulate keyboard input using a multi-line string stream
-        String simulatedInput = """
-                42
-                Bel Software Engineer
-                98.5
-                """;
 
-        Scanner scanner = new Scanner(simulatedInput);
+        System.out.println("=== 1. The newline trap ===");
+        try (Scanner in = new Scanner("25\nAsha\n")) {
+            int age = in.nextInt();
+            String leftover = in.nextLine();                  // consumes only the "\n" after 25
+            String name = in.nextLine();
+            System.out.println("age=" + age + ", leftover=[" + leftover + "], name=" + name);  // age=25, leftover=[], name=Asha
+        }
 
-        // Step 1: Read integer
-        int age = scanner.nextInt();
-        System.out.println("Read age: " + age);
+        System.out.println("\n=== 2. Line-based reading avoids it ===");
+        try (Scanner in = new Scanner("25\nAsha Rao\n98.5\n")) {
+            int age = Integer.parseInt(in.nextLine().trim());
+            String name = in.nextLine();                      // full line, spaces preserved
+            double score = Double.parseDouble(in.nextLine().trim());
+            System.out.println(age + " | " + name + " | " + score);    // 25 | Asha Rao | 98.5
+        }
 
-        // Step 2: CONSUME LEFTOVER NEWLINE!
-        scanner.nextLine();
+        System.out.println("\n=== 3. next() reads a token, nextLine() a line ===");
+        try (Scanner in = new Scanner("Asha Rao\n")) {
+            System.out.println("next() -> " + in.next());              // Asha
+            System.out.println("nextLine() -> [" + in.nextLine() + "]"); // [ Rao]
+        }
 
-        // Step 3: Read full line
-        String role = scanner.nextLine();
-        System.out.println("Read role: " + role);
+        System.out.println("\n=== 4. Validate with hasNextInt ===");
+        try (Scanner in = new Scanner("abc\n-\n42\n")) {
+            while (!in.hasNextInt()) {
+                System.out.println("rejected: " + in.next());      // must consume the bad token or we'd loop forever
+            }
+            System.out.println("accepted: " + in.nextInt());       // 42
+        }
 
-        // Step 4: Read double
-        double score = scanner.nextDouble();
-        System.out.println("Read score: " + score);
+        System.out.println("\n=== 5. Parse-and-catch version ===");
+        for (String line : new String[] {" 1250 ", "12x"}) {
+            try {
+                System.out.println("parsed: " + Integer.parseInt(line.trim()) * 2);   // 2500
+            } catch (NumberFormatException e) {
+                System.out.println("not a number: '" + line.trim() + "'");
+            }
+        }
 
-        scanner.close();
-
-        System.out.println("\n=== 2. Safe Parsing Technique (Best Practice) ===");
-        String rawNumber = "  1250  ";
-        int parsedNumber = Integer.parseInt(rawNumber.trim());
-        System.out.println("Parsed cleanly from string: " + (parsedNumber * 2));
+        // For real console input you would use:  Scanner console = new Scanner(System.in);
+        // and NOT close it until the program ends (closing it closes System.in).
     }
 }

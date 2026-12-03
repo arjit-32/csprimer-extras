@@ -1,10 +1,11 @@
 package class03_encapsulation_and_packages.a_packages.school.math;
 
-//import class03_encapsulation_and_packages.a_packages.school.science.Teacher;
-
+// Same package as math.Teacher -> no import needed.
+// (Importing science.Teacher here would clash with math.Teacher in the same package scope.)
 public class Demo {
 
     public void test() {
         Teacher teacher = new Teacher("test");
+        teacher.teach();
     }
 }

@@ -1,32 +1,50 @@
-# Protected Access Modifier
+# `protected`
 
-## Why learn `protected` now?
-In the previous section we saw inheritance with `extends`. But what happens when
-the parent's fields are `private`? The child class **cannot access them directly**,
-even though it inherited them. This is where `protected` comes in.
+## Why it exists
+A subclass in **another package** can't touch `private` or package-private members of its parent.
+`protected` opens exactly one extra door: **subclasses, even across packages** (plus same package).
 
-## Access Modifier Recap
+| Modifier | Same class | Same pkg | Subclass, other pkg | Anyone |
+|---|---|---|---|---|
+| private | ✔ | | | |
+| (default) | ✔ | ✔ | | |
+| protected | ✔ | ✔ | ✔ | |
+| public | ✔ | ✔ | ✔ | ✔ |
 
-| Modifier | Same Class | Same Package | Subclass (diff pkg) | Everywhere |
-|----------|-----------|-------------|---------------------|------------|
-| `private` | Yes | No | No | No |
-| default (none) | Yes | Yes | No | No |
-| `protected` | Yes | Yes | **Yes** | No |
-| `public` | Yes | Yes | Yes | Yes |
+## The subtle rule (interview favourite)
+Across packages, a subclass may use a protected member **only through a reference of its own type
+(or a subtype)** – not through a plain parent-typed reference.
 
-## Key Point
-`protected` = `default` + **subclass access across packages**.
+```java
+package child;
+class Dog extends Animal {
+    void test(Animal other, Dog otherDog) {
+        System.out.println(name);          // ✔ this.name (inherited)
+        System.out.println(otherDog.name); // ✔ reference of type Dog
+        // System.out.println(other.name); // ✘ compile error: reference is Animal
+        // new Animal().displayInfo();     // ✘ same reason
+    }
+}
+```
+Why? Otherwise `Dog` could peek into a `Cat`'s protected state just because both extend `Animal`.
+The same applies to `AAAA` in `child/` – a plain class with an `Animal` reference gets nothing
+(it is not a subclass at all).
 
-A `protected` member is accessible:
-- Within the same package (just like default)
-- By subclasses even in a **different package** (this is the extra power!)
+## Design advice: protected *fields* weaken encapsulation
+A protected field is effectively public to every present and future subclass: you can never
+rename it, validate it, or change its representation without breaking them, and any subclass can put
+the object into an invalid state.
+- Prefer `private` field + `protected` **methods** (`protected void log()`, `protected double getRate()`)
+  for the extension points you really mean to offer.
+- Use `protected` for *hooks* in template-method designs, not for sharing raw state.
+- Also: protected members are visible to the **whole package** – it's weaker than it looks.
 
-## When to use `protected`?
-- When you want child classes to access parent fields/methods directly,
-  but NOT allow random unrelated classes to access them.
-- Common pattern: parent class has `protected` fields, child classes use them directly.
+## Demos
+- `parent/Animal.java` – private / protected / public members
+- `parent/SamePackageTest.java` – protected is reachable in the same package without inheritance
+- `child/Dog.java` – subclass in another package; shows allowed and rejected accesses
+- `child/AAAA.java` – non-subclass in the child package: protected is *not* accessible
 
-## Example in this folder
-- `parent/Animal.java` — parent class with private, protected, and public fields
-- `parent/SamePackageTest.java` — shows same-package access to protected
-- `child/Dog.java` — subclass in a DIFFERENT package accessing protected members
+Compile from the `Java/` directory so packages resolve, e.g.
+`javac -d $TMPDIR class04_inheritance_and_polymorphism/b_protected_access/*/*.java`
+then `java -cp $TMPDIR class04_inheritance_and_polymorphism.b_protected_access.child.Dog`

@@ -1,7 +1,7 @@
-# Practice Problem: Airtribe Learner Management System (LMS)
+# Practice Problem: Learner Management System (LMS)
 
 ## Problem Statement
-You need to develop a Learner Management System (LMS) for Airtribe in Java,
+You need to develop a Learner Management System (LMS) in Java,
 emphasizing Object-Oriented Programming (OOP) principles such as classes,
 encapsulation, abstraction, and inheritance.
 
@@ -9,7 +9,7 @@ LMS should cater to the following types of learners:
 - **Node.js Learners**
 - **Java Learners**
 
-Airtribe also supports **Offline** and **Online** courses — offline courses are taught
+The platform also supports **Offline** and **Online** courses — offline courses are taught
 physically and online courses are taught over online calls.
 
 ## Requirements

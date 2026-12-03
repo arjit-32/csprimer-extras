@@ -1,120 +1,69 @@
 package class01_syntax_basics_control_flow.s8_methods;
 
-import java.awt.print.Book;
-
 /**
- * ConstructorDemo — Demonstrates different types of constructors.
- *
- * A constructor is a special method that:
- *  - Has the SAME NAME as the class
- *  - Has NO return type (not even void)
- *  - Is automatically called when you do: new ClassName()
- *
- *  (4)-(memaddr123)--(true)-----
- *
- *  (4)-(memaddr123)--(true)-----
- *
- *  --memaddr123-> what is written here------
- *
- *
- *
+ * ConstructorDemo — default constructor, chaining, validation, copy, shared references.
  */
 public class ConstructorDemo {
 
-    // ----- The Learner class with multiple constructor types -----
     static class Learner {
-
-        static int a;
         String name;
-        int    xp;
-        Car car;
-        int abc;
+        int xp;
+        Car car;                           // a reference field: defaults to null
 
-        // 1. No-argument constructor — sets default values
-//        Learner() {
-//             name = "Unknown";
-//             xp   = 0;
-//            // this.car = new Car();
-//            System.out.println("No-arg constructor called.");
-//        }
-//
-//        /*
-//         static void display() {
-//            print("Hello");
-//        }
-//         */
-//
-//        // 2. Parameterized constructor — sets specific values
-//        Learner(String name, int xp) {
-//            this.name = name;
-//            this.xp   = xp;
-//            System.out.println("Parameterized constructor called.");
-//        }
-//
-//        Learner(String name, int xp, int abc, Car c) {
-//            this(name, xp);
-//            this.abc = abc;
-//            this.car = c;
-//            System.out.println("Parameterized constructor called.");
-//        }
-//
-//        /*
-//        Book b1 = new Book("ABC", "author1", 100);
-//        Book b2 = new Book("ABC", "author1", 100);
-//        Book b3 = new Book("ABC", "author1", 100);
-//
-//
-//
-//        Book b1 = new Book("ABC", "author1", 100);
-//        Book b2 = b1;
-//
-//         */
-//        // 3. Copy constructor — creates a new object from an existing one
-    //    Learner(Book other) {
-            // this.name = "ABC " + other.name
-//            this.name = other.name;
-//            this.xp   = other.xp;
-//            this.car = other.car;
-//            this.abc = other.abc;
-           // this.name = "Hello";
-  //          System.out.println("Copy constructor called.");
- //       }
+        // Writing ANY constructor removes the free default one, so we declare it ourselves.
+        Learner() {
+            this("Unknown", 0);            // chaining: one place does the real work
+            System.out.println("  no-arg constructor finished");
+        }
+
+        Learner(String name, int xp) {
+            if (xp < 0) throw new IllegalArgumentException("xp must be >= 0");
+            this.name = name;
+            this.xp = xp;
+            System.out.println("  full constructor: " + name);
+        }
+
+        // Copy constructor: independent Learner, but the Car is SHARED (shallow copy).
+        Learner(Learner other) {
+            this(other.name, other.xp);
+            this.car = other.car;
+        }
 
         void display() {
-            System.out.println("  Learner: " + name + " | XP: " + xp);
+            System.out.println("  " + name + " | xp=" + xp + " | car=" + car);
         }
     }
 
-    // ----- Main method to test them -----
+    // A class with no constructors gets a free default one.
+    static class Plain { int n; }
+
     public static void main(String[] args) {
-        //Learner.display();
-        Learner l1 = new Learner();              // uses no-arg constructor
-        l1.display();
-        Car c1 = new Car();
-        c1.start();
+        System.out.println("new Plain().n = " + new Plain().n);   // 0 — fields start zeroed
+
+        System.out.println("-- chaining --");
+        new Learner().display();                                   // Unknown | xp=0 | car=null
+
+        System.out.println("-- validation --");
+        try {
+            new Learner("Bad", -5);
+        } catch (IllegalArgumentException e) {
+            System.out.println("  rejected: " + e.getMessage());
+        }
+
+        System.out.println("-- reference copy vs object copy --");
+        Learner l2 = new Learner("Alice", 120);
+        l2.car = new Car("Nano");
+        Learner alias = l2;                       // same object, two handles
+        Learner copy  = new Learner(l2);          // new object
+
+        alias.name = "Alicia";
+        copy.name  = "Copy";
+        l2.display();                             // Alicia — alias changed it
+        copy.display();                           // Copy
+
+        copy.car.accelerate(40);                  // shallow: both Learners share ONE Car
+        l2.display();                             // car=Nano @ 40 km/h
+        System.out.println("Cars built: " + Car.carsBuilt);   // 1
         Car.test();
-
-        //Learner l7 = new Learner("abc", 10);
-
-        //Learner l2 = new Learner("Alice", 120, 10, c1); // uses parameterized constructor
-//        l2.display();
-//
-//        Learner l3 = new Learner(l2);            // uses copy constructor
-//        l3.display();
-
-        // l2 and l3 are DIFFERENT objects (separate copies)
-        //l3.name = "Bobfwehfiwhfhfhohsbvksdbvk";  // changing l3 does NOT affect l2 new String("Bob");
-        /*
-        l2 -> Mem1 -> "Alice"
-        l3 -> Mem2 -> "Bob"
-
-        Mem2 -> "Bob"
-
-        l2 -> Mem3 -> CarObj (number_of_doors = 4)
-        l3 -> Mem3
-         */
-//        System.out.println("\nAfter modifying l3:");
-//        l2.display();  // still Alice
-//        l3.display();  // now Bob
     }
 }

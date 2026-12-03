@@ -16,6 +16,12 @@ public class SamePackageDemo {
 
         System.out.println();
 
+        // Package-private helper class is usable here (same package)
+        System.out.println(PersonFormatter.shout(person));    // RAHUL (aka Rocky)
+
+        // private is per-class: Person's own method can read another Person's secret
+        System.out.println(person.sharesFearWith(new Person())); // true
+
         // PRIVATE - NOT accessible (compile error if uncommented)
          //System.out.println(person.secret);  // ERROR: secret has private access
          //person.think();                      // ERROR: think() has private access

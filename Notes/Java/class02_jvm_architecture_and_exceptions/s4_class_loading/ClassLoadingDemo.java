@@ -1,43 +1,49 @@
 package class02_jvm_architecture_and_exceptions.s4_class_loading;
 
+import java.sql.Connection;
+
 /**
- * ClassLoadingDemo — Exploring the three JVM class loaders.
+ * ClassLoadingDemo — which loader loaded what, and how parent delegation looks from Java.
  *
- * Class Loaders (parent delegation order):
- *  1. Bootstrap ClassLoader — loads core Java (java.lang.*)
- *  2. Platform/Extension ClassLoader — loads platform extensions
- *  3. Application ClassLoader — loads YOUR classes from classpath
+ * Expected output (Java 17/21):
+ *   String            -> null                     (bootstrap)
+ *   Connection (java.sql) -> jdk.internal.loader.ClassLoaders$PlatformClassLoader@...
+ *   ClassLoadingDemo  -> jdk.internal.loader.ClassLoaders$AppClassLoader@...
+ *
+ *   Chain for ClassLoadingDemo:
+ *     app      jdk.internal.loader.ClassLoaders$AppClassLoader@...
+ *     platform jdk.internal.loader.ClassLoaders$PlatformClassLoader@...
+ *     bootstrap (null)
  */
 public class ClassLoadingDemo {
 
     public static void main(String[] args) {
-        System.out.println("=== Class Loader Demo ===\n");
+        System.out.println("String            -> " + String.class.getClassLoader());
+        System.out.println("Connection (java.sql) -> " + Connection.class.getClassLoader());
+        System.out.println("ClassLoadingDemo  -> " + ClassLoadingDemo.class.getClassLoader());
 
-        // 1. Bootstrap ClassLoader — loads core classes
-        // Returns null because it's written in native C code
-        ClassLoader stringLoader = String.class.getClassLoader();
-        System.out.println("String loaded by: " + stringLoader);  // null (Bootstrap)
-
-        // 2. Application ClassLoader — loads our custom classes
-        ClassLoader myLoader = ClassLoadingDemo.class.getClassLoader();
-        System.out.println("ClassLoadingDemo loaded by: " + myLoader);
-
-        // 3. Parent delegation chain
-        System.out.println("\n--- Parent Delegation Chain ---");
-        ClassLoader current = ClassLoadingDemo.class.getClassLoader();
-        while (current != null) {
-            System.out.println("  → " + current);
-            current = current.getParent();
+        System.out.println("\nChain for ClassLoadingDemo:");
+        ClassLoader loader = ClassLoadingDemo.class.getClassLoader();
+        while (loader != null) {
+            System.out.println("  " + loader.getName() + "  " + loader);   // names: "app", "platform"
+            loader = loader.getParent();
         }
-        System.out.println("  → null (Bootstrap ClassLoader - native code)");
+        System.out.println("  bootstrap (null)");
 
-        // 4. Demonstrating ClassNotFoundException
-        System.out.println("\n--- ClassNotFoundException Demo ---");
+        // ClassNotFoundException: we asked for a class by name at runtime and nobody could find it.
         try {
-            Class.forName("com.nonexistent.FakeClass");
+            Class.forName("com.shop.payments.StripeGateway");
         } catch (ClassNotFoundException e) {
-            System.out.println("Could not find class: " + e.getMessage());
-            System.out.println("All 3 class loaders failed to find it!");
+            System.out.println("\nClassNotFoundException: " + e.getMessage());
+            // -> com.shop.payments.StripeGateway   (app -> platform -> bootstrap all said no)
+        }
+
+        // A class found through delegation is the same Class object no matter who asks.
+        try {
+            Class<?> viaName = Class.forName("java.lang.String");
+            System.out.println("Class.forName(String) == String.class ? " + (viaName == String.class)); // true
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException(e);
         }
     }
 }

@@ -2,7 +2,6 @@ package class04_inheritance_and_polymorphism.b_protected_access.parent;
 
 public class Animal {
 
-    public static int xyz = 5;
     // private — only accessible inside this class
     private int  id;
 
@@ -12,11 +11,6 @@ public class Animal {
 
     // public — accessible everywhere
     public String species;
-
-    public static void check() {
-        System.out.println("Animal");
-
-    }
 
     public Animal() {
 

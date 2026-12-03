@@ -1,44 +1,38 @@
 package class02_jvm_architecture_and_exceptions.s5_linking_phase;
 
 /**
- * LinkingPhaseDemo — Understanding Verification, Preparation, and Resolution.
+ * LinkingPhaseDemo — observing the Preparation defaults before Initialization assigns real values.
  *
- * After a class is loaded, the JVM performs LINKING in 3 steps:
- *  1. Verification  → is the .class file valid?
- *  2. Preparation   → allocate memory for static vars, set defaults
- *  3. Resolution    → convert symbolic refs to actual memory addresses
+ * Expected output:
+ *   [static init] reading before assignment: catalogSize=0 label=null active=false
+ *   after init : catalogSize=250 label=SUMMER active=true
+ *   Resolution : System.out is bound lazily; this prints fine.
+ *
+ * Why this works: Preparation set the three statics to 0/null/false. The static block below runs
+ * during Initialization *before* the field initialisers further down, so it still sees those defaults.
  */
 public class LinkingPhaseDemo {
 
-    // --- Preparation Phase Demo ---
-    // During Preparation: these get DEFAULT values (0, null, false)
-    // During Initialization: they get the values you assigned
-    static int studentCount = 50;
-    // Prep: 0, then Init: 50
-    static String batchName = "C18";    // Prep: null, then Init: "C18"
-    static boolean isActive = true;     // Prep: false, then Init: true
+    static {
+        // Runs first (textual order). The fields below are declared later, so they still hold
+        // their Preparation defaults here. (Legal because we only READ them by simple name
+        // in a statement, not in an initializer expression of another field.)
+        System.out.println("[static init] reading before assignment: catalogSize="
+                + LinkingPhaseDemo.catalogSize + " label=" + LinkingPhaseDemo.label
+                + " active=" + LinkingPhaseDemo.active);
+    }
+
+    static int catalogSize = 250;      // Preparation: 0   -> Initialization: 250
+    static String label = "SUMMER";    // Preparation: null -> Initialization: "SUMMER"
+    static boolean active = true;      // Preparation: false -> Initialization: true
 
     public static void main(String[] args) {
-        System.out.println("=== Linking Phase Demo ===\n");
-        int c = studentCount / 0;
-        // After linking + initialization, we see user-defined values
-        System.out.println("--- After Preparation + Initialization ---");
-        System.out.println("studentCount = " + studentCount);  // 50 (not 0)
-        System.out.println("batchName    = " + batchName);     // C18 (not null)
-        System.out.println("isActive     = " + isActive);      // true (not false)
+        System.out.println("after init : catalogSize=" + catalogSize + " label=" + label + " active=" + active);
 
-        // --- Verification Demo ---
-        // The JVM verified this .class file before running it
-        // If verification fails, you get a VerifyError
-        System.out.println("\n--- Verification ---");
-        System.out.println("This class passed bytecode verification!");
-        System.out.println("Invalid .class files would throw VerifyError.");
+        // Verification: the JVM already proved this class's bytecode type-safe before main ran.
+        // A tampered .class would have failed with java.lang.VerifyError instead.
 
-        // --- Resolution Demo ---
-        // When we reference System.out, the JVM resolves the symbolic
-        // reference "java/lang/System" to its actual memory address
-        System.out.println("\n--- Resolution ---");
-        System.out.println("System.class resolved to: " + System.class);
-        System.out.println("String.class resolved to: " + String.class);
+        // Resolution: "java/lang/System.out" is a symbolic reference resolved on first use.
+        System.out.println("Resolution : System.out is bound lazily; this prints fine.");
     }
 }

@@ -1,52 +1,53 @@
 package class01_syntax_basics_control_flow.s8_methods;
 
 /**
- * MethodsDemo — Demonstrates how to define and call methods in Java.
- *
- * Methods help us:
- *  - Avoid repeating code (DRY principle)
- *  - Break a big problem into smaller pieces
- *  - Make code easier to read and test
+ * MethodsDemo — parameters, return values, pass-by-value, overloading, static vs instance.
  */
 public class MethodsDemo {
 
-    int a;
+    static class Learner {
+        String name;
+        int xp;
+        Learner(String name, int xp) { this.name = name; this.xp = xp; }
+
+        void addXp(int n) { xp += n; }                       // instance: uses this.xp
+        static boolean isValidAge(int age) {                 // static: needs no object
+            return age >= 18 && age <= 100;
+        }
+    }
+
+    // --- pass-by-value ---
+    static void bonusPrimitive(int xp)       { xp += 10; }
+    static void bonusObject(Learner l)       { l.xp += 10; }
+    static void bonusReassign(Learner l)     { l = new Learner("Other", 999); }
+
+    // --- overloading: same name, different parameter lists ---
+    static double area(double radius)                { return Math.PI * radius * radius; }
+    static double area(double width, double height)  { return width * height; }
+
+    // --- varargs is an array in disguise ---
+    static int total(int... values) {
+        int sum = 0;
+        for (int v : values) sum += v;
+        return sum;
+    }
 
     public static void main(String[] args) {
+        int xp = 100;
+        bonusPrimitive(xp);
+        System.out.println("primitive after call: " + xp);        // 100
 
-        // Calling methods defined below
-        greet("Alice");
-        greet("Bob");
+        Learner asha = new Learner("Asha", 100);
+        bonusObject(asha);
+        System.out.println("object after mutate:  " + asha.xp);   // 110
+        bonusReassign(asha);
+        System.out.println("object after reassign:" + asha.name + " " + asha.xp); // Asha 110
 
-        int sum = add(10, 25);
-        System.out.println("Sum: " + sum);
+        System.out.printf("circle  %.2f%n", area(2.0));           // 12.57
+        System.out.printf("rect    %.2f%n", area(2.0, 3.0));      // 6.00
+        System.out.println("total = " + total(1, 2, 3) + ", empty = " + total()); // 6, 0
 
-        boolean eligible = isEligible(20);
-        System.out.println("Eligible: " + eligible);
-
-        printTable(5);
-    }
-
-    // Method with a parameter, no return value (void)
-    static void greet(String name) {
-        System.out.println("Hello, " + name + "! Welcome to Java class.");
-    }
-
-    // Method with parameters that RETURNS a value
-    static int add(int a, int b) {
-        return a + b;  // sends the result back to the caller
-    }
-
-    // Method that returns boolean
-    static boolean isEligible(int age) {
-        return age >= 18;  // returns true if age is 18 or more
-    }
-
-    // Method that uses a loop internally
-    static void printTable(int number) {
-        System.out.println("\nMultiplication table of " + number + ":");
-        for (int i = 1; i <= 5; i++) {
-            System.out.println(number + " x " + i + " = " + (number * i));
-        }
+        asha.addXp(5);                                            // instance: needs an object
+        System.out.println(Learner.isValidAge(17) + " " + Learner.isValidAge(30)); // false true
     }
 }

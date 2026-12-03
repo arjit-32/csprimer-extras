@@ -1,45 +1,52 @@
-# JDK, JRE, and JVM
+# JDK, JRE, JVM — Three Layers, One Mental Model
 
-## The Three Layers
-
+## The mental model
 ```
-┌─────────────────────────────────────────┐
-│  JDK (Java Development Kit)             │
-│  ┌───────────────────────────────────┐  │
-│  │  JRE (Java Runtime Environment)   │  │
-│  │  ┌─────────────────────────────┐  │  │
-│  │  │  JVM (Java Virtual Machine) │  │  │
-│  │  └─────────────────────────────┘  │  │
-│  └───────────────────────────────────┘  │
-└─────────────────────────────────────────┘
+┌───────────────────────────────────────────────┐
+│ JDK  = tools to BUILD:  javac, jar, javap,    │
+│        jshell, jlink, jcmd ...                │
+│  ┌─────────────────────────────────────────┐  │
+│  │ JRE = what you need to RUN: class       │  │
+│  │       library (java.base, java.sql ...) │  │
+│  │  ┌───────────────────────────────────┐  │  │
+│  │  │ JVM = loads, verifies, executes   │  │  │
+│  │  │       bytecode; manages memory    │  │  │
+│  │  └───────────────────────────────────┘  │  │
+│  └─────────────────────────────────────────┘  │
+└───────────────────────────────────────────────┘
 ```
+JDK ⊃ JRE ⊃ JVM — a way to *think* about it. Always check what you actually have installed (see "Reality check").
 
-**JDK ⊃ JRE ⊃ JVM** — each one wraps the next.
+## The JVM is a specification, not a program
+The Java Virtual Machine Specification defines what a conforming JVM must do with a `.class` file.
+Many implementations exist:
 
-## JDK (Java Development Kit)
-- Everything you need to **develop** Java applications
-- Includes: `javac` (compiler), `javadoc`, `jdb` (debugger), `jar`, and more
-- Contains the JRE + development tools
+| Implementation | Notes |
+|---|---|
+| **HotSpot** | The OpenJDK/Oracle default. Everything in these notes describes HotSpot. |
+| **OpenJ9** | Eclipse/IBM; lower memory footprint, fast startup. |
+| **GraalVM** | HotSpot-based with the Graal JIT; can also compile ahead-of-time to a native binary. |
 
-## JRE (Java Runtime Environment)
-- Everything needed to **run** Java applications
-- Includes: JVM + core libraries (`java.lang`, `java.util`, etc.)
-- No compiler — you can only run, not build
+Same bytecode, different engines — that is the whole point of the spec.
 
-## JVM (Java Virtual Machine)
-- The engine that **executes** Java bytecode
-- Provides platform independence — same bytecode runs on Windows, Mac, Linux
-- Handles memory management, garbage collection, security
+## Reality check: "end users only need the JRE" is outdated
+- Since **Java 11** Oracle/OpenJDK no longer ship a separate JRE download. You install a JDK.
+- Since **Java 9 (modules)** you can build a *custom runtime* with only the modules your app needs:
+  `jlink --add-modules java.base,java.sql --output my-runtime`
+- `jpackage` bundles your app + a trimmed runtime into an installer, so end users install **no Java at all**.
+- Containers: typical practice is a slim JDK/JRE-like base image, or a jlink'd runtime.
 
-## Quick Comparison
+So the modern answer to "what does the user need?": *whatever runtime you decided to ship with the app.*
 
-| Component | Contains              | Purpose                  |
-|-----------|-----------------------|--------------------------|
-| JDK       | JRE + dev tools       | Develop & compile Java   |
-| JRE       | JVM + core libraries  | Run Java programs        |
-| JVM       | Execution engine      | Execute bytecode         |
+## Why this matters in practice
+- "Works on my machine": `javac` from JDK 21 produces class-file version 65. A JVM 17 refuses it with
+  `UnsupportedClassVersionError`. **Compile-time JDK >= runtime JVM is the failure direction.**
+  Use `javac --release 17` to target an older JVM safely (it also restricts you to Java 17's APIs).
+- `java -version` and `javac -version` can disagree — they come from whatever is first on `PATH`.
+  `JAVA_HOME` should point at the JDK your build tool uses.
+- Interview line: *JDK is for developers, JVM is the execution engine, and the JVM is what gives
+  platform independence — the bytecode is portable, **the JVM itself is platform-specific**.*
 
-## Key Takeaway
-- **Developers** install the JDK (to write and compile code)
-- **End users** only need the JRE (to run Java programs)
-- The JVM is the magic that makes "Write Once, Run Anywhere" work
+## Try it
+`JdkJreJvmDemo.java` prints which JVM implementation, version, home directory and class-file version
+you are running right now.
