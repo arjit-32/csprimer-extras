@@ -13,10 +13,10 @@ Application loader    YOUR classes + libraries on the classpath/modulepath   "ap
 ```
 - Bootstrap is native code (C++) in HotSpot, so Java sees it as `null`:
   `String.class.getClassLoader()` → `null`.
-- **The Extension ClassLoader no longer exists.** Java 9 removed `lib/ext` and the `-Djava.ext.dirs`
-  mechanism and replaced it with the Platform loader. `rt.jar` is gone too — JDK classes come from the
-  modular runtime image (`lib/modules`). Older tutorials (and old interview answers) still say
-  "Bootstrap / Extension / Application".
+- **Platform loader** (Java 9+) loads the non-core JDK modules (e.g. `java.sql`). It replaced the
+  Extension loader of Java 8 and earlier, which loaded JARs from `lib/ext`; that mechanism is gone.
+- JDK classes come from the modular runtime image (`lib/modules`), not `rt.jar` (Java 8 and earlier).
+  If you meet "Bootstrap / Extension / Application" in a Java 8-era source, Extension = today's Platform.
 - You can write your own `ClassLoader` (plugin systems, app servers such as Tomcat, hot reload).
   Each loader defines a **namespace**: the same class name loaded by two loaders = two *different* types
   (the cause of baffling `ClassCastException: X cannot be cast to X`).
@@ -49,6 +49,6 @@ Create `java/lang/String.java` yourself and the JVM answers
 - Loaded once per loader — `Class` objects are cached; repeated `Class.forName` is cheap.
 - Context class loader (`Thread.currentThread().getContextClassLoader()`) is how frameworks (JDBC,
   ServiceLoader, Spring) find classes from a *child* loader that parent-first delegation cannot see.
-- See what loads: `java -Xlog:class+load:file=classes.log MainClass` (not `-verbose:class` output format of Java 8).
+- See what loads: `java -Xlog:class+load:file=classes.log MainClass`.
 
 Run `ClassLoadingDemo` to print the hierarchy for `String`, a JDK module class and your own class.

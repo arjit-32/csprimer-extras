@@ -18,8 +18,9 @@ or just mysterious. Most take a **PID** — find it with `jps -l` (or `jcmd` wit
 
 `jcmd` is the modern umbrella; `jstack`/`jmap` are older single-purpose tools that still work.
 
-## Java 9+ logging: `-Xlog` replaced the old `-verbose` / `-XX:+PrintGC*` flags
-Old Java 8 output looked like `[Loaded java.lang.Object from ...]`. On Java 9+:
+## Java 9+ logging: unified `-Xlog`
+One flag controls class loading, GC, JIT and more (Java 8 used separate flags such as `-verbose:class` and
+`-XX:+PrintGC*`). Class loading with `-Xlog:class+load` prints:
 ```
 [0.012s][info][class,load] java.lang.Object source: shared objects file
 [0.140s][info][class,load] class02_...s10_jvm_tools.JvmToolsDemo source: file:/.../out/

@@ -11,8 +11,8 @@ Two separate questions: **scope** (which code can name it) and **lifetime/storag
 | Lives in | the thread's **stack frame** | inside the **object on the heap** | in the class's `Class` object (heap in modern HotSpot; metadata in Metaspace) |
 | Default value | **none — must assign** | `0` / `false` / `null` | `0` / `false` / `null` |
 
-> Older notes say "static variables live in the Method Area". Since Java 8 HotSpot keeps class
-> *metadata* in Metaspace, but static *values* sit in the `java.lang.Class` object on the heap.
+> In HotSpot (Java 8+), class *metadata* lives in Metaspace, but static *values* sit in the
+> `java.lang.Class` object on the heap. (The JVM spec calls the logical area the "Method Area".)
 > What matters: exactly **one copy per class**, regardless of how many objects exist.
 
 ## Mental model

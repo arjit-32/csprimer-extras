@@ -29,7 +29,7 @@ Many implementations exist:
 
 Same bytecode, different engines — that is the whole point of the spec.
 
-## Reality check: "end users only need the JRE" is outdated
+## Reality check: shipping to end users today
 - Since **Java 11** Oracle/OpenJDK no longer ship a separate JRE download. You install a JDK.
 - Since **Java 9 (modules)** you can build a *custom runtime* with only the modules your app needs:
   `jlink --add-modules java.base,java.sql --output my-runtime`
