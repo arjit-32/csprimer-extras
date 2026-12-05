@@ -26,7 +26,7 @@ for (String name : names) { ... }       // no index to get wrong
 ```
 - It iterates a **copy of each element's value** into `name`; reassigning `name` doesn't change the array.
   (For objects, you can still mutate the object it points to.)
-- Don't structurally modify a collection inside a for-each → `ConcurrentModificationException` (class 7).
+- Don't structurally modify a collection inside a for-each → `ConcurrentModificationException` (class 8).
 - Use the indexed loop when you need `i`, need to go backwards, skip around, or write back to the array.
 
 ## Jump statements

@@ -33,7 +33,7 @@ Internally: a `char`/`byte` array with spare capacity and a `length` counter.
 
 `StringBuffer`'s thread safety is also **narrower than it looks**: two threads each calling `append` are safe,
 but a compound action ("check length then append") is not atomic. In practice a buffer is local to one method,
-so you don't need it. If threads really share text, use proper synchronisation (class 9).
+so you don't need it. If threads really share text, use proper synchronisation (class 10).
 
 ## Everyday methods
 `append`, `insert(i, x)`, `delete(start, end)` (end exclusive), `deleteCharAt`, `reverse`, `setCharAt`,
@@ -43,7 +43,7 @@ Method chaining works because each returns `this`.
 ## When to use what
 - A single expression or a couple of `+` → just use `+` / `String.format`.
 - Building text in a loop, or many appends → `StringBuilder`.
-- Joining a collection with a delimiter → `String.join(", ", items)` or `Collectors.joining` (class 8).
+- Joining a collection with a delimiter → `String.join(", ", items)` or `Collectors.joining` (class 9).
 - Reversing a string, palindromes, in-place edits → `StringBuilder`.
 
 ## Gotcha

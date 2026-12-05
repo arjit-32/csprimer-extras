@@ -50,7 +50,7 @@ int fee = switch (plan) {                 // block with yield when you need stat
     default -> 50;
 };
 ```
-Pattern matching in `switch` (type patterns, guards) arrives in class 11.
+Pattern matching in `switch` (type patterns, guards) arrives in class 12.
 
 ## if-else vs switch — how to choose
 - **Ranges or compound conditions** (`age >= 18 && hasId`) → `if`.

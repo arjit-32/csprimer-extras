@@ -11,7 +11,7 @@ scores ──▶ [ length=3 | 0 | 0 | 0 ]      one object: a header, a length, t
 - An array is an **object** (it has `.length`, can be `null`, passed by reference — s2/s8), even `int[]`.
 - Elements sit side by side, so `a[i]` is a single address calculation: **O(1)** access.
 - Length is fixed at creation. "Resizing" always means *allocate a new array and copy* (`Arrays.copyOf`);
-  that is what `ArrayList` does for you (class 7).
+  that is what `ArrayList` does for you (class 8).
 - Bounds are checked on every access: bad index → `ArrayIndexOutOfBoundsException`, never memory corruption.
 
 ## Default values
@@ -43,7 +43,7 @@ For arrays of objects, the copy holds the same objects. For a real deep copy, co
 Object[] things = new String[2];
 things[0] = 42;                    // ArrayStoreException at runtime — the array remembers it holds Strings
 ```
-Generics (class 6) were designed to avoid this: `List<String>` is *not* a `List<Object>`.
+Generics (class 7) were designed to avoid this: `List<String>` is *not* a `List<Object>`.
 
 ## `java.util.Arrays` you'll use constantly
 `toString`, `deepToString` (nested), `sort` (O(n log n); dual-pivot quicksort for primitives, TimSort for objects),

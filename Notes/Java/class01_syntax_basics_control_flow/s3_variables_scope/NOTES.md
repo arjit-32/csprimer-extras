@@ -42,5 +42,5 @@ Learner(String name) { this.name = name; }   // correct
 ## When is a static field the right tool?
 - Constants (`static final`), counters shared by all objects (`totalLearners`), caches.
 - Wrong when it is really per-object data, or mutable global state used from many threads
-  (it is shared by all of them — you'll hit the race conditions in class 9).
+  (it is shared by all of them — you'll hit the race conditions in class 10).
 - Access with the **class name** (`Learner.total`); `obj.total` compiles but lies about what it does.
