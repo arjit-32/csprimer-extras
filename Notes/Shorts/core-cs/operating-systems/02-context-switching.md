@@ -21,12 +21,11 @@ A context switch is the OS saving the state of one running thread or process and
 
 ## How It Works
 - A timer interrupt, a blocking call (like I/O), or a higher-priority task makes the kernel pause the running thread.
-- The kernel saves its context (registers, program counter, stack pointer) into a per-thread structure.
-- The scheduler picks the next thread and restores its saved context.
+- The kernel saves its registers, program counter and stack pointer, then the scheduler restores the next thread's.
 - Switching between processes also changes the address space, which can flush TLB entries and cool CPU caches, so it costs more than switching threads in one process.
 
 ## Example
-A thread-per-request server with thousands of busy threads pays heavy switching costs. Node handles many connections on one thread via the event loop, so moving between requests is just calling the next callback in user space. Size workers to cores:
+A thread-per-request server with thousands of busy threads pays heavy switching costs. Node serves many connections on one thread with an event loop, so moving between requests is just calling the next callback. Size workers to cores:
 
 ```js
 const cluster = require('cluster');
@@ -35,23 +34,18 @@ if (cluster.isPrimary) for (let i = 0; i < n; i++) cluster.fork();
 ```
 
 ## Watch Out
-- Not a function call: a call stays in one thread and costs nanoseconds; a context switch involves the kernel, scheduler and cache effects. Direct cost is typically microseconds, and cache misses afterward add more.
-- More `cluster` workers or `worker_threads` than cores compete for cores and add switching overhead.
-- The visible cost is not just the switch itself but the cold caches afterward.
+- A context switch is not a function call: it involves the kernel and scheduler, typically costs microseconds, and cold caches afterward add more.
+- More workers or threads than cores compete for cores and add switching overhead.
+
+## Key Takeaways
+- A context switch saves one thread's state and restores another's.
+- The hidden cost is the cold cache and TLB afterward.
+- More runnable threads than cores means paying that cost constantly.
 
 ## Remember
 Context switching is not free: more runnable threads than cores means paying to save and restore state.
 
-## Script Overview
-- **Hook:** "A CPU runs only as many things as it has cores, so how do hundreds of threads run?"
-  - Show: Face-to-camera, then a terminal listing many threads with top -H.
-- **Point 1:** "The kernel pauses a thread, saves its registers, and loads another thread's."
-  - Show: The Diagram: walk through steps 1 to 3.
-- **Point 2:** "The direct cost is microseconds, but cold caches and the TLB make it worse."
-  - Show: Text overlay: ns for a call vs microseconds for a switch.
-- **Point 3:** "Switching processes costs more than threads because the address space changes."
-  - Show: Diagram with a text overlay: different address space means TLB flush.
-- **Example:** "Node serves many connections on one thread, so cluster workers should match core count."
-  - Show: The cluster code block in the Example section.
-- **Takeaway:** "Context switching is not free: more runnable threads than cores means paying to save and restore state."
-  - Show: Text overlay of the Remember line.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [TechTarget: What is a context switch? (save to PCB, load from PCB flow)](https://www.techtarget.com/whatis/definition/context-switch) · credit: TechTarget
+- [Wikipedia: Context switch](https://www.wikipedia.com/wiki/Thread_switch) · credit: Wikipedia contributors

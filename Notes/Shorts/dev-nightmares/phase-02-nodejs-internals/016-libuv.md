@@ -27,10 +27,9 @@ Node's async behaviour does not come from V8 or JavaScript. It comes from libuv,
 *V8 runs the JavaScript; libuv does the asynchronous work.*
 
 ## How It Works
-- **Misconception:** Node's async magic comes from V8 or JavaScript itself.
-- **Reality:** V8 only runs JavaScript; libuv provides the event loop, async networking, timers, file system operations, child processes, and a thread pool.
+- V8 only runs JavaScript; libuv provides the event loop, async networking, timers, file operations, and a thread pool.
 - It hides OS differences: epoll on Linux, kqueue on macOS and BSD, IOCP on Windows.
-- Your JS calls an API like `fs.readFile`, Node passes it to libuv, which uses the thread pool (or OS async I/O for sockets).
+- Your call (e.g. `fs.readFile`) goes to libuv, which uses the thread pool, or OS async I/O for sockets.
 - When done, libuv queues your callback for the event loop.
 
 ## Example
@@ -38,25 +37,16 @@ Node's async behaviour does not come from V8 or JavaScript. It comes from libuv,
 # Raise the libuv thread pool size (default 4)
 UV_THREADPOOL_SIZE=8 node app.js
 ```
-The pool size is the one libuv knob you commonly tune.
+- The pool size is the one libuv knob you commonly tune.
 
 ## Watch Out
 - Slow disk, crypto, or `dns.lookup` calls can fill the pool and delay unrelated operations.
-- Raising `UV_THREADPOOL_SIZE` helps only if the bottleneck really is the pool.
+- Raising `UV_THREADPOOL_SIZE` only helps if the pool really is the bottleneck.
+
+## Key Takeaways
+- V8 runs your JavaScript; libuv does the async work.
+- libuv hides OS differences and owns the thread pool.
+- The pool can become a bottleneck.
 
 ## Remember
 V8 runs your JavaScript, and libuv does the async work.
-
-## Script Overview
-- **Hook:** "Where does Node's async magic actually come from? Not JavaScript."
-  - Show: Face-to-camera, then the Diagram appearing.
-- **Point 1:** "V8 only runs JavaScript; libuv provides the loop, timers and I/O."
-  - Show: The Diagram, highlighting the libuv box.
-- **Point 2:** "It hides OS differences: epoll, kqueue and IOCP."
-  - Show: Text overlay: Linux, macOS, Windows, one API.
-- **Point 3:** "File work goes to the thread pool, which defaults to four threads."
-  - Show: The Diagram, the thread pool line.
-- **Example:** "One environment variable raises the pool size."
-  - Show: Terminal: `UV_THREADPOOL_SIZE=8 node app.js`.
-- **Takeaway:** "V8 runs your JavaScript, and libuv does the async work."
-  - Show: Face-to-camera with the Remember line as text.

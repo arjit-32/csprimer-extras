@@ -4,45 +4,32 @@
 - **Why it matters:** Knowing which parts differ between providers tells you exactly what your abstraction layer must absorb.
 
 ## Overview
-OpenAI, Anthropic and Bedrock all expose chat-style models, but request shapes, auth, features and limits differ. Direct providers sell their own models; Bedrock is a cloud service hosting models from several vendors behind AWS auth and billing. A "simple switch" without knowing the differences turns into subtle bugs.
+OpenAI, Anthropic and Bedrock all offer chat models, but their requests differ in small ways that cause bugs. Bedrock is an AWS service that hosts models from several vendors behind AWS auth and billing.
 
 ## How It Works
-- **Authentication:** API keys for direct providers; AWS credentials and IAM permissions for Bedrock.
-- **Request shape:** how the system prompt is passed, message formats and parameter names differ.
-- **Response shape:** where the text, tool calls and usage live differs.
-- **Features:** tool calling, structured output, caching and streaming exist in many places with different names and details.
-- **Operations:** rate limits, regions, errors and pricing differ; check each provider's current docs, as they change often.
-- Bedrock adds enterprise angles such as IAM, VPC endpoints and regional data residency.
+- **Auth:** API key for OpenAI and Anthropic. AWS credentials and IAM permissions for Bedrock.
+- **System prompt:** a message with the `system` role in OpenAI Chat Completions, a top-level `system` field in Anthropic Messages, a `system` list in Bedrock Converse.
+- **Limits:** `max_tokens` is required by Anthropic. Bedrock Converse puts it under `inferenceConfig.maxTokens`.
+- **Operations:** errors, rate limits, regions and billing all differ.
 
 ## Example
-A conceptual comparison (no real API fields, which vary by version):
-
-- **Auth**: Direct provider: API key; Bedrock: AWS credentials, IAM
-- **Models**: Direct provider: One vendor's; Bedrock: Several vendors'
-- **Billing**: Direct provider: Provider account; Bedrock: AWS bill
-- **Errors**: Direct provider: Provider-specific; Bedrock: AWS-style exceptions
-
-Your adapter maps each row to your own types (#47). Read the current SDK docs rather than trusting memory.
+- **OpenAI:** `messages=[{"role": "system", ...}, {"role": "user", ...}]`
+- **Anthropic:** `system="...", messages=[{"role": "user", ...}], max_tokens=300`
+- **Bedrock Converse:** `modelId=..., system=[{"text": ...}], messages=[...], inferenceConfig={"maxTokens": 300}`
+- Check each SDK's current docs. Your adapter maps these shapes to your own types.
 
 ## Watch Out
-- Pick based on data residency, compliance, existing cloud contracts and model availability, not only price.
-- Test behaviour, not just API shape: the same prompt can give different output on different models.
-- Keep model names and capabilities in config, not code.
-- Common mistake: assuming parameters like temperature or token limits mean exactly the same everywhere.
+- Choose on data residency, compliance and existing cloud contracts, not only price.
+- Keep model names in config, and re-test behaviour: the same prompt can answer differently per model.
+
+## Key Takeaways
+- Same idea, different dialects.
+- The differences are auth, request shape, features and limits.
+- Your adapter layer absorbs them so the app never sees them.
 
 ## Remember
-Same idea, different dialects: your adapter must absorb auth, shapes, features and limits.
+Same idea, different dialects: let the adapter translate.
 
-## Script Overview
-- **Hook:** "Switching LLM providers is never just a base-URL change."
-  - Show: face-to-camera with a crossed-out base URL as text overlay.
-- **Point 1:** "Direct providers use API keys; Bedrock uses AWS credentials and IAM."
-  - Show: the first row of the comparison list.
-- **Point 2:** "Request and response shapes, features, limits and errors all differ."
-  - Show: text overlay listing the differences.
-- **Point 3:** "Bedrock hosts several vendors' models with AWS billing and data-residency options."
-  - Show: the Models and Billing rows of the list.
-- **Example:** "The comparison list doubles as a checklist for your adapter."
-  - Show: the list from the Example section on screen.
-- **Takeaway:** "Absorb the differences in one adapter and keep model names in config."
-  - Show: face-to-camera with the Remember line overlaid.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [AWS docs: which APIs (Converse, Messages, OpenAI-compatible) Bedrock supports](https://docs.aws.amazon.com/bedrock/latest/userguide/models-api-compatibility.html) · credit: Amazon Web Services

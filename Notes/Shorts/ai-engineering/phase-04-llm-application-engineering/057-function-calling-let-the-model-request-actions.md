@@ -4,62 +4,48 @@
 - **Why it matters:** It is how an LLM goes from only talking to triggering real actions and fetching live data.
 
 ## Overview
-A model has no access to live data or your systems. Function calling gives it a menu of functions: it does not run them but replies in structured form, e.g. "call get_leave_balance with employee_id=42", your code runs it, and you hand the result back. This replaces guessing intent from free text.
+A model cannot reach live data or your systems. With function calling you give it a menu of functions. It does not run them: it replies "call get_leave_balance with employee_id=42", your code runs it, and you hand the result back.
 
 ## Diagram
 ```text
-your code                         model
-   |-- messages + tool list ------->|
-   |                                |  decides to use a tool
-   |<-- tool call (name + args) ----|
-   |                                |
-   | validate, then run function    |
-   |                                |
-   |-- tool result ---------------->|
-   |<-- final answer ---------------|
+your code --messages + tool list--> model
+          <-- tool call (name + args) --
+   validate, then run the function
+          --tool result--> model
+          <-- final answer --
 ```
-*The model only requests; your code runs the function.*
+*The model only requests. Your code runs the function.*
 
 ## How It Works
-- You declare tools (name, description, parameter schema) and send them with the messages.
-- The model either answers directly or returns a tool call: tool name plus arguments as JSON.
-- Your code validates and runs the function.
-- You send the result back as a tool-result message, and the model writes the final answer.
-- Names and message formats differ by provider, but the loop is the same.
+- Declare tools: name, description, parameter schema.
+- The model either answers or returns a tool name plus JSON arguments.
+- Your code validates and runs it, then sends back a tool-result message.
+- The model writes the final answer. Message formats differ by provider.
 
 ## Example
 ```python
-tools = [{
-    "name": "get_leave_balance",
-    "description": "Get remaining leave days for an employee",
-    "parameters": {"type": "object",
-        "properties": {"employee_id": {"type": "integer"}},
-        "required": ["employee_id"]},
-}]
-# model reply (shape varies by provider):
-# {"tool": "get_leave_balance", "args": {"employee_id": 42}}
+tool = {"name": "get_leave_balance",
+        "description": "Get remaining leave days for an employee",
+        "parameters": {"type": "object",
+          "properties": {"employee_id": {"type": "integer"}},
+          "required": ["employee_id"]}}
+# model reply: {"tool": "get_leave_balance", "args": {"employee_id": 42}}
 ```
-The description is what the model reads to choose the tool, so write it clearly. The reply is a request, not a result; nothing has run yet.
+- The description is what the model reads to pick the tool. The reply is a request, nothing has run.
 
 ## Watch Out
-- Clear names, descriptions and tight parameter schemas improve tool choice.
-- Fewer, well-scoped tools beat dozens of overlapping ones.
+- Few, well-scoped tools beat many overlapping ones.
+- Never pass model arguments straight into queries or commands.
+
+## Key Takeaways
+- The model requests, your code executes.
+- Clear descriptions and tight schemas improve tool choice.
 - Each round trip adds latency and tokens.
-- Common mistake: letting the model's arguments flow straight into queries or commands (#58).
 
 ## Remember
-The model asks for an action; your code decides whether and how to run it.
+The model asks for an action; your code decides whether to run it.
 
-## Script Overview
-- **Hook:** "How does an LLM check your leave balance when it cannot touch your systems?"
-  - Show: face-to-camera, then the Diagram.
-- **Point 1:** "You declare tools with names, descriptions and parameter schemas."
-  - Show: the code block's tools definition.
-- **Point 2:** "The model replies with a structured request and executes nothing."
-  - Show: the Diagram's tool call arrow.
-- **Point 3:** "Your code runs it and returns the result for the final answer."
-  - Show: the Diagram's result and answer arrows.
-- **Example:** "A get_leave_balance definition and the call the model might return."
-  - Show: the code block, highlighting the commented reply.
-- **Takeaway:** "The model requests, your code acts."
-  - Show: face-to-camera with the Remember line overlaid.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [IBM: what is tool calling (flow of request, execute, result)](https://www.ibm.com/think/topics/tool-calling) · credit: IBM
+- [chatlas docs: how tool calling works](https://posit-dev.github.io/chatlas/tool-calling/how-it-works.html) · credit: Posit / chatlas

@@ -4,55 +4,40 @@
 - **Why it matters:** A wrong RAG answer has two possible causes, and you can only fix it if you know which.
 
 ## Overview
-A RAG system is retrieval (find chunks) plus generation (write an answer from them). Scoring only the final answer cannot tell you which stage failed, so you tweak the wrong one and waste days. It is like debugging a web request: was the query wrong or the template rendering wrong?
+RAG is retrieval (find chunks) plus generation (write an answer from them). Scoring only the final answer cannot tell you which stage failed, so you tweak the wrong one and waste days.
 
 ## Diagram
 ```text
-question --> +-----------+ --> chunks --> +------------+ --> answer
-              | retrieval |                | generation |
-              +-----------+                +------------+
-                    |                            |
-              retrieval eval:              generation eval:
-              right chunk in top k?        faithful to context?
-
-   end-to-end eval = question --> final answer (the user's view)
+question --> [retrieval] --> chunks --> [generation] --> answer
+                |                            |
+   right chunk in top k?          faithful to the context?
 ```
-*Score each stage on its own, then the whole pipeline, so you know which one to fix.*
+*Score each stage on its own, then the whole pipeline.*
 
 ## How It Works
-- **Retrieval eval:** for each test question, record which documents or chunks should be found, and check they appear in the top k (see #157).
-- **Generation eval:** feed known-good context and check the answer is faithful, relevant and complete.
-- **End-to-end eval:** the whole pipeline, as the final user-facing check.
-- Good retrieval + bad answer: fix the prompt or model. Bad retrieval: fix chunking, embeddings, search or filters.
-- Include questions with no answer in the corpus to test that the system declines.
+- **Retrieval eval:** for each question, label which chunks should be found and check they appear in the top k.
+- **Generation eval:** give known-good context and check the answer is faithful and complete.
+- **End-to-end:** the user's view, as a final check.
+- Include questions the corpus cannot answer, to test that the system declines.
 
 ## Example
-- **A**: Right chunk retrieved?: yes; Answer correct?: yes; Likely fix: none
-- **B**: Right chunk retrieved?: yes; Answer correct?: no; Likely fix: prompt / generation
-- **C**: Right chunk retrieved?: no; Answer correct?: no; Likely fix: retrieval
-- **D**: Right chunk retrieved?: no; Answer correct?: yes; Likely fix: lucky or model memory, check grounding
-
-Case D matters: a correct answer without the right source is a hidden risk, since it may come from the model's own memory.
+- Right chunk yes, answer wrong: fix the prompt or model.
+- Right chunk no, answer wrong: fix chunking, embeddings or search.
+- Right chunk no, answer correct: lucky or model memory, a hidden risk.
 
 ## Watch Out
-- Only doing end-to-end scoring.
-- Labelling expected documents once and never updating when the corpus changes.
-- Log retrieved chunk IDs with every request so retrieval can be evaluated offline.
-- Retrieval evals are cheap (no generation needed) and can run often.
+- End-to-end scoring alone hides which stage broke.
+- Log retrieved chunk IDs with every request so retrieval can be evaluated offline, cheaply and often.
+
+## Key Takeaways
+- A RAG failure is either retrieval or generation.
+- Score each stage separately, then end to end.
+- A correct answer from the wrong source is still a bug.
 
 ## Remember
 Score retrieval and generation separately, or you will fix the wrong thing.
 
-## Script Overview
-- **Hook:** "Your RAG bot answered wrongly. Is the retriever broken, or the model?"
-  - Show: Face-to-camera, then the pipeline diagram with a question mark over both boxes.
-- **Point 1:** "RAG is two components, and scoring only the final answer hides which one failed."
-  - Show: Diagram: the two boxes highlighted separately.
-- **Point 2:** "Check retrieval for the right chunk, and generation with known-good context."
-  - Show: Diagram: the two eval labels under each box.
-- **Point 3:** "Log retrieved chunk IDs so retrieval can be evaluated cheaply offline."
-  - Show: Text overlay of a log line with chunk IDs.
-- **Example:** "Right chunk, wrong answer means fix the prompt; wrong chunk, right answer means check grounding."
-  - Show: The four-case A, B, C, D list from the Example on screen.
-- **Takeaway:** "Score retrieval and generation separately, or you fix the wrong thing."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Galileo docs: RAG metrics overview, retrieval vs generation](https://docs.galileo.ai/concepts/metrics/rag/rag-overview) · credit: Galileo
+- [Splunk: 4 key RAG metrics for retrieval and generation](https://www.splunk.com/en_us/blog/artificial-intelligence/rag-metrics.html) · credit: Splunk

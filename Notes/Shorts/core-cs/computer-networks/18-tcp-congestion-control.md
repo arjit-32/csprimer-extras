@@ -4,7 +4,7 @@
 - **Why it matters:** Understand how TCP handles network congestion.
 
 ## Overview
-Congestion control makes TCP senders adapt to the capacity of the network between them, not just the receiver. If everyone sent at full speed, router queues would overflow, packets would drop, retransmits would add load, and throughput would collapse (congestion collapse).
+Congestion control makes TCP senders adapt to the capacity of the network between them, not just the receiver. If everyone sent at full speed, router queues would overflow, packets would drop, retransmits would add load, and throughput would collapse.
 
 ## Diagram
 ```text
@@ -20,35 +20,28 @@ Congestion control makes TCP senders adapt to the capacity of the network betwee
 *Simplified Reno-style states: grow fast, grow slowly, cut on loss, repeat.*
 
 ## How It Works
-- The sender keeps a **congestion window (cwnd)**: how much data may be in flight. It sends at most `min(cwnd, receive window)`.
-- **Slow start:** cwnd begins small (about 10 segments on modern systems) and roughly doubles every round trip.
-- **Congestion avoidance:** after a threshold or first loss signal, cwnd grows about one segment per round trip.
-- **On loss** (timeout or duplicate ACKs) the sender cuts cwnd sharply and probes again. Reno-style TCP halves it on duplicate ACKs; CUBIC and BBR vary the details.
+- The sender keeps a **congestion window (cwnd)** and sends at most `min(cwnd, receive window)`.
+- **Slow start:** cwnd starts small (about 10 segments on modern systems) and roughly doubles each round trip.
+- **Congestion avoidance:** after a threshold or first loss, cwnd grows about one segment per round trip.
+- **On loss**, cwnd is cut sharply (Reno halves it on duplicate ACKs; CUBIC and BBR differ) and probing resumes.
 
 ## Example
-- A fresh connection to your Express API starts in slow start, so the first response is window-limited even on fast internet.
-- Keep-alive connections have already grown their window, so later responses go faster.
-- Large downloads speed up over the first few round trips, then level off or dip on loss.
-- Node does not control this; the OS TCP stack does. You influence it with keep-alive, HTTP/2 multiplexing and fewer, longer-lived connections.
+- A fresh connection to your API starts in slow start, so the first response is window-limited even on fast internet.
+- Keep-alive connections have a grown window, so later responses go faster.
+- The OS controls this, not Node. You help with keep-alive and HTTP/2.
 
 ## Watch Out
-- **Commonly confused with flow control:** flow control is the receiver's buffer; congestion control is the network's capacity. Both are enforced by the sender.
-- It explains why new connections start slow and why one TCP stream may not fill a fast link.
-- Connection reuse improves throughput because the window stays grown.
+- Flow control is the receiver's buffer; congestion control is the network's capacity. The sender enforces both.
+- One short TCP connection may never fill a fast link, so reusing connections improves throughput.
+
+## Key Takeaways
+- TCP probes for the network's limit and backs off on loss.
+- New connections start slow.
+- Reuse connections to keep the window grown.
 
 ## Remember
 TCP probes for the network's limit: speed up until something drops, back off, repeat.
 
-## Script Overview
-- **Hook:** "The network itself can slow you down, and TCP knows it."
-  - Show: Face-to-camera, then the congestion state diagram.
-- **Point 1:** "The sender keeps a congestion window and sends at most the smaller of it and the receive window."
-  - Show: Text overlay: "min(cwnd, receive window)".
-- **Point 2:** "Slow start doubles the window each round trip; after loss it backs off and grows slowly."
-  - Show: Diagram: trace the arrows between the two states.
-- **Point 3:** "Flow control protects the receiver; congestion control protects the network."
-  - Show: Text overlay with two columns: receiver / network.
-- **Example:** "A fresh Express connection starts slow; keep-alive connections reuse a grown window."
-  - Show: Text overlay comparing first request vs later request on one keep-alive connection.
-- **Takeaway:** "TCP probes for the network's limit: speed up until something drops, back off, repeat."
-  - Show: Diagram with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Univ. of Aberdeen lecture slides: TCP congestion control (cwnd vs RTT plot)](https://erg.abdn.ac.uk/useRS/gorry/couRSe/docs/TCP-CC.pdf) · credit: University of Aberdeen

@@ -18,11 +18,9 @@ deep  --> { name: "Ana", address ------> { city: "Pune" }
 *Spread copies the top level; the nested address is still shared.*
 
 ## How It Works
-- **Misconception:** `{ ...obj }` creates a full independent copy.
-- **Reality:** spread copies strings and numbers, but only the reference for nested objects and arrays.
-- `copy.address` and `user.address` are the same object.
-- `structuredClone()` (Node 17+) recursively copies; it cannot clone functions and throws on them.
-- `JSON.parse(JSON.stringify(x))` is a common hack, but it turns Dates into strings and drops `undefined`, functions, and more.
+- Spread copies strings and numbers, but only the reference for nested objects and arrays.
+- `structuredClone()` (Node 17+) copies recursively, but throws on functions.
+- `JSON.parse(JSON.stringify(x))` is a common hack, but it turns Dates into strings and drops `undefined` and functions.
 
 ## Example
 ```js
@@ -32,28 +30,22 @@ copy.address.city = "Delhi";
 console.log(user.address.city);   // "Delhi"
 
 const deep = structuredClone(user);
-deep.address.city = "Goa";
-console.log(user.address.city);   // "Delhi"
+deep.address.city = "Goa";        // user is unchanged
 ```
-The spread copy shares `address`; the `structuredClone` copy does not.
 
 ## Watch Out
-- Copying a config or request payload with spread, then editing nested fields, mutates the original and can leak across requests or corrupt cached data.
-- Redux-style immutable updates need spreading at every level you change.
+- Copying a config or request payload with spread, then editing nested fields, mutates the original and can corrupt cached data.
+- Immutable updates need spreading at every level you change.
+
+## Key Takeaways
+- Spread and `Object.assign` are shallow.
+- Nested objects stay shared between copies.
+- Use `structuredClone`, or copy each level you change.
 
 ## Remember
 Spread is shallow, so use `structuredClone` or copy each level you change.
 
-## Script Overview
-- **Hook:** "You spread an object, edited a nested field, and the original changed."
-  - Show: Terminal: `copy.address.city = "Delhi"` then `user.address.city` prints "Delhi".
-- **Point 1:** "Spread copies one level; nested objects keep the same reference."
-  - Show: The Diagram, pointing at the shared address box.
-- **Point 2:** "`Object.assign` and `slice` are shallow in exactly the same way."
-  - Show: Text overlay listing the three shallow methods.
-- **Point 3:** "Use `structuredClone` for a true deep copy; the JSON trick breaks dates."
-  - Show: Terminal running the `structuredClone` lines from the Example.
-- **Example:** "Edit the clone and the original stays untouched."
-  - Show: The Example code block, with the two outputs highlighted.
-- **Takeaway:** "Spread is shallow, so use `structuredClone` when you need a true copy."
-  - Show: Face-to-camera with the Remember line as text.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [MDN glossary: shallow copy (top level copied, nested references shared)](https://developer.mozilla.org/en-US/docs/Glossary/Shallow_copy) · credit: MDN Web Docs
+- [web.dev: deep-copying with structuredClone](https://web.dev/articles/structured-clone) · credit: web.dev

@@ -13,50 +13,39 @@ Requests get duplicated by double-clicks, client retries, proxies and timeouts w
                                        key k1 stored?
                                      /                \
                                    no                  yes
-                                   |                    |
                             charge the card       return stored result
                             store the result      (no new charge)
 ```
 *A repeated key replays the saved result instead of charging again.*
 
 ## How It Works
-- **Misconception:** Each request I receive is a unique, intentional action.
-- **Reality:** Duplicates are normal, so the second request must be safe.
-- The client generates a unique idempotency key per intended payment and sends it in a header.
-- The server looks the key up; if found, it returns the stored result without charging. Otherwise it charges and stores the result.
+- Duplicates are normal, so the second request must be safe.
+- The client generates one unique key per intended payment and sends it in a header.
+- The server looks the key up: if found, return the stored result; otherwise charge and store.
 
 ## Example
 ```js
-app.post('/pay', async (req, res) => {
-  const key = req.get('Idempotency-Key');
-  const saved = await store.get(key);
-  if (saved) return res.json(saved);      // replay, no new charge
-
-  const result = await chargeCard(req.body);
-  await store.set(key, result);
-  res.json(result);
-});
+const key = req.get('Idempotency-Key');
+const saved = await store.get(key);
+if (saved) return res.json(saved);   // replay, no new charge
+const result = await chargeCard(req.body);
+await store.set(key, result);
+res.json(result);
 ```
-A repeated key returns the earlier result instead of charging again.
 
 ## Watch Out
-- Two concurrent requests with the same key can both miss the lookup, so in production use a unique constraint or an atomic set-if-absent.
-- Duplicate charges, orders and emails are the symptoms.
-- Payment providers such as Stripe support idempotency keys for exactly this reason.
+- Two concurrent requests with the same key can both miss the lookup. In production use a unique constraint or atomic set-if-absent.
+- Stripe supports idempotency keys on POST requests for exactly this reason.
+
+## Key Takeaways
+- Duplicate requests are normal, not rare.
+- Same key in, same result out, no second charge.
+- The key store itself must be atomic.
 
 ## Remember
 Assume every request can arrive twice, and make the second one harmless.
 
-## Script Overview
-- **Hook:** "Why was the customer charged twice for one click?"
-  - Show: Face to camera, then overlay: '2 charges, 1 click'.
-- **Point 1:** "Double-clicks, retries and lost responses all duplicate requests."
-  - Show: Text overlay listing the three duplicate sources.
-- **Point 2:** "The client sends a unique idempotency key per intended payment."
-  - Show: Diagram: the Idempotency-Key header on the request arrow.
-- **Point 3:** "The server stores the result and replays it for repeated keys."
-  - Show: Diagram: the yes branch returning the stored result.
-- **Example:** "A /pay handler that looks up the key before charging."
-  - Show: The Example code block with the replay line highlighted.
-- **Takeaway:** "Assume every request arrives twice, and make the second one harmless."
-  - Show: Remember line as text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Stripe API docs: idempotent requests](https://docs.stripe.com/api/idempotent_requests) · credit: Stripe
+- [Stripe blog: designing robust and predictable APIs with idempotency](https://stripe.com/gb/blog/idempotency) · credit: Stripe

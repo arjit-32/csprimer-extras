@@ -4,14 +4,13 @@
 - **Why it matters:** Understand unique row identification.
 
 ## Overview
-A primary key (PK) is a column (or set of columns) whose value uniquely identifies each row. It cannot be `NULL` and cannot repeat. Without one, you cannot reliably update, delete or reference a specific row, because names and emails can collide or change.
+A primary key (PK) is a column, or set of columns, whose value uniquely identifies each row. It cannot be `NULL` and cannot repeat. Without one, you cannot reliably update, delete or reference a specific row, because names and emails collide or change.
 
 ## How It Works
 - The database enforces uniqueness and non-null on every insert and update.
-- It automatically builds a unique index on the PK, so lookups by PK are fast.
+- It builds a unique index on the PK automatically, so lookups by PK are fast.
 - Other tables reference it through foreign keys.
-- Common choices: auto-increment integer (`SERIAL`, `AUTO_INCREMENT`) or UUID.
-- A natural key (like email) comes from real data. A surrogate key (like an id) is generated and meaningless.
+- A natural key (email) comes from real data. A surrogate key (`SERIAL`, `AUTO_INCREMENT` id, or UUID) is generated and meaningless.
 
 ## Example
 `GET /users/:id` runs `SELECT * FROM users WHERE id = $1` and finds exactly one row through the PK index.
@@ -24,23 +23,18 @@ CREATE TABLE users (
 ```
 
 ## Watch Out
-- A table has one PK and it can't be NULL. It can have many `UNIQUE` columns, and in most databases those can hold NULLs (how many varies by engine).
+- A table has one PK but can have many `UNIQUE` columns. Most databases let `UNIQUE` columns hold NULLs (how many varies by engine).
 - Email as a PK is risky: people change email, and every referencing row would need updating.
-- Sequential ids in URLs are guessable. UUIDs avoid that, at the cost of larger indexes.
+
+## Key Takeaways
+- A PK is unique, non-null and identifies exactly one row.
+- Prefer a generated surrogate id over data that can change.
+- The PK index makes lookups by id fast.
 
 ## Remember
 A primary key is a row's permanent, unique, non-null identity.
 
-## Script Overview
-- **Hook:** "How does a database know which exact row you mean?"
-  - Show: face-to-camera, two users named Asha on screen
-- **Point 1:** "A primary key is unique and never NULL, enforced on every write."
-  - Show: text overlay: UNIQUE + NOT NULL, then a failed duplicate insert in the terminal
-- **Point 2:** "It gets a unique index automatically, so lookups by key are fast."
-  - Show: the CREATE TABLE code block, PRIMARY KEY highlighted
-- **Point 3:** "Prefer a generated id over email, because emails change."
-  - Show: two-column comparison text: natural key vs surrogate key
-- **Example:** "GET /users/:id finds exactly one row through the PK index."
-  - Show: the SELECT ... WHERE id = $1 query with one result row
-- **Takeaway:** "A primary key is a row's permanent, unique, non-null identity."
-  - Show: text overlay of the Remember line
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [IBM: what is a primary key (explainer with customers and orders example)](https://www.ibm.com/think/topics/primary-key) · credit: IBM
+- [Red Gate: what is a primary key (includes composite key example)](https://www.red-gate.com/blog/what-is-primary-key/) · credit: Red Gate

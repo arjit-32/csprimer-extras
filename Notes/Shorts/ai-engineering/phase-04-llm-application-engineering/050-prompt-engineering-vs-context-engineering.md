@@ -4,61 +4,45 @@
 - **Why it matters:** Most answer-quality problems in real apps come from what information is in the context, not from the wording of the instruction.
 
 ## Overview
-Prompt engineering is how you phrase the question; context engineering is what you put on the desk before asking: documents, history, tools and examples in a limited window. A perfectly worded prompt still gives wrong answers if the needed fact is not in the context.
+Prompt engineering is how you word the question. Context engineering is what you put on the desk first: documents, history, tool results. A perfect prompt still fails if the needed fact is not in the window.
 
 ## Diagram
 ```text
-   +-------------------- context window --------------------+
-   | system rules | history | retrieved docs | tool results  |
-   |                                  | user question       |
-   +----------------------------------------------------------+
-                            |
-                            v
-                      model answers
-                (it sees only what is in the box)
-
- Prompt engineering  = how you word the question
- Context engineering = what goes in the box, and what stays out
++------------------ context window ------------------+
+| system rules | history | retrieved docs | tool results | question |
++------------------------------------------------------+
+                          |
+                          v   model sees only this box
 ```
-*Everything the model knows for this request sits inside the window.*
+*Everything the model knows for this request is inside the window.*
 
 ## How It Works
-- The model only sees the context window; nothing else exists for it.
-- `context = system rules + history + retrieved docs + tool results + user question`.
-- Decide what goes in: instructions, relevant facts, recent history, tool definitions, examples.
-- Decide what stays out: irrelevant, stale or conflicting content hurts accuracy and costs tokens.
-- Decide order and format (clear sections help), and budget it (#67): every token has a limit and a price.
+- The model sees only the window, nothing else.
+- Decide what goes in: rules, relevant facts, recent history, tool definitions.
+- Decide what stays out: stale, irrelevant or conflicting text hurts accuracy and costs tokens.
+- Budget it: every token has a limit and a price.
 
 ## Example
 ```python
-def build_context(question, docs, history):
-    parts = ["Rules: answer only from Docs."]
-    parts += [f"Doc: {d}" for d in docs[:3]]
-    parts += history[-4:]
-    parts.append(f"Question: {question}")
-    return "\n".join(parts)
+parts = ["Rules: answer only from Docs."]
+parts += [f"Doc: {d}" for d in docs[:3]]   # which docs, how many
+parts += history[-4:]                      # how much history
+parts.append(f"Question: {question}")
 ```
-`docs[:3]` and `history[-4:]` are context decisions about how much and which. Changing them usually matters more than rewording the rules line.
 
 ## Watch Out
-- Debug bad answers by printing the exact final context first; it is often the cause.
-- Retrieval quality (Phase 5) is context engineering.
-- More context is not always better; extra noise can reduce accuracy and raise cost and latency.
-- Common mistake: endlessly tweaking wording when the needed fact was never in the context.
+- Debug a bad answer by printing the exact final context first.
+- More context is not better context: noise lowers accuracy.
+
+## Key Takeaways
+- Wrong answer? Check what the model was given.
+- Choosing what goes in matters more than wording.
+- Retrieval is context engineering.
 
 ## Remember
-If the answer is wrong, check what the model was given before you rewrite what you asked.
+Before you rewrite what you asked, check what the model was given.
 
-## Script Overview
-- **Hook:** "You rewrote the prompt ten times and the answer is still wrong."
-  - Show: face-to-camera, then a stack of prompt drafts as text overlay.
-- **Point 1:** "Prompt engineering is wording; context engineering is what information the model sees."
-  - Show: the Diagram's two definitions at the bottom.
-- **Point 2:** "Choose what goes in, what stays out, and in what order."
-  - Show: the Diagram's context box, highlighting each part.
-- **Point 3:** "Budget tokens, because every one has a limit and a price."
-  - Show: text overlay: limit and price per token.
-- **Example:** "A builder keeps three docs and four history messages before the question."
-  - Show: the code block, highlighting docs[:3] and history[-4:].
-- **Takeaway:** "Fix the context before the wording."
-  - Show: face-to-camera with the Remember line overlaid.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Elastic: context engineering vs prompt engineering comparison](https://www.elastic.co/search-labs/blog/context-engineering-vs-prompt-engineering) · credit: Elastic Search Labs
+- [Neo4j: context engineering components diagram](https://neo4j.com/?p=404334) · credit: Neo4j

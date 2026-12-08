@@ -4,56 +4,42 @@
 - **Why it matters:** A systematic checklist turns "the AI is wrong" into a specific, fixable cause.
 
 ## Overview
-Without a method people tweak the prompt at random, fixing one case and breaking others. The failure is nearly always in one identifiable stage. Debug in pipeline order, upstream first: a bad ingredient cannot be fixed by a better recipe.
+Without a method people tweak the prompt at random, fixing one case and breaking others. The failure is nearly always in one stage, so debug in pipeline order, upstream first: a bad ingredient cannot be fixed by a better recipe.
 
 ## Diagram
 ```text
 corpus --> chunking --> retrieval --> context --> prompt --> answer
-  |           |            |            |          |         |
-  v           v            v            v          v         v
- is the    fact split?  right chunk   truncated?  clear     follows
- answer                 in top k?     duplicated? rules?    context?
- there?
-
+ answer    fact split?  right chunk   truncated?  clear      follows
+ there?                 in top k?     duplicated? rules?     context?
 Debug left to right; stop at the first stage that fails.
 ```
-*Check upstream stages first: a bad ingredient cannot be fixed by a better recipe.*
 
 ## How It Works
-Pipeline: corpus, chunking, retrieval, context building, prompt, generation, post-processing. Open the trace and ask, in order:
-- **Is the answer in the corpus?** Missing, outdated or unindexed documents are an ingestion issue.
-- **Was it chunked sensibly?** The fact may be split across chunks or lose its heading or table context.
-- **Was the right chunk retrieved?** Check top k and rank; if not, look at embeddings, query wording, hybrid search, filters, permissions, reranking.
-- **Did context reach the prompt intact?** Look for truncation, ordering, duplicates; text in the middle of long context can be ignored.
-- **Did the model follow good context?** Then check instructions, conflicting sources, model choice, and output post-processing.
-- Fix, then add the case as a regression test (#161).
+Open the trace and ask, in order:
+- **Is the answer in the corpus?** Missing or stale documents are an ingestion issue.
+- **Was it chunked sensibly?** The fact may be split across chunks.
+- **Was the right chunk retrieved?** Check top k and rank, filters and permissions.
+- **Did it reach the prompt intact?** Look for truncation and duplicates. Then check the model followed good context.
 
 ## Example
-- Doc not in index: ingestion gap, re-index and check the pipeline.
-- Answer sentence split across chunks: chunking, use overlap or structure-aware chunking.
-- Right doc ranked 14th with k = 5: retrieval, try hybrid search, rerank or larger k.
-- Right chunk in prompt but ignored: generation, stricter prompt and fewer distractors.
-- Two chunks contradict: data quality, resolve or version sources.
+- Doc not in index: re-index.
+- Fact split across chunks: add overlap or structure-aware chunking.
+- Right doc ranked 14th with k = 5: hybrid search, rerank or larger k.
+- Right chunk in prompt but ignored: stricter prompt, fewer distractors.
 
 ## Watch Out
 - Jumping straight to the prompt.
-- Forgetting that the corpus may simply be wrong or stale.
-- Check permission filters: the right document may be hidden from this user by design.
 - The trace must show retrieved chunks with scores and the final prompt, or this is impossible.
+
+## Key Takeaways
+- Debug upstream first: corpus, chunks, retrieval, context, then prompt.
+- Stop at the first stage that fails.
+- Turn the fixed case into a regression test.
 
 ## Remember
 A better prompt cannot fix missing context, so check the corpus, retrieval and prompt contents first.
 
-## Script Overview
-- **Hook:** "Your RAG bot is wrong. Please do not touch the prompt yet."
-  - Show: Face-to-camera, hand raised, then a text overlay 'step away from the prompt'.
-- **Point 1:** "Debug upstream first: corpus, chunking, retrieval, context, then the prompt."
-  - Show: The pipeline diagram, left to right.
-- **Point 2:** "Check whether the answer exists, was chunked well, and ranked in the top k."
-  - Show: Diagram: first three columns highlighted.
-- **Point 3:** "Confirm the context reached the prompt intact before blaming the model."
-  - Show: Diagram: context column, with truncated text overlay.
-- **Example:** "A right document ranked fourteenth with k of five is a retrieval problem, not a prompt problem."
-  - Show: Text overlay of the ranked list with the document at rank 14 and a cut-off line at 5.
-- **Takeaway:** "A better prompt cannot fix missing context."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [LlamaIndex: RAG failure mode checklist](https://developers.llamaindex.ai/python/framework/optimizing/rag_failure_mode_checklist/) · credit: LlamaIndex
+- [Databricks: how to debug retrieval quality](https://learn.microsoft.com/en-us/azure/databricks/ai-cookbook/implementation/step-5-debug-retrieval-quality) · credit: Databricks / Microsoft Learn

@@ -1,6 +1,6 @@
 # I Need to Undo My Last Commit!
 
-- **Series:** Oh Sh*t Git → Mistake Recovery (#4)
+- **Series:** Oh Sh*t Git → Mistake Recovery (#3)
 - **Why it matters:** `git reset` has three modes and picking the wrong one either leaves a mess or deletes work.
 
 ## Overview
@@ -35,22 +35,18 @@ git reset --hard HEAD~1    # undo commit AND delete the changes
 
 ## Watch Out
 - `--hard` destroys uncommitted work for good. Check `git status` first.
-- Only for unpushed commits. For pushed ones, use `git revert` (see #5).
+- Only for unpushed commits. For pushed ones, use `git revert` (see short 4).
 - Prevention: default to `--soft`, and commit small and often.
+
+## Key Takeaways
+- Reset always moves the branch back. The mode decides what happens to your changes.
+- Soft keeps changes staged, mixed (default) keeps them unstaged, hard deletes them.
+- Unsure? Use `--soft`. If you used `--hard` by mistake, `git reflog` can still get the commit back.
 
 ## Remember
 Soft keeps staged, mixed keeps unstaged, hard deletes.
 
-## Script Overview
-- **Hook:** "Undo your last commit, but do you keep your changes or lose them?"
-  - Show: Face-to-camera holding up three fingers.
-- **Point 1:** "Reset moves the branch pointer back. The mode decides what happens to your changes."
-  - Show: Diagram: the three-row mode table.
-- **Point 2:** "Soft keeps changes staged, mixed keeps them unstaged, hard deletes them."
-  - Show: Highlight each row of the diagram in turn.
-- **Point 3:** "Hard is the dangerous one, but reflog can often bring commits back."
-  - Show: Terminal: git reflog output with HEAD@{1} highlighted.
-- **Example:** "Same HEAD tilde 1, three flags, three different outcomes."
-  - Show: Code block from Example run with git status after each mode.
-- **Takeaway:** "Soft keeps staged, mixed keeps unstaged, hard deletes."
-  - Show: Text overlay: soft, mixed, hard.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Pro Git book: "Reset Demystified" (three-areas diagrams; check the book's license before reuse)](https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified) · credit: Scott Chacon & Ben Straub, Pro Git
+- [Atlassian: git reset (mode comparison)](https://www.atlassian.com/git/tutorials/undoing-changes/git-reset) · credit: Atlassian

@@ -4,48 +4,35 @@
 - **Why it matters:** Prompts change behaviour as much as code does, so they need history, review and rollback.
 
 ## Overview
-Prompts change behaviour as much as code does, but prompts edited in a dashboard or hard-coded as strings have no history. Without versioning you cannot tell what changed when quality dropped, and rollback means guessing. Treat a prompt as configuration that behaves like code.
+Prompts change behaviour as much as code, yet prompts hard-coded or edited in a dashboard have no history. Treat a prompt as versioned configuration: reviewed, tested, and rollback-able.
 
 ## How It Works
-- Keep prompts in files (text or YAML) in the repo, with a name and version.
-- Review changes through pull requests, with tests (#52) running in CI.
-- Log the prompt version with every request to link a bad answer to a version.
+- Keep prompts in files in the repo with a name and version.
+- Review changes in pull requests, with the prompt tests running in CI.
+- Log the prompt version and model name with every request.
 - Load prompts by name and version, so rollback is a config change.
-- Track the model name alongside the prompt; the same prompt can behave differently on a new model.
-- Separate templates from variables to avoid string-concatenation bugs and injection surprises.
 
 ## Example
 ```python
-PROMPTS = {
-    "qa@v2": "Answer only from Context.\nContext: {context}\nQ: {question}",
-}
+PROMPTS = {"qa@v2": "Answer only from Context.\nContext: {context}\nQ: {question}"}
 
 def render(name, **vars):
-    return PROMPTS[name].format(**vars), name
-
-text, version = render("qa@v2", context="Leave: 24 days", question="Leave days?")
+    return PROMPTS[name].format(**vars), name   # version travels with it
 ```
-The version name travels with the request so you can log it, and rollback is switching the config to `qa@v1`.
+- Quality dropped? The logs show which version served each answer. Roll back by switching to `qa@v1`.
 
 ## Watch Out
-- Prompts in the repo suit most teams; a prompt registry helps when non-engineers edit them.
-- Log prompt version plus model for every call.
-- Roll out changes gradually and compare with the old version.
-- Common mistake: editing production prompts live with no tests.
+- The same prompt can behave differently on a new model, so track both.
+- Never edit production prompts live without tests.
+
+## Key Takeaways
+- Prompts need history, review and rollback like code.
+- Log prompt version and model per call.
+- Rollback should be a config switch.
 
 ## Remember
-Version prompts like code so every behaviour change has a history, a review and a rollback.
+Version prompts like code so every behaviour change has a history.
 
-## Script Overview
-- **Hook:** "Quality dropped last week; which prompt change caused it?"
-  - Show: face-to-camera with a dashboard text overlay showing a dip.
-- **Point 1:** "Keep prompts in files with names and versions, reviewed through pull requests."
-  - Show: a repo file tree with a prompts folder.
-- **Point 2:** "Log the prompt version and model with every request."
-  - Show: a sample log line with qa@v2 highlighted.
-- **Point 3:** "Load by version so rollback is a config change."
-  - Show: text overlay: qa@v2 to qa@v1.
-- **Example:** "A prompt dictionary keyed qa@v2 returns its version for logging."
-  - Show: the code block on screen.
-- **Takeaway:** "Prompts need history, review and rollback, like code."
-  - Show: face-to-camera with the Remember line overlaid.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Braintrust: prompt management reference architecture](https://www.braintrust.dev/articles/what-is-prompt-management) · credit: Braintrust

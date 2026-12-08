@@ -8,49 +8,37 @@ A running process is not necessarily a healthy app. Orchestrators and load balan
 
 ## Diagram
 ```text
-                 +-- liveness  /healthz fails --> restart container
- orchestrator ---+-- readiness /readyz fails --> leave load balancer
-                 +-- startup: still booting --> hold other probes
- /healthz: cheap, no dependencies   /readyz: may check DB (503)
+                +-- liveness  /healthz fails --> restart container
+orchestrator ---+-- readiness /readyz fails --> leave load balancer
+                +-- startup probe: still booting --> hold others
  DB check in liveness: DB outage --> restart loop everywhere
 ```
 *Each probe triggers a different action; keep dependency checks out of liveness.*
 
 ## How It Works
-- Misconception: if the process is running, the app is healthy.
 - A process can be stuck, out of DB connections, or still starting.
-- Kubernetes has three probes: liveness (broken beyond recovery; failure restarts), readiness (can serve traffic now; failure removes it from load balancing without restart), startup (finished starting).
-- Liveness should be cheap and not depend on external services; a DB check there makes a DB outage restart every instance in a loop.
-- Readiness may check critical dependencies, but a shared dependency failing can remove all instances at once.
+- Kubernetes probes: liveness (failure restarts), readiness (failure removes it from load balancing, no restart), startup (finished booting).
+- Keep liveness cheap with no external dependencies, or a DB outage restarts every instance in a loop.
+- Readiness may check critical dependencies.
 
 ## Example
 ```js
 app.get('/healthz', (req, res) => res.sendStatus(200)); // liveness
-
 app.get('/readyz', async (req, res) => {
   try { await db.query('SELECT 1'); res.sendStatus(200); }
   catch { res.sendStatus(503); }
 });
 ```
-`/healthz` only proves the event loop responds; `/readyz` checks database reachability, and a 503 tells the load balancer to stop sending traffic.
+- A 503 from `/readyz` tells the load balancer to stop sending traffic.
 
 ## Watch Out
-- Good probes route around bad instances; bad ones cause restart loops or traffic to unready instances.
-- Don't put dependency checks in liveness.
+- Bad probes cause restart loops or traffic to unready instances.
+- A shared dependency failing can fail readiness on every instance at once.
+
+## Key Takeaways
+- Running is not the same as healthy.
+- Liveness decides restart; readiness decides traffic.
+- No dependency checks in liveness.
 
 ## Remember
 Liveness asks "restart me?", readiness asks "send me traffic?"; keep them separate.
-
-## Script Overview
-- **Hook:** "Your app is running, but that doesn't mean it's healthy."
-  - Show: Face-to-camera with a terminal showing a process up but timing out.
-- **Point 1:** "Liveness asks whether to restart, so keep it simple."
-  - Show: The Diagram: the liveness line with its restart action highlighted.
-- **Point 2:** "Readiness asks whether traffic should come here, so check the database."
-  - Show: Diagram: the readiness line, then the `/readyz` description.
-- **Point 3:** "A dependency check in liveness turns a database outage into restarts everywhere."
-  - Show: Diagram: highlight the last line about restart loops.
-- **Example:** "`/healthz` returns 200; `/readyz` queries the database or returns 503."
-  - Show: The code block in Example; highlight the two routes.
-- **Takeaway:** "Liveness restarts, readiness routes; don't mix them up."
-  - Show: Face-to-camera with the Remember line as a text overlay.

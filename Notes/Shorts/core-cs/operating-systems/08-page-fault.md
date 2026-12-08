@@ -24,35 +24,33 @@ A page fault is a CPU exception raised when a program accesses a virtual page wi
 *Handling a page fault, from trap to retry.*
 
 ## How It Works
-- The MMU finds the page table entry marked "not present" (or with wrong permissions) and traps into the kernel.
-- The kernel checks whether the access is legal; if not, the process gets a segmentation fault (SIGSEGV).
-- If legal, the kernel gets a frame: a zeroed page (first touch), or reads data from disk (swap or file-backed page).
-- It updates the page table and the CPU retries the same instruction.
+- The MMU finds a page table entry that is "not present" (or has wrong permissions) and traps into the kernel.
+- The kernel checks whether the access is legal; if not, the process gets SIGSEGV.
+- If legal, it gets a frame: a zeroed page (first touch) or data read from disk (swap or file).
+- It updates the page table and the CPU retries the instruction.
 
 ## Example
-- Node starts and faults in heap pages as it first touches them: minor faults.
-- Memory-mapped file access, or an app swapped out under pressure, triggers major faults; latency jumps with no CPU change.
-- A container near its memory limit can start swapping or reclaiming pages, so latency rises before the OOM kill.
-- On Linux, `/usr/bin/time -v node app.js` shows minor and major fault counts.
+```sh
+/usr/bin/time -v node app.js
+# Minor (reclaiming a frame) page faults: ...
+# Major (requiring I/O) page faults: ...
+```
+- Minor faults happen as Node first touches heap pages.
+- Major faults (disk reads) make latency jump with no change in CPU use.
 
 ## Watch Out
-- Page fault vs segfault: a segfault is an illegal access that kills the process; it is what you get when the fault handler decides the access is invalid.
-- Minor faults (no disk) cost around a microsecond or less; major faults (disk read) cost far more.
-- Heavy swapping (thrashing) can make a server crawl.
+- A segfault is what you get when the handler decides the access is invalid; a normal page fault is not an error.
+- Minor faults cost roughly microseconds; major faults cost far more. Heavy swapping (thrashing) makes a server crawl.
+
+## Key Takeaways
+- A page fault is a trap to the kernel, usually routine.
+- Minor faults need no disk; major faults do and hurt latency.
+- Only illegal accesses become segfaults.
 
 ## Remember
 A page fault is the OS saying "hold on", fetching the page, then retrying your instruction.
 
-## Script Overview
-- **Hook:** "Your data isn't in RAM, so what happens when you touch it?"
-  - Show: Face-to-camera, then the Diagram appears.
-- **Point 1:** "The MMU finds the page unmapped and traps into the kernel."
-  - Show: The Diagram: highlight the top trap step.
-- **Point 2:** "If the access is legal, the kernel supplies a frame and the CPU retries."
-  - Show: Diagram: trace the yes branch.
-- **Point 3:** "Illegal access becomes a segfault; minor faults are cheap, major faults hit disk."
-  - Show: Diagram: highlight SIGSEGV and the major fault note.
-- **Example:** "Near a container memory limit, swapping causes latency spikes you can see with time -v."
-  - Show: Terminal showing /usr/bin/time -v output with fault counts.
-- **Takeaway:** "A page fault is the OS saying "hold on", fetching the page, then retrying your instruction."
-  - Show: Text overlay of the Remember line.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Page Fault Flow Diagram (CPU reference through present-bit check)](https://centosjump.binghamton.edu/LessonPlans/LearnLinux/expanded/HCAW/diagrams/page-fault-flow.html) · credit: Binghamton University
+- [Understanding the Linux Kernel: page fault handler flow (O'Reilly)](https://www.oreilly.com/library/view/understanding-the-linux/0596005652/ch09s04.html) · credit: Bovet and Cesati, O'Reilly

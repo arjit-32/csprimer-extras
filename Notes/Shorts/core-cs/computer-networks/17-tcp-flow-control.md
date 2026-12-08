@@ -20,38 +20,33 @@ Flow control stops a fast sender from overwhelming a slow receiver. The receiver
 *Each ACK advertises the receive window; at zero the sender waits.*
 
 ## How It Works
-- Every TCP acknowledgement carries a **receive window**: how many more bytes the receiver can accept right now.
-- The sender may only have that many unacknowledged bytes in flight.
-- As the application reads, the window grows; if the buffer fills, it shrinks, down to **zero**.
-- At zero the sender pauses and periodically probes until the receiver advertises space again.
+- Every ACK carries a **receive window**: how many more bytes the receiver can accept now.
+- The sender keeps no more than that many unacknowledged bytes in flight.
+- As the app reads, the window grows; as the buffer fills, it shrinks, down to **zero**.
+- At zero the sender pauses and probes until space reappears.
 
 ## Example
-Streaming a large file to a slow client: the socket buffer fills, TCP's window shrinks, and `res.write()` starts returning `false`. `pipeline` pauses the file read until `'drain'`, so memory stays flat. Ignoring the `false` and writing anyway buffers everything in Node's memory.
-
 ```js
 app.get('/big', (req, res) => {
-  pipeline(fs.createReadStream('big.bin'), res, () => {}); // handles backpressure
+  pipeline(fs.createReadStream('big.bin'), res, () => {}); // backpressure
 });
 ```
+- A slow client fills the socket buffer, `res.write()` returns `false`, and `pipeline` pauses the file read until `'drain'`.
+- Ignoring that and writing anyway buffers everything in Node's memory.
 
 ## Watch Out
-- **Commonly confused with congestion control:** flow control protects the **receiver's** buffer; congestion control protects the **network**.
-- The sender obeys both: it is limited by the smaller of the receive window and the congestion window.
-- A slow consumer automatically slows the producer, all the way down the stack (backpressure).
+- Flow control protects the **receiver's** buffer; congestion control protects the **network**. The sender obeys the smaller of the two windows.
+- A slow consumer slows the producer all the way down the stack (backpressure).
+
+## Key Takeaways
+- The receiver advertises how much room it has.
+- The sender never exceeds that window.
+- Honor backpressure in your code too.
 
 ## Remember
 The receiver says how much room it has, and the sender never sends more than that.
 
-## Script Overview
-- **Hook:** "How does a slow receiver tell a fast sender to slow down?"
-  - Show: Face-to-camera, then the flow-control diagram.
-- **Point 1:** "Every ACK carries a receive window: how many more bytes the receiver can take."
-  - Show: Diagram: highlight the window values in the ACK lines.
-- **Point 2:** "The sender keeps no more than that in flight; a zero window pauses it."
-  - Show: Diagram: highlight the window = 0 line and the pause line.
-- **Point 3:** "That protects the receiver. Congestion control protects the network; the sender obeys both."
-  - Show: Text overlay: "receiver buffer vs network capacity".
-- **Example:** "Streaming a file with pipeline pauses reading on drain, so memory stays flat."
-  - Show: Code block with the pipeline route from this file.
-- **Takeaway:** "The receiver says how much room it has, and the sender never sends more than that."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Open University: TCP windowing and flow control](https://www.open.edu/openlearncreate/mod/oucontent/view.php?id=129631&section=4) · credit: The Open University
+- [IBM: TCP flow control and the sliding window](https://www.ibm.com/docs/en/SSGSG7_7.1.1/com.ibm.itsm.perf.doc/c_network_sliding_window.html) · credit: IBM

@@ -21,9 +21,8 @@ for (let j = 0; j < 3; j++) setTimeout(() => log(j))
 *var shares one binding across callbacks; let creates one per iteration.*
 
 ## How It Works
-- **Misconception:** a callback captures the value the variable had when it was created.
-- **Reality:** a closure keeps the variable (its binding), so later changes are visible.
-- With `var` there is one function-scoped variable for the whole loop.
+- A closure keeps the variable (its binding), so later changes are visible.
+- `var` is one function-scoped variable for the whole loop.
 - The loop finishes first, leaving `i` at 3, then the timers fire.
 - `let` creates a new binding for each iteration.
 
@@ -37,26 +36,19 @@ for (let j = 0; j < 3; j++) {
   setTimeout(() => console.log(j), 0);
 }                       // 0 1 2
 ```
-All `var` callbacks share one `i`; each `let` iteration gets its own `j`.
 
 ## Watch Out
-- Loops that register event handlers, queue jobs, or fire async requests with `var` or a shared outer variable all act on the last value.
+- Loops that register handlers, queue jobs, or fire async requests with `var` all act on the last value.
 - That can send the wrong ID or process the same item repeatedly.
-- Use `let` or `const` inside loops.
+
+## Key Takeaways
+- Closures capture the variable, not its value.
+- `var` shares one binding; `let` makes one per iteration.
+- Use `let` or `const` in loops.
 
 ## Remember
 A closure captures the variable, not the value, so use `let` or `const` in loops.
 
-## Script Overview
-- **Hook:** "This loop should print zero, one, two. It prints three, three, three."
-  - Show: Terminal running the `var` loop and printing 3 3 3.
-- **Point 1:** "A closure remembers the variable, not the value it had."
-  - Show: Text overlay: variable, not snapshot.
-- **Point 2:** "With `var` there is one shared `i`, and the loop ends first."
-  - Show: The Diagram, top half, three callbacks into one `i`.
-- **Point 3:** "`let` gives every iteration its own fresh variable."
-  - Show: The Diagram, bottom half, three separate bindings.
-- **Example:** "Same loop with `let` prints zero, one, two."
-  - Show: The Example code block run in a terminal.
-- **Takeaway:** "Closures capture variables, so use `let` or `const` in loops."
-  - Show: Face-to-camera with the Remember line as text.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [freeCodeCamp: for loops and timeouts in JavaScript (var vs let walkthrough)](https://www.freecodecamp.org/news/thrown-for-a-loop-understanding-for-loops-and-timeouts-in-javascript-558d8255d8a4/) · credit: freeCodeCamp

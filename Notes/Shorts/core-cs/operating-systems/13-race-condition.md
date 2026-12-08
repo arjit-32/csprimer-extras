@@ -29,25 +29,22 @@ A race condition is a bug where the result depends on the timing or interleaving
 const { balance } = await db.get(id);   // both read 100
 await db.set(id, balance - 30);         // both write 70
 ```
-Node's JS is single-threaded, but races still happen across `await` points, multiple processes and the database. Fix by making it atomic: `UPDATE accounts SET balance = balance - 30 WHERE id = 1 AND balance >= 30`, or a transaction with row locking.
+- Node's JS is single-threaded, but races still happen across `await` points, multiple processes and the database.
+- Fix: make it atomic with `UPDATE accounts SET balance = balance - 30 WHERE id = 1 AND balance >= 30`, or a transaction with row locking.
 
 ## Watch Out
-- Race vs deadlock: a race gives wrong results from unsafe interleaving; a deadlock freezes. Locks fix races but can cause deadlocks.
-- Races cause silent corruption: lost updates, double-spends, duplicate records.
+- A race gives wrong results; a deadlock freezes. Locks fix races but can cause deadlocks.
+- Races corrupt silently: lost updates, double-spends, duplicate records.
+
+## Key Takeaways
+- Read-modify-write is not atomic.
+- Interleaving makes one update vanish, often only under load.
+- Fix it by making the whole step atomic.
 
 ## Remember
 If two things can read-then-write the same data at once, one update can vanish.
 
-## Script Overview
-- **Hook:** "Two requests just corrupted your data, and nothing crashed."
-  - Show: Face-to-camera, then the Diagram appears.
-- **Point 1:** "Read, change, write is not atomic, so interleavings lose updates."
-  - Show: The Diagram: trace both requests step by step.
-- **Point 2:** "Even single-threaded Node races across await points."
-  - Show: Code editor highlighting the await between read and write.
-- **Point 3:** "Fix it with atomic database updates, transactions or locks."
-  - Show: Text overlay of the UPDATE ... WHERE balance >= 30 query.
-- **Example:** "Two withdrawals both read 100 and both write 70."
-  - Show: The Diagram final line: expected 40, got 70.
-- **Takeaway:** "If two things can read-then-write the same data at once, one update can vanish."
-  - Show: Text overlay of the Remember line.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Race Conditions and Data Races: race condition diagram section](https://alivedise.github.io/backend-engineering-essentials/concurrency/race-conditions-and-data-races) · credit: Backend Engineering Essentials (alivedise)
+- [Race conditions: READ/MODIFY/WRITE timeline](https://sungchullee.github.io/python_book_writing/ch15/concepts/race_conditions/) · credit: Sung Chul Lee

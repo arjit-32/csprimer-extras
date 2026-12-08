@@ -1,6 +1,6 @@
 # I Pushed a Password to GitHub!
 
-- **Series:** Oh Sh*t Git → Mistake Recovery (#18)
+- **Series:** Oh Sh*t Git → Mistake Recovery (#11)
 - **Why it matters:** Bots scan public repos within minutes. Deleting the file doesn't remove the secret from history.
 
 ## Overview
@@ -28,19 +28,14 @@ git push --force --all
 - Forks, clones, and cached views can still hold the secret. On GitHub, contact Support to purge cached views and PR refs. Treat it as burned regardless.
 - Prevention: `.gitignore` before the first commit, secrets from env vars or a secret manager, GitHub secret scanning and push protection, and a pre-commit scanner like gitleaks.
 
+## Key Takeaways
+- Deleting the file doesn't remove the secret. It lives in history.
+- Rotate and revoke the credential first. Scrubbing history is cleanup, not the fix.
+- Prevent it: `.gitignore` early, env vars, secret scanning, a pre-commit scanner.
+
 ## Remember
 Rotate the key first, and scrubbing history comes second.
 
-## Script Overview
-- **Hook:** "You pushed your password to GitHub. Is deleting the commit enough?"
-  - Show: Face-to-camera, then GitHub showing a file with a leaked key.
-- **Point 1:** "Every commit is a permanent snapshot, and clones and forks may hold copies."
-  - Show: Text overlay: clones, forks, caches.
-- **Point 2:** "Bots scrape leaked keys in minutes, so assume it's compromised."
-  - Show: Text overlay: assume it's burned.
-- **Point 3:** "Rotate the key first. Scrubbing history is cleanup, not the fix."
-  - Show: Text overlay: 1. Revoke 2. Rotate 3. Scrub.
-- **Example:** "Git filter-repo removes the file from all history, then force push."
-  - Show: Code block from Example.
-- **Takeaway:** "Rotate the key first, and scrubbing history comes second."
-  - Show: Text overlay of the Remember line.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [GitHub Docs: removing sensitive data from a repository (official steps, no diagram)](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository) · credit: GitHub

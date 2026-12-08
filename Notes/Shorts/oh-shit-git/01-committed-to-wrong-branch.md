@@ -1,6 +1,6 @@
 # I Committed to the Wrong Branch!
 
-- **Series:** Oh Sh*t Git → Mistake Recovery (#2)
+- **Series:** Oh Sh*t Git → Mistake Recovery (#1)
 - **Why it matters:** Committing on `main` instead of a feature branch is easy to do, and fixing it wrong can lose work.
 
 ## Overview
@@ -36,22 +36,18 @@ git switch new-feat        # continue on the right branch
 - Alternative: `git switch -c new-feat`, then `git branch -f main origin/main`.
 
 ## Watch Out
-- If already pushed to `main`, don't reset. Use `git revert` (see #5).
+- If already pushed to `main`, don't reset. Use `git revert` (see short 4).
 - Prevention: check `git branch --show-current` before committing, protect `main` on GitHub, and show the branch in your shell prompt.
+
+## Key Takeaways
+- A branch is only a pointer. Your commit isn't stuck on `main`; it just needs a second name.
+- Order matters: `git branch new-feat` first, then `git reset --hard HEAD~1`. Name it, then move.
+- Already pushed? Don't reset. Use `git revert` instead.
 
 ## Remember
 Branch first to save the commit, then reset `main` back.
 
-## Script Overview
-- **Hook:** "You just committed to main. Does the commit belong there? Here's the fix."
-  - Show: Terminal on main showing git log with the stray commit.
-- **Point 1:** "A branch is only a pointer, and a commit moves whichever branch you're on."
-  - Show: Diagram: Step 1 with main and new-feat pointing at C.
-- **Point 2:** "So give the commit a second name before touching main."
-  - Show: Terminal: git branch new-feat, then git log showing both labels.
-- **Point 3:** "Then reset main back one commit. The work lives on the new branch."
-  - Show: Diagram: Step 2 with main back at B.
-- **Example:** "Branch, reset hard HEAD tilde 1, switch. Three commands, nothing lost."
-  - Show: Code block from Example typed live in the terminal.
-- **Takeaway:** "Branch first to save the commit, then reset main back."
-  - Show: Text overlay: branch, then reset.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [GitKraken: cherry-pick explainer (diagram of one commit copied onto main)](https://www.gitkraken.com/learn/git/cherry-pick) · credit: GitKraken
+- [Wizard Zines: "oh shit, wrong branch" comic](https://wizardzines.com/comics/oh-shit-wrong-branch) · credit: Julia Evans / Wizard Zines

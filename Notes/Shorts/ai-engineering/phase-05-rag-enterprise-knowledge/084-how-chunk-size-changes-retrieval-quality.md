@@ -4,46 +4,35 @@
 - **Why it matters:** Chunk size is one of the biggest levers on retrieval precision and answer completeness.
 
 ## Overview
-There is no universally right chunk size. Too small and a chunk lacks context to answer; too large and the embedding blurs several topics while the prompt fills with noise. Guessing without measuring causes quiet quality problems.
+There is no universally right chunk size. Too small and a chunk lacks the context to answer; too large and the embedding blurs several topics while the prompt fills with noise.
 
 ## How It Works
-- Small chunks: the embedding captures one specific point, so matching is precise, but surrounding context may be gone.
-- Large chunks: more context per hit, but the vector averages several ideas and irrelevant text uses prompt space.
-- The right size depends on content type, embedding model limits and question style.
-- Common pattern: retrieve small chunks, then expand to the surrounding section in the prompt.
-- Decide by testing real questions at several sizes.
+- Small chunks: one specific point per vector, so matching is precise, but surrounding context may be gone.
+- Large chunks: more context per hit, but the vector averages several ideas and costs more prompt tokens.
+- Studies find the best size depends on the data: short fact-style answers favour small chunks, others favour larger ones.
+- A common fix is parent-child retrieval: match small chunks, then return the surrounding section.
 
 ## Example
-A simple experiment loop (pseudo-code; you provide the retrieve and hit check):
-
 ```python
 for size in [200, 500, 1000]:
     index = build_index(docs, chunk_tokens=size)
     hits = sum(expected_source(q) in retrieve(index, q.text, k=4) for q in questions)
     print(size, hits / len(questions))
 ```
-
-Expected: a table of size versus hit rate. The numbers differ per dataset, so your data decides.
+Output is a table of size versus hit rate. The numbers differ per dataset, so your data decides.
 
 ## Watch Out
-- Larger chunks mean more tokens per prompt: higher cost and latency.
-- Respect the embedding model's maximum input length.
-- Re-chunking requires re-embedding all documents, so test on a sample first.
-- Parent-child retrieval (match small, return larger) often gives the best of both; never copy a size from a blog without testing.
+- Re-chunking means re-embedding everything, so test on a sample first, and respect the embedding model's max input length.
+- Never copy a chunk size from a blog without testing it.
+
+## Key Takeaways
+- Small chunks are precise, large chunks are complete.
+- The best size depends on your content and questions.
+- Measure hit rate at several sizes before committing.
 
 ## Remember
 Measure chunk size on your own questions instead of guessing.
 
-## Script Overview
-- **Hook:** "Same documents, different chunk size, completely different answers. Why?"
-  - Show: Face-to-camera, then two search results side by side with different chunks.
-- **Point 1:** "Small chunks match precisely but may lack context."
-  - Show: Text overlay: 'Small = precise, thin'.
-- **Point 2:** "Large chunks add context but blur meaning and cost more tokens."
-  - Show: Text overlay: 'Large = context, noisy'.
-- **Point 3:** "Test sizes on real questions, and consider matching small and returning larger."
-  - Show: Text overlay: 'Parent-child retrieval'.
-- **Example:** "A loop over sizes 200, 500 and 1000 prints the hit rate for each."
-  - Show: Code block from Example, then a mock table of size versus hit rate.
-- **Takeaway:** "Measure chunk size on your own questions instead of guessing."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Bhat et al.: "Rethinking Chunk Size for Long-Document Retrieval" (recall by chunk size across datasets)](https://arxiv.org/html/2505.21700v2) · credit: Bhat et al., arXiv

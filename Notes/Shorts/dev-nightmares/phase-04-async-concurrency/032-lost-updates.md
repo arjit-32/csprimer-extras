@@ -18,10 +18,9 @@ Incrementing a counter through the app is three steps, not one. When concurrent 
 *Each request overwrites the others with the same stale-plus-one value.*
 
 ## How It Works
-- **Misconception:** Incrementing a counter is one operation, so concurrent increments all count.
-- **Reality:** `count = count + 1` in app code is read, add, write.
-- Ten requests read 100, each writes 101, so the final value is 101 instead of 110: nine updates lost.
-- Push the arithmetic to where the data lives so the database does the read and write atomically on that row.
+- `count = count + 1` in app code is read, add, write.
+- Ten requests read 100 and each writes 101, so nine updates are lost.
+- Push the arithmetic into the database so the read and write happen atomically on that row.
 
 ## Example
 ```js
@@ -31,28 +30,22 @@ await db.setViews(id, views + 1);
 
 // Safe: one atomic statement
 await db.query('UPDATE posts SET views = views + 1 WHERE id = $1', [id]);
-// Redis equivalent: await redis.incr(`views:${id}`)
 ```
-The first version loses updates under concurrency; the second is atomic.
+- Redis equivalent: `redis.incr('views:' + id)`.
 
 ## Watch Out
 - No exception or log line tells you the number is wrong.
-- The busier the endpoint, the worse the loss.
-- Affects view counts, likes, inventory and balances.
+- The busier the endpoint, the worse the loss: likes, inventory, balances.
+
+## Key Takeaways
+- App-level increments are read, add, write, and they race.
+- Lost updates fail silently.
+- Let the database do the arithmetic atomically.
 
 ## Remember
-Never read-modify-write in application code when the database can do the update atomically.
+Never read-modify-write in app code when the database can update atomically.
 
-## Script Overview
-- **Hook:** "Ten requests incremented the counter, and it went up by one."
-  - Show: Terminal or text overlay showing views: 100 then 101.
-- **Point 1:** "Incrementing in app code is really read, add, write."
-  - Show: Diagram: the three steps for Req 1.
-- **Point 2:** "Concurrent requests read the same value and overwrite each other."
-  - Show: Diagram: Req 1 to Req 10 all writing 101.
-- **Point 3:** "Let the database or Redis INCR do the math atomically."
-  - Show: Text overlay: 'views = views + 1'.
-- **Example:** "Lossy read-write versus one atomic UPDATE."
-  - Show: Both snippets from the Example code block, side by side.
-- **Takeaway:** "Don't read, change, write. Make the database do the change."
-  - Show: Face to camera with the Remember line as overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Lost-update timeline of two interleaved transactions (textbook figure)](https://www.acs.uwinnipeg.ca/ychen2/databaseNotes/ch19.pdf) · credit: Elmasri and Navathe, via University of Winnipeg course notes
+- [DDIA wiki: Lost Updates](https://stevesuave.github.io/ddia-wiki-quartz/lost-updates) · credit: DDIA wiki

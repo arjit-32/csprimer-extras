@@ -4,27 +4,25 @@
 - **Why it matters:** Memory leaks crash servers slowly and are hard to spot until production.
 
 ## Overview
-Memory leaks happen in JavaScript even though it has a garbage collector. Memory climbs slowly until the process crashes, often only in production.
+JavaScript has a garbage collector, yet it still leaks. Memory climbs slowly until the process crashes, often only in production.
 
 ## Diagram
 ```text
 roots (globals, stack)
    |
    v
-+---------+     +---------+     +---------------------+
-| cache{} |---->| user 1  |     | user 7 (no ref):    |
-|         |---->| user 2  |     | GC frees this one   |
-|         |---->| user 3  | ... +---------------------+
 +---------+     +---------+
-  reachable = kept forever, so the heap grows with every new id
+| cache{} |---->| user 1  |   reachable = kept forever,
+|         |---->| user 2  |   so the heap grows with
+|         |---->| user 3  |   every new id
++---------+     +---------+
 ```
 *The GC keeps everything reachable from a root, including a forgotten cache.*
 
 ## How It Works
-- Misconception: a garbage collector means leaks can't happen.
-- Reality: the GC frees only unreachable objects; anything still referenced stays forever.
+- The GC frees only unreachable objects; anything still referenced stays.
 - Common causes: unbounded module-level caches, listeners added per request and never removed, uncleared timers, closures holding large objects.
-- Watch with `process.memoryUsage()`; find retainers with heap snapshots (`--inspect` or `v8.writeHeapSnapshot()`).
+- Watch `process.memoryUsage()`; find retainers with heap snapshots (`--inspect` or `v8.writeHeapSnapshot()`).
 
 ## Example
 ```js
@@ -34,26 +32,20 @@ app.get('/user/:id', async (req, res) => {
   res.json(cache[req.params.id]);
 });
 ```
-`cache` is module-level so always reachable; every new id adds an entry and nothing removes one, so the heap grows with traffic.
+- `cache` is always reachable and nothing evicts entries, so the heap grows with traffic.
 
 ## Watch Out
-- The service runs fine for days, then restarts at 3 AM; restarts hide the leak without fixing it.
+- A 3 AM restart hides the leak without fixing it.
 - Caches need a size limit or eviction policy.
-- Remove listeners and clear timers you create per request.
+
+## Key Takeaways
+- A leak is memory you still reference but no longer need.
+- Unbounded caches and forgotten listeners are the usual suspects.
+- Heap snapshots show who holds the memory.
 
 ## Remember
-The GC frees what is unreachable, not what is unneeded, so anything you keep referencing, you leak.
+The GC frees what is unreachable, not what is unneeded.
 
-## Script Overview
-- **Hook:** "JavaScript has a garbage collector, so it can't leak memory. Wrong."
-  - Show: Face-to-camera, then a text overlay: "GC = no leaks?" with a red X.
-- **Point 1:** "The garbage collector only removes things nobody references."
-  - Show: The Diagram: arrows from roots to reachable objects, one unreferenced object.
-- **Point 2:** "A global cache references every entry, so nothing in it is ever freed."
-  - Show: Diagram: highlight the `cache{}` box with arrows to every user.
-- **Point 3:** "Memory climbs with traffic until Node hits its heap limit and crashes."
-  - Show: Terminal running `process.memoryUsage()` in a loop with heapUsed rising.
-- **Example:** "A module-level cache gets one new entry per request and never loses any."
-  - Show: The code block in Example; highlight `cache[req.params.id] = ...`.
-- **Takeaway:** "Garbage collection frees what's unreachable, not what's unneeded."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Node.js docs: using heap snapshots to find leaks](https://nodejs.org/en/learn/diagnostics/memory/using-heap-snapshot) · credit: Node.js project

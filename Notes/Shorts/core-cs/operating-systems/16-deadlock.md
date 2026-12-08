@@ -28,28 +28,22 @@ A deadlock is a state where two or more threads (or processes) each hold a resou
 
 ## Example
 - Transaction 1 updates row A then row B; transaction 2 updates row B then row A.
-- The database detects the cycle and aborts one with a deadlock error (e.g. Postgres `40P01`).
-- Fix: lock or update in a consistent order, keep transactions short, retry on deadlock errors.
-- A connection pool can self-deadlock: handlers each hold one connection and wait for a second while the pool is exhausted.
+- The database detects the cycle and aborts one with a deadlock error (Postgres `40P01`).
+- Fix: lock in a consistent order, keep transactions short, retry on deadlock errors.
 
 ## Watch Out
-- Deadlock vs race vs livelock: a race gives wrong results; a deadlock gives no progress with threads blocked; in livelock threads keep reacting but still make no progress.
-- Pure single-threaded JS rarely deadlocks, but awaiting a promise that never resolves causes a similar hang.
+- A race gives wrong results; a deadlock gives no progress; in livelock threads keep reacting but still make no progress.
 - Deadlocks hang production without errors and are hard to reproduce.
+
+## Key Takeaways
+- Deadlock is a cycle of threads each waiting on the next.
+- It needs all four Coffman conditions; remove one to prevent it.
+- Lock in a consistent order.
 
 ## Remember
 Deadlock is a circle of waiting: everyone holds something and wants what the next one holds.
 
-## Script Overview
-- **Hook:** "Nothing crashed, nothing errored, but everything stopped."
-  - Show: Face-to-camera, then the Diagram appears.
-- **Point 1:** "Each thread holds one resource and waits for the other's."
-  - Show: The Diagram: trace both arrows.
-- **Point 2:** "Deadlock needs all four Coffman conditions; break one to prevent it."
-  - Show: Text overlay listing the four conditions.
-- **Point 3:** "Lock in a consistent order, keep transactions short, and retry."
-  - Show: Text overlay: consistent lock order.
-- **Example:** "Two transactions update rows A and B in opposite order."
-  - Show: Code editor with two SQL transactions side by side.
-- **Takeaway:** "Deadlock is a circle of waiting: everyone holds something and wants what the next one holds."
-  - Show: Text overlay of the Remember line.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [UIC OS course notes: Deadlocks (resource-allocation graphs, Silberschatz figures)](https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/7_Deadlocks) · credit: Dr. John T. Bell, University of Illinois Chicago
+- [Duke CPS 110: resource graphs slide](https://courses.cs.duke.edu/spring01/cps110/slides/deadlock/tsld011.htm) · credit: Duke University

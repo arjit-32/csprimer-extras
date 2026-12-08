@@ -4,13 +4,12 @@
 - **Why it matters:** `==` silently converts types, so comparisons in validation and auth code can pass when they should not.
 
 ## Overview
-`==` converts types before comparing, so unrelated-looking values can be "equal". The rules are fixed but non-obvious, so results look random, and a check in validation or auth code can pass on odd input.
+`==` converts types before comparing, so unrelated-looking values can be "equal". The rules are fixed but non-obvious, and a check in validation or auth code can pass on odd input.
 
 ## How It Works
-- **Misconception:** `==` is just a slightly more relaxed `===`.
-- **Reality:** `==` runs the Abstract Equality algorithm. If the types differ, one or both sides are coerced, usually toward numbers.
+- If the types differ, `==` coerces one or both sides, usually toward numbers.
 - `[] == false`: `false` becomes 0, `[]` becomes `""` and then 0, so it is true.
-- `null == undefined` is a special rule; `null == 0` is false.
+- `null == undefined` is a special rule, and `null == 0` is false.
 - `===` never coerces.
 
 ## Example
@@ -18,30 +17,24 @@
 console.log("5" == 5);          // true
 console.log(0 == "");           // true
 console.log([] == false);       // true
-console.log(null == undefined); // true
 console.log(null == 0);         // false
 console.log("5" === 5);         // false
 ```
-A string becomes a number, so `"5" == 5` passes. `===` compares type and value with no conversion.
+- A string becomes a number, so `"5" == 5` passes.
 
 ## Watch Out
-- `?admin=1` compared with `== true`, or an ID from `req.params` (always a string) compared with a DB number, can pass or fail unexpectedly.
-- Bugs hide until a weird input shows up.
-- The one common accepted use of `==` is `x == null` to check null or undefined.
+- An ID from `req.params` (always a string) compared with a DB number can pass or fail unexpectedly.
+- The one accepted use of `==` is `x == null`, which checks null or undefined.
+
+## Key Takeaways
+- `==` coerces types first, so results look random.
+- `===` compares type and value with no conversion.
+- Default to `===`.
 
 ## Remember
 Use `===` by default, because `==` quietly converts types before it compares.
 
-## Script Overview
-- **Hook:** "Zero equals an empty string. An empty array equals false. Is JavaScript broken?"
-  - Show: Face-to-camera, then text overlay of `0 == ""` and `[] == false`, both true.
-- **Point 1:** "Double equals converts types first, usually toward numbers."
-  - Show: Text overlay: `[] -> "" -> 0` and `false -> 0`.
-- **Point 2:** "The rules are fixed, but nobody memorizes them, so results look random."
-  - Show: Terminal showing `null == undefined` true and `null == 0` false.
-- **Point 3:** "Triple equals never converts anything."
-  - Show: Terminal running `"5" === 5` and printing false.
-- **Example:** "One string and one number pass a check that should have failed."
-  - Show: The Example code block run in a terminal, line by line.
-- **Takeaway:** "Use triple equals by default, because double equals quietly converts types."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [MDN: equality comparisons and sameness (loose vs strict vs Object.is, with comparison tables)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Sameness) · credit: MDN Web Docs
+- [Better JS equality table (== results as a visual grid)](https://algassert.com/visualization/2014/03/27/Better-JS-Equality-Table.html) · credit: algassert.com

@@ -4,68 +4,46 @@
 - **Why it matters:** Models never see characters or words, only token IDs, and that shapes cost, limits, and odd failures like bad spelling or arithmetic.
 
 ## Overview
-A neural network works on numbers, so text must be converted. Splitting by character makes sequences very long; splitting by whole word needs a gigantic vocabulary and fails on new words, typos and names. Subword tokenization keeps common words whole and splits rare ones into known pieces.
+Networks work on numbers, so text must be converted. Characters make sequences too long and whole words need a gigantic vocabulary, so models use subword tokens: common words stay whole, rare ones split into known pieces.
 
 ## Diagram
 ```text
-text:  "unbreakable"
-         |  split into known subword pieces
-         v
-tokens: [ un ] [ break ] [ able ]
-         |       |         |
-         v       v         v
-ids:    [ 403 ] [ 9271 ] [ 540 ]    (made-up numbers)
-         |
-         v
+"unbreakable" --> [ un ] [ break ] [ able ] --> [403] [9271] [540]
+                                                (made-up IDs)
 model sees only IDs, each looked up as a vector
 ```
 *The model never sees letters, only integer IDs.*
 
 ## How It Works
-- Vocabulary: a fixed list of tens of thousands of tokens (word pieces, whole words, punctuation, single bytes or characters).
-- It is learned by algorithms such as Byte Pair Encoding (BPE), which start small and repeatedly merge the most frequent neighbouring pairs.
-- Encoding: split text into vocabulary pieces and map each to an integer ID; the model only sees IDs, each looked up in a table to get a vector.
-- Decoding maps generated IDs back to text pieces and joins them.
-- For English a token is often around three-quarters of a word, but it varies by tokenizer and language.
+- The vocabulary is a fixed list of tens of thousands of pieces, learned by algorithms like Byte Pair Encoding (BPE), which repeatedly merge the most frequent neighbouring pairs.
+- Encoding: split text into pieces and map each to an ID. Decoding reverses it.
+- For English a token is roughly three-quarters of a word, but it varies by tokenizer and language.
 
 ## Example
-A toy greedy longest-match tokenizer. Real tokenizers learn their vocabulary from data, but the idea of known pieces is the same.
+Tokenizers differ per model, so count with the provider's tool, not by guessing.
 ```python
 vocab = {"un", "break", "able", "b", "r", "e", "a", "k", "u", "n", "l"}
-
-def tokenize(word):
+def tokenize(w):  # greedy longest match; real vocabularies are learned
     out = []
-    while word:
-        for i in range(len(word), 0, -1):
-            if word[:i] in vocab:
-                out.append(word[:i]); word = word[i:]; break
-        else:
-            raise ValueError("unknown char")
+    while w:
+        i = max(i for i in range(1, len(w) + 1) if w[:i] in vocab)
+        out.append(w[:i]); w = w[i:]
     return out
-
 print(tokenize("unbreakable"))   # ['un', 'break', 'able']
 ```
-Each step takes the longest matching piece; single letters act as a fallback so any word can be split.
 
 ## Watch Out
-- Different models use different tokenizers, so the same text gives different token counts.
-- Cost, context limits and rate limits are all in tokens, not words; non-English text, code and numbers often use more tokens per word.
-- Use the provider's token counter or tokenizer library instead of guessing.
-- Common mistake: expecting character-level behaviour (counting letters, reversing strings); the model sees tokens.
+- Cost, context limits and rate limits are all in tokens. Non-English text, code and numbers often use more tokens per word.
+- Do not expect character-level skills (counting letters, reversing strings): the model sees tokens.
+
+## Key Takeaways
+- Models read token IDs, not words or letters.
+- Different models tokenize differently.
+- Tokens, not words, drive cost and limits.
 
 ## Remember
 Models read token IDs, not words or letters, and tokens drive cost and limits.
 
-## Script Overview
-- **Hook:** "An LLM has never seen a single letter."
-  - Show: Face-to-camera, then the word unbreakable on screen.
-- **Point 1:** "Text is split into subword tokens, then mapped to integer IDs."
-  - Show: The diagram, top to bottom.
-- **Point 2:** "Subwords keep the vocabulary small yet handle any word."
-  - Show: Text overlay: characters too long, words too many.
-- **Point 3:** "Cost and limits are counted in tokens, not words."
-  - Show: Text overlay: tokens, not words.
-- **Example:** "Unbreakable splits into un, break, able."
-  - Show: Terminal running the Example code and showing the list.
-- **Takeaway:** "Models read tokens, not words; that explains cost and odd spelling failures."
-  - Show: Face-to-camera, Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Hugging Face docs: tokenization algorithms (BPE worked example with hug/pug/pun/bun; may be text only)](https://huggingface.co/docs/transformers/tokenizer_summary) · credit: Hugging Face

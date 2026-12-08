@@ -19,44 +19,38 @@ orders                         customers
 | 3  | a@x.com |  40   |            ^
 +----+---------+-------+            | customer_id (FK)
  change email: 3 rows         orders(id, customer_id, total)
- change email: 1 row
+                              change email: 1 row
 ```
 *Moving repeated customer data into its own table leaves one place to update.*
 
 ## How It Works
-- 1NF: each column holds one atomic value, no repeating groups or comma-separated lists.
-- 2NF: in 1NF, and every non-key column depends on the whole key (matters for composite keys).
+- 1NF: each column holds one atomic value, no lists or repeating groups.
+- 2NF: in 1NF, and every non-key column depends on the whole key.
 - 3NF: in 2NF, and non-key columns depend only on the key, not on other non-key columns.
 - Rule of thumb: "the key, the whole key, and nothing but the key."
-- Fix violations by moving data into separate tables linked by foreign keys.
 
 ## Example
-An `orders` table stores `customer_email` on every row. A customer changes email, the `UPDATE` hits 50 rows, and a missed row is stale. Fix: a `customers` table with `orders.customer_id` as a foreign key. One update, one place.
+An `orders` table stores `customer_email` on every row. A change hits 50 rows and a missed row goes stale. Fix: a `customers` table, with `orders.customer_id` as a foreign key.
 
 ```sql
 -- before: orders(id, customer_name, customer_email, total)
--- after:
--- customers(id, name, email)
--- orders(id, customer_id, total)
+-- after:  customers(id, name, email)
+--         orders(id, customer_id, total)
 ```
 
 ## Watch Out
-- Commonly confused with denormalization: normalization removes duplication for integrity, denormalization adds it back for read speed.
-- Skipping it causes the "why is this value different in two places?" class of bugs.
+- Normalization removes duplication for integrity. Denormalization adds it back for read speed.
+- Skipping it causes the "why is this value different in two places?" bugs.
+
+## Key Takeaways
+- Store each fact once.
+- Split repeated data into its own table and link with a foreign key.
+- Normal forms are the key, the whole key, and nothing but the key.
 
 ## Remember
 Store each fact once, then link to it.
 
-## Script Overview
-- **Hook:** "Why does the same customer email show two different values?"
-  - Show: face-to-camera, two rows with different emails on screen
-- **Point 1:** "Duplicated facts cause update, insert and delete anomalies."
-  - Show: the BEFORE side of the diagram with one stale row highlighted
-- **Point 2:** "1NF, 2NF, 3NF: the key, the whole key, nothing but the key."
-  - Show: text overlay of the three rules, one at a time
-- **Point 3:** "Fix it by splitting into tables and linking with foreign keys."
-  - Show: the AFTER side of the diagram
-- **Example:** "Move customer details out of orders into a customers table."
-  - Show: the before/after schema code block
-- **Takeaway:** "Store each fact once, then link to it."
-  - Show: text overlay of the Remember line
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Open textbook chapter on normalization (dependency diagrams, partial and transitive)](https://opentextbc.ca/dbdesign01/chapter/chapter-12-normalization) · credit: Database Design (BCcampus Open Textbook)
+- [Red Gate: 1NF, 2NF and 3NF walkthrough](https://www.red-gate.com/blog/normalization-1nf-2nf-3nf/) · credit: Red Gate

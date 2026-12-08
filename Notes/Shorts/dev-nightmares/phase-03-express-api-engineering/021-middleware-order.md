@@ -21,10 +21,9 @@ Express runs middleware and routes in the order they are registered. Middleware 
 *Registration order is execution order.*
 
 ## How It Works
-- **Misconception:** middleware applies to all routes no matter where I register it.
-- **Reality:** a request goes through matching middleware and routes top to bottom.
+- A request goes through matching middleware and routes top to bottom.
 - It stops when one ends the response or fails to call `next()`.
-- Registering shared middleware first makes it run before the handler.
+- Register shared middleware first so it runs before the handler.
 - Forgetting `next()` makes the request hang.
 
 ## Example
@@ -36,25 +35,18 @@ app.use(requireAuth);              // too late for /admin
 app.use(requireAuth);
 app.get("/admin", adminHandler);
 ```
-In the first version `/admin` responds before `requireAuth` is ever reached.
 
 ## Watch Out
 - Auth, logging, body parsing, or CORS middleware placed too late fails silently.
 - Worst case: a protected route that is public in production.
 
+## Key Takeaways
+- Registration order is execution order.
+- A route that responds ends the chain.
+- Register shared middleware before your routes.
+
 ## Remember
 Order is behaviour, so register shared middleware before your routes.
 
-## Script Overview
-- **Hook:** "Your auth middleware is registered, so why is the route public?"
-  - Show: Terminal: `curl /admin` returning data without a token.
-- **Point 1:** "Express runs middleware and routes top to bottom, in registration order."
-  - Show: The Diagram, both columns.
-- **Point 2:** "A response or a missing `next()` stops the chain right there."
-  - Show: Code: a handler that never calls `next()`, request hanging.
-- **Point 3:** "Shared middleware must be registered before the routes it protects."
-  - Show: The Diagram, right column highlighted.
-- **Example:** "`requireAuth` placed after `/admin` never runs for that route."
-  - Show: The Example code block, wrong then correct.
-- **Takeaway:** "Order is behaviour, so register shared middleware before your routes."
-  - Show: Face-to-camera with the Remember line as text.
+## Visuals to Pull Up
+- [Express request-response cycle: request passing through middleware in order to the route handler](https://byui-cse.github.io/cse340-new-course/unit-1/learn/req-res-cycle.html) · credit: BYU-Idaho CSE 340

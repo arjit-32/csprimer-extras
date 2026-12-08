@@ -4,57 +4,46 @@
 - **Why it matters:** With several app instances, per-process counters are wrong; limits need shared state.
 
 ## Overview
-Each replica has its own memory, so a user limited to 100 requests per minute could get 100 on every replica. A distributed limiter keeps one shared count so the limit holds regardless of which instance serves the request.
+Each replica has its own memory, so a user limited to 100 requests per minute could get 100 on every replica. A distributed limiter keeps one shared count so the limit holds whichever instance serves the request.
 
 ## Diagram
 ```text
  User A --> Replica 1 --+
- User A --> Replica 2 --+--> +------------------------+
- User A --> Replica 3 --+    | Redis                  |
-                             | key rl:A:<minute>      |
-                             | INCR (atomic), EXPIRE  |
-                             +------------------------+
-                                 count <= 100 ? allow
-                                 else          reject
+ User A --> Replica 2 --+--> Redis  key rl:A:<minute>
+ User A --> Replica 3 --+          INCR (atomic) + expiry
+                                   count <= 100 ? allow : reject
 ```
-*All replicas increment one shared counter, so the limit holds globally.*
+*All replicas increment one shared counter.*
 
 ## How It Works
-- Store counters in a shared fast store such as Redis, keyed by user or tenant and time window.
-- Use atomic operations (increment, or a small server-side script) so concurrent requests cannot both read the old value and exceed the limit.
-- Set an expiry on the key so windows reset automatically.
-- For token quotas, reserve estimated tokens before the call and reconcile with actual usage after, since output length is unknown beforehand.
-- Decide failure behaviour if the store is down: fail open (allow) or fail closed (deny), based on risk.
+- Keep counters in a shared fast store such as Redis, keyed by user or tenant and time window.
+- Use atomic operations so two requests cannot both read the old value and exceed the limit.
+- Expire keys so windows reset themselves.
+- For token quotas, reserve estimated tokens before the call and reconcile with actual usage after.
 
 ## Example
 ```python
 key = f"rl:{user}:{int(time.time()//60)}"
-n = r.incr(key)
-if n == 1:
-    r.expire(key, 60)
+pipe = r.pipeline()          # INCR + EXPIRE sent together
+pipe.incr(key)
+pipe.expire(key, 60, nx=True)
+n, _ = pipe.execute()
 allowed = n <= 100
 ```
-Fixed-window counter with redis-py. `incr` is atomic, so two instances cannot get the same number, and the key expires so the next minute starts fresh. Fixed windows allow bursts at the boundary; sliding windows or token buckets are smoother.
+- Sending both in one transaction avoids a key that never expires if the process dies between them. `nx` needs Redis 7.
 
 ## Watch Out
-- The limiter is on the hot path of every request: keep it fast and local to the region.
-- Read-then-write in application code is a race; rely on atomic operations.
-- Have a failure plan for the limiter store.
-- Also enforce a global cap to stay under the provider's own limit.
+- Fixed windows allow bursts at the boundary. Sliding windows or token buckets are smoother.
+- Decide what happens if Redis is down: fail open or fail closed, based on risk.
+
+## Key Takeaways
+- Shared atomic counters make limits hold across replicas.
+- Always expire keys, and keep the limiter fast.
+- Plan for limiter failure.
 
 ## Remember
-Keep one shared, atomic counter, because per-replica counters let users exceed the limit.
+One shared atomic counter, or users exceed the limit.
 
-## Script Overview
-- **Hook:** "Your 100-per-minute limit just became 100 per replica."
-  - Show: face-to-camera with a text overlay: 3 replicas x 100 = 300
-- **Point 1:** "Local counters fail because each replica has its own memory."
-  - Show: the diagram with the Redis box covered, showing three separate counters
-- **Point 2:** "Use a shared store like Redis, with atomic increments and key expiry."
-  - Show: the diagram fully revealed
-- **Point 3:** "Reserve then reconcile token usage, and decide fail open or fail closed."
-  - Show: text overlay: reserve, call, reconcile; open or closed
-- **Example:** "An incr on a per-user, per-minute key, expiring after sixty seconds."
-  - Show: the redis-py code block
-- **Takeaway:** "One shared atomic counter, not one per replica."
-  - Show: face-to-camera with the Remember line as text overlay
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Redis tutorial: building rate limiters (fixed window, sliding window, token bucket)](https://redis.io/tutorials/howtos/ratelimiting/) · credit: Redis

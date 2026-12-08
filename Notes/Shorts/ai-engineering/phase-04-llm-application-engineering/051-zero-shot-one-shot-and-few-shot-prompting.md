@@ -4,44 +4,37 @@
 - **Why it matters:** Examples inside the prompt are the cheapest way to steer format and behaviour without fine-tuning.
 
 ## Overview
-Instructions alone can be ambiguous about format or edge cases, and showing examples is faster and cheaper than training. Zero-shot gives only an instruction, one-shot adds one finished example, and few-shot adds several, including tricky ones.
+Instructions alone can be vague about format and edge cases. Zero-shot gives only an instruction, one-shot adds one worked example, few-shot adds several. Examples are far cheaper than fine-tuning.
 
 ## How It Works
-- **Zero-shot:** instruction only; works for common tasks.
-- **One-shot / few-shot:** add input and output pairs before the real input.
-- Examples teach format, tone and decision boundaries more reliably than description.
-- Choose diverse examples, include an edge case, and keep the format identical.
-- Models can copy surface patterns: if every example is "positive", output may skew.
+- Add input and output pairs before the real input.
+- Examples teach format, tone and decision boundaries better than description.
+- Pick diverse examples, include an edge case, keep the format identical.
+- Models copy patterns: if every example says "positive", output skews.
 - Each example costs tokens on every call.
 
 ## Example
-```python
-prompt = '''Classify the ticket as HR, IT or Finance.
+```text
+Classify the ticket as HR, IT or Finance.
 Ticket: I forgot my VPN password -> IT
 Ticket: When is payday? -> Finance
-Ticket: How do I request parental leave? ->'''
+Ticket: How do I request parental leave? ->
 ```
-Expected model output: `HR`. Two examples fix the label set and output format, and ending with `->` invites a one-word completion. Test on held-out tickets rather than trusting one run.
+- Expected output: `HR`. Two examples fix the label set and the one-word format.
 
 ## Watch Out
-- Start zero-shot and add examples only when format or accuracy needs it.
-- Keep examples in a versioned file, not scattered strings; for harder tasks select examples similar to the input.
-- Common mistake: examples that contradict the instructions.
-- Prefer structured output features (#54) for format when available.
+- Start zero-shot, and add examples only when accuracy or format needs them.
+- Test on held-out inputs, and keep examples in a versioned file.
+
+## Key Takeaways
+- Show, do not just tell.
+- A few diverse examples beat a paragraph of rules.
+- Examples cost tokens, so add only what you need.
 
 ## Remember
-Show, don't just tell: a couple of good examples steer the model better than a paragraph of rules.
+Show, don't just tell.
 
-## Script Overview
-- **Hook:** "Want better output without fine-tuning? Show the model examples."
-  - Show: face-to-camera with a prompt containing examples.
-- **Point 1:** "Zero-shot is instruction only; one-shot and few-shot add input-output pairs."
-  - Show: text overlay: 0, 1 and several examples.
-- **Point 2:** "Pick diverse examples, include an edge case, and keep the format identical."
-  - Show: the code block's two labelled tickets.
-- **Point 3:** "Examples cost tokens on every call and can skew the output."
-  - Show: text overlay: tokens per call, label skew.
-- **Example:** "Two labelled tickets set the format, and the third is for the model to complete."
-  - Show: the code block, highlighting the final arrow.
-- **Takeaway:** "Show, don't just tell."
-  - Show: face-to-camera with the Remember line overlaid.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [IBM: zero-shot vs few-shot prompting comparison figure](https://www.ibm.com/think/topics/zero-shot-vs-few-shot-prompting) · credit: IBM
+- [Educative: zero-shot vs few-shot by example count and token cost](https://www.educative.io/courses/llm-bootcamp/zero-shot-vs-few-shot-prompting) · credit: Educative

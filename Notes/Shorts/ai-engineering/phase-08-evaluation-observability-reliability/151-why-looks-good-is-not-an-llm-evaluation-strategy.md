@@ -4,57 +4,45 @@
 - **Why it matters:** LLM outputs vary run to run, so eyeballing a few answers hides regressions until users find them.
 
 ## Overview
-Traditional code is deterministic, so a unit test can assert its output. LLM output is free text that shifts between runs, prompt edits and model updates. Without a repeatable evaluation you demo three good answers, ship, and never learn that a tweak broke 15% of other questions.
+LLM output is free text that shifts with every prompt edit and model update, so a demo of three good answers proves little. A repeatable evaluation turns "looks good" into a number you compare on every change.
 
 ## Diagram
 ```text
-+--------+   +-----------+   +---------+   +-----------+   +------+
-| change |-->| run fixed |-->| score   |-->| pass rate |-->| gate |
-| prompt |   | eval set  |   | each    |   | per       |   | CI   |
-| / model|   | (inputs)  |   | output  |   | criterion |   | pass |
-+--------+   +-----------+   +---------+   +-----------+   +------+
-     ^                                                        |
-     +------------- fail: fix and re-run <--------------------+
+change prompt/model --> run fixed eval set --> score each output
+        ^                                            |
+        |                                    pass rate per criterion
+        +------- fail: fix and re-run <--- gate (CI) +
 ```
-*Evaluation as a loop: fixed inputs, a scoring rule, a number you compare on every change.*
+*Evaluation as a loop: fixed inputs, a scoring rule, a number you compare every time.*
 
 ## How It Works
-- Define what "good" means for the feature: correct, grounded, right format, safe, polite.
-- Collect representative inputs, including hard and adversarial ones.
-- Score each output with a rule: exact checks, a human reviewer or an LLM judge.
-- Aggregate to a pass rate per criterion, not one vague overall feeling.
-- Re-run on every change and treat a drop as a failed build.
+- Define "good" per feature: correct, grounded, right format, safe.
+- Collect representative inputs, including hard ones.
+- Score each output with a rule, a human or an LLM judge, and report a pass rate per criterion.
+- Re-run on every change and treat a drop like a failed build.
 
 ## Example
 ```python
 cases = [("Refund window?", "30 days"), ("Who approves leave?", "manager")]
-def fake_assistant(q):  # stand-in for your real pipeline
+def assistant(q):  # stand-in for your real pipeline
     return {"Refund window?": "Refunds within 30 days."}.get(q, "I don't know")
-
-passed = sum(exp in fake_assistant(q).lower() for q, exp in cases)
-print(f"{passed}/{len(cases)} passed")
+passed = sum(exp in assistant(q).lower() for q, exp in cases)
+print(f"{passed}/{len(cases)} passed")   # 1/2 passed
 ```
-Output: `1/2 passed`. A casual demo of the first question would have looked fine; a number makes the gap visible and trackable.
+- A demo of the first question looks fine; the number exposes the gap.
 
 ## Watch Out
-- Only testing the examples you used while writing the prompt overfits to your demo.
-- One aggregate score can hide a drop in an important category, so evaluate per criterion.
-- Eval runs call the model, so size the set sensibly and run bigger sets less often.
-- Keep the eval set versioned alongside code and prompts.
+- Testing only the examples you wrote the prompt with overfits to your demo.
+- One overall score can hide a drop in an important category.
+
+## Key Takeaways
+- LLM output changes constantly, so you need a repeatable test, not a feeling.
+- Fixed inputs plus a scoring rule give you a number to compare.
+- Track pass rate per criterion and re-run on every change.
 
 ## Remember
 If you cannot put a number on "better," you cannot know whether you made it worse.
 
-## Script Overview
-- **Hook:** "You changed one prompt line, tried three questions, and shipped. What did you just break?"
-  - Show: Face-to-camera, then a text overlay of the three happy questions with green ticks.
-- **Point 1:** "LLM output shifts with every prompt edit and model update, so demos prove nothing."
-  - Show: Text overlay: 'same question, different answer' with two outputs side by side.
-- **Point 2:** "An eval is fixed inputs, a scoring rule, and one number you can compare."
-  - Show: The loop diagram, highlighting each box in turn.
-- **Point 3:** "Run it on every change, like tests, and treat a drop as a failed build."
-  - Show: The gate box of the diagram turning red.
-- **Example:** "Three questions looked fine, but twenty saved ones showed the leave answers broke."
-  - Show: The Example code block running in a terminal, printing 1/2 passed.
-- **Takeaway:** "If you cannot put a number on better, you cannot know whether you made it worse."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Hamel Husain: Your AI Product Needs Evals (eval loop diagram)](https://hamel.dev/blog/posts/evals/) · credit: Hamel Husain

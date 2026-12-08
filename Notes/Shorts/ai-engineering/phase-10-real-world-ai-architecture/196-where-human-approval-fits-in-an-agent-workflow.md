@@ -4,31 +4,25 @@
 - **Why it matters:** Agents that act on real systems need checkpoints where a human can approve risky steps.
 
 ## Overview
-Agents can send emails, change records or spend money, and models make mistakes and can be manipulated by injected instructions. Human approval limits damage for irreversible or high-impact actions without removing automation for safe ones, like a manager's sign-off on big requests.
+Agents can send emails, change records or spend money, and models make mistakes or follow injected instructions. Approval limits damage for high-impact actions without slowing safe ones, like a manager signing off only on big requests.
 
 ## Diagram
 ```text
- Agent proposes action
-        |
-        v
-   risk class? --read-only------> run automatically
-        |  --reversible write --> run + log
-        |  --high impact -------> PAUSE, save state
-                                      |
-                                      v
-                        Human sees action, target, params
+ agent proposes action --> risk class?
+   read-only        --> run automatically
+   reversible write --> run + log
+   high impact      --> PAUSE, save state
+                          human sees action, target, params
                           approve / edit / reject
-                                      |
-                           execute exact args, resume
+                          execute exact args, resume
 ```
-*Safe steps run automatically; risky ones wait for a human.*
+*Safe steps run alone. Risky ones wait for a human.*
 
 ## How It Works
-- Classify tools by risk: read-only (auto), reversible low-impact writes (auto, logged), high-impact or irreversible (approval required).
-- When the agent proposes a risky action, pause the workflow and save its state.
-- Show the human exactly what will happen (action, target, parameters, reason) with approve, edit and reject options.
-- On approval, execute and resume; on rejection, feed the decision back to the agent or end the run.
-- Record who approved what and when, with timeouts for pending approvals.
+- Classify tools by risk: read-only, reversible writes, high-impact or irreversible.
+- On a risky call, pause the workflow and save its state.
+- Show exactly what will happen: action, target, parameters, reason.
+- On approval, execute and resume. On rejection, tell the agent or end the run. Record who approved.
 
 ## Example
 ```python
@@ -39,27 +33,16 @@ def run_tool(name, args, user):
         return save_pending(name, args, user)   # wait for approval
     return TOOLS[name](**args)
 ```
-Risky calls do not execute; they become a pending approval item and the run is paused or saved. Approval must be tied to the exact arguments shown, so they cannot be swapped afterwards.
+- Approval is tied to the exact arguments shown, so they cannot be swapped afterwards.
 
 ## Watch Out
-- Approval needs durable state (database, workflow engine), since it can take hours.
-- Too many approvals cause fatigue and rubber-stamping; gate only what matters.
-- Show clear, concise summaries, not raw model reasoning.
-- Do not show a summary while the actual call uses different parameters; define who can approve, plus escalation and expiry.
+- Approval can take hours, so it needs durable state, expiry and escalation.
+- Too many prompts cause rubber-stamping. Gate only what matters.
+
+## Key Takeaways
+- Auto-run safe steps, gate risky ones.
+- Approve the exact action, not a summary.
+- Store state so approvals can wait.
 
 ## Remember
-Let agents handle the safe steps automatically, and make a human approve the exact risky action.
-
-## Script Overview
-- **Hook:** "Your agent just refunded the wrong customer."
-  - Show: face-to-camera with a text overlay: refund sent
-- **Point 1:** "Classify actions by risk: read-only, reversible, irreversible."
-  - Show: the diagram, highlighting the three risk branches
-- **Point 2:** "Pause risky actions, save state, and show the human exactly what will run."
-  - Show: the diagram, highlighting the pause and human step
-- **Point 3:** "Log approvals, expire pending ones, and avoid approval fatigue."
-  - Show: text overlay: audit log, expiry, fewer approvals
-- **Example:** "Send email and refund calls become pending items instead of executing."
-  - Show: the RISKY set code block
-- **Takeaway:** "Automate the safe; approve the risky."
-  - Show: face-to-camera with the Remember line as text overlay
+Let agents do the safe steps, and make a human approve the exact risky one.

@@ -18,40 +18,30 @@ Fetching a list (1 query) and then querying related data for each item (N querie
 *Round trips, not query speed, make the loop expensive.*
 
 ## How It Works
-- **Misconception:** Looping and fetching related data per item is fine, each query is fast.
-- **Reality:** 100 posts with one author query each means 101 queries.
+- 100 posts with one author query each means 101 queries.
 - Fix it with a JOIN, or a second query using `WHERE id = ANY(...)` and grouping in code.
 - ORMs offer eager loading for the same purpose.
 
 ## Example
 ```js
-// N+1: 1 query + one per post
-const posts = await db.query('SELECT * FROM posts LIMIT 100');
-for (const p of posts) p.author = await db.query('SELECT * FROM users WHERE id=$1', [p.author_id]);
+// N+1: one query per post
+for (const p of posts)
+  p.author = await db.query('SELECT * FROM users WHERE id=$1', [p.author_id]);
 
 // 2 queries total
-const users = await db.query('SELECT * FROM users WHERE id = ANY($1)', [posts.map(p => p.author_id)]);
+const users = await db.query('SELECT * FROM users WHERE id = ANY($1)',
+                             [posts.map(p => p.author_id)]);
 ```
-The fix collects all author ids and fetches them in one query; then map users by id in code.
+- Then map users by id in code.
 
 ## Watch Out
-- Endpoints get slower as list size grows.
-- Pool connections are wasted on trivial queries.
-- It works fine in dev with small data.
+- Endpoints slow down as list size grows, and pool connections go to trivial queries.
+- It looks fine in dev with small data.
+
+## Key Takeaways
+- A query inside a loop is an N+1.
+- Fetch related rows in bulk: JOIN, or `= ANY(...)`.
+- Round trips cost more than the queries themselves.
 
 ## Remember
 Never query inside a loop; fetch related data in bulk.
-
-## Script Overview
-- **Hook:** "One API request quietly fired a thousand queries."
-  - Show: Terminal log scrolling with repeated SELECT lines.
-- **Point 1:** "One query for the list, then one more per item."
-  - Show: Diagram: the N+1 lines.
-- **Point 2:** "Each query is fast, but the round trips add up."
-  - Show: Text overlay: '101 round trips'.
-- **Point 3:** "Fetch in bulk with a JOIN or ANY(...), or use eager loading."
-  - Show: Diagram: the fixed two-query line.
-- **Example:** "101 author queries versus two in total."
-  - Show: The Example code block, loop versus ANY query.
-- **Takeaway:** "Never query inside a loop."
-  - Show: Remember line as text overlay.

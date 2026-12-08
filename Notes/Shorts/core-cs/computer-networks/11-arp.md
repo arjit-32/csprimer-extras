@@ -4,7 +4,7 @@
 - **Why it matters:** Understand IP-to-MAC address resolution.
 
 ## Overview
-ARP (Address Resolution Protocol) finds the **MAC address** that goes with an **IPv4 address** on the local network. IP chooses the destination, but Ethernet and Wi-Fi frames are delivered by MAC, so ARP bridges the two. (IPv6 uses Neighbor Discovery instead.)
+ARP (Address Resolution Protocol) finds the **MAC address** that goes with an **IPv4 address** on the local network. IP picks the destination, but Ethernet and Wi-Fi frames are delivered by MAC, so ARP bridges the two. (IPv6 uses Neighbor Discovery instead.)
 
 ## Diagram
 ```text
@@ -21,37 +21,31 @@ ARP (Address Resolution Protocol) finds the **MAC address** that goes with an **
 *Broadcast question, unicast answer, then the frame goes out.*
 
 ## How It Works
-- Your machine wants to send to `192.168.1.20` and checks its **ARP cache** first.
-- On a miss, it **broadcasts** an ARP request to the LAN: "Who has 192.168.1.20? Tell 192.168.1.10."
-- The owner replies directly (unicast) with its MAC.
-- The sender caches the mapping briefly and sends the frame to that MAC.
-- For a destination outside the subnet, the machine ARPs for the **default gateway's** MAC, not the remote host's.
+- The machine checks its **ARP cache** for the target IP first.
+- On a miss, it **broadcasts** "Who has 192.168.1.20?" to the LAN.
+- The owner replies directly (unicast) with its MAC; the sender caches it briefly and sends the frame.
+- For a destination outside the subnet, it ARPs for the **default gateway's** MAC instead.
 
 ## Example
 ```bash
 arp -a   # show the local ARP cache (IP to MAC)
 ```
-- `fetch('http://192.168.1.20:3000')` on the LAN: the OS sends an ARP request first (invisible to Node), then TCP proceeds.
+- `fetch('http://192.168.1.20:3000')` on the LAN: the OS ARPs first (invisible to Node), then TCP proceeds.
 - Calling `api.stripe.com`: the OS only ARPs for the router.
 
 ## Watch Out
 - DNS maps name to IP; ARP maps IP to MAC and only works on the local segment.
 - ARP has no authentication, so a malicious device can lie (ARP spoofing).
-- A slow first LAN request or "host unreachable" can be an ARP failure: wrong subnet, device offline or isolated.
+
+## Key Takeaways
+- ARP turns an IPv4 address into a MAC on the local link.
+- Broadcast to ask, unicast to answer, then cache.
+- Off-subnet traffic ARPs for the gateway.
 
 ## Remember
 ARP asks the whole room "who has this IP?" and the owner answers with its MAC.
 
-## Script Overview
-- **Hook:** "IP is the address, so why do frames need a MAC?"
-  - Show: Face-to-camera, then an Ethernet frame sketch with a MAC field highlighted.
-- **Point 1:** "Ethernet and Wi-Fi deliver by MAC. ARP finds the MAC for an IP."
-  - Show: Text overlay: IP chooses, MAC delivers.
-- **Point 2:** "It broadcasts who has this IP, and the owner replies with its MAC."
-  - Show: The Diagram, request arrow then reply arrow.
-- **Point 3:** "For off-subnet traffic, it ARPs for the gateway, not the remote host."
-  - Show: The bottom line of the Diagram, highlighted.
-- **Example:** "`arp -a` shows the cache. Calling Stripe only ARPs for your router."
-  - Show: Terminal running `arp -a`.
-- **Takeaway:** "ARP asks the room who has an IP, and the owner answers with its MAC."
-  - Show: Face-to-camera with text overlay of the Remember line.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Splunk: what is ARP, with a LAN diagram of Machine A reaching Machine B](https://www.splunk.com/en_us/blog/learn/address-resolution-protocol-arp) · credit: Splunk
+- [Cougarnet (Univ. of Houston): ARP request packet diagram and host flowchart](https://cot-cn.cougarnet.uh.edu/docs/compnet/030-arp.html) · credit: University of Houston

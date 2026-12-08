@@ -4,41 +4,34 @@
 - **Why it matters:** The runtime you pick decides your cost, scaling behavior, cold starts and operational burden.
 
 ## Overview
-AWS offers many ways to run code, and an AI API has special traits: long slow model calls, bursty traffic, large dependencies and sometimes GPUs. A wrong choice means surprise bills, timeouts or constant operations work. The skill is matching workload to runtime, not memorizing services.
+An AI API has odd traits: long slow model calls, bursty traffic, big dependencies and sometimes GPUs. The skill is matching the workload to the runtime, not memorizing services.
 
 ## How It Works
-- **Lambda (functions):** pay per invocation, scales to zero, good for spiky or low traffic. Watch maximum execution time, cold starts and package size; long streaming or slow agent runs may not fit.
-- **ECS/Fargate (containers):** run your Docker image without managing servers; steady traffic, long requests and streaming fit well.
-- **EC2 or managed GPU hosting:** needed to self-host models (e.g. with vLLM); you pay while the machine runs.
-- **Hosted model API (Bedrock or an external provider):** no GPU on your side; your runtime only orchestrates and waits.
-- Decide by request duration, traffic shape, dependency size, GPU need and team ops capacity.
+- **Lambda:** pay per invocation, scales to zero, good for spiky or low traffic. It has a 15-minute cap and cold starts.
+- **ECS/Fargate:** runs your Docker image without servers to manage. Fits steady traffic, long requests and streaming.
+- **EC2 with GPUs:** only if you self-host models (for example with vLLM). You pay while it runs.
+- **Hosted model API (Bedrock or a provider):** no GPU on your side; your runtime just orchestrates and waits.
 
 ## Example
-Decision table for the knowledge assistant:
-- Rare internal tool, short calls: Lambda.
-- Steady chat API with streaming: containers on Fargate.
-- Self-hosted open model: GPU instances.
-- Check current service limits in AWS docs before deciding; they change over time.
+```text
+Rare internal tool, short calls   -> Lambda
+Steady chat API with streaming    -> Fargate
+Self-hosted open model            -> GPU instances
+```
+- Check current AWS service limits before deciding. They change.
 
 ## Watch Out
-- Choosing Lambda and then hitting time limits on slow agent workflows.
-- Most AI APIs calling hosted models are I/O-bound, so cheap CPU containers work; do not buy GPUs you do not need.
-- Scale on concurrency or request count, not only CPU, since waiting on the model uses little CPU.
-- Cold starts hurt interactive chat (keep minimum warm instances if needed); put long jobs in a queue and workers instead of holding an HTTP request open.
+- Most AI APIs calling hosted models are I/O-bound. Cheap CPU containers are enough, so do not buy GPUs you do not need.
+- Long jobs belong in a queue with workers, not in an open HTTP request.
+
+## Key Takeaways
+- Choose by request duration, traffic shape and who operates it.
+- Lambda for spiky and short, containers for steady and long, GPUs only for self-hosting.
+- Scale on concurrency or request count, not CPU alone.
 
 ## Remember
-Choose by duration, traffic shape and who will operate it, not by what is trendy.
+Pick the runtime for the workload, not because it is trendy.
 
-## Script Overview
-- **Hook:** "Lambda, Fargate or a GPU box? Pick wrong and you pay for it."
-  - Show: Face-to-camera with three text overlay labels.
-- **Point 1:** "There are three levels of control: functions, containers and virtual machines."
-  - Show: Overlay: Lambda, Fargate, EC2 as three stacked labels.
-- **Point 2:** "Lambda suits spiky short work; Fargate suits steady, long or streaming requests."
-  - Show: Overlay: short and spiky versus steady and streaming.
-- **Point 3:** "GPUs are only for self-hosted models; hosted APIs need just cheap CPU."
-  - Show: Text overlay: 'waiting on the model uses little CPU'.
-- **Example:** "A rare tool on Lambda, a chat API on Fargate, an open model on GPU instances."
-  - Show: The decision list from the Example on screen.
-- **Takeaway:** "Choose by duration, traffic shape and who operates it, not by trend."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [AWS decision guide: Fargate or Lambda?](https://docs.aws.amazon.com/decision-guides/latest/fargate-or-lambda/fargate-or-lambda.html) · credit: AWS Documentation

@@ -4,7 +4,7 @@
 - **Why it matters:** One controlled path to model providers gives you swapping, limits, logging and cost control in one place.
 
 ## Overview
-If every part of your code calls a provider SDK directly, switching models, adding retries, tracking cost or enforcing limits means editing dozens of places, and some get missed. A gateway is the single choke point where that cross-cutting logic lives.
+If every part of your code calls a provider SDK directly, switching models or adding retries and cost tracking means editing dozens of places. A gateway is the single choke point where that cross-cutting logic lives.
 
 ## Diagram
 ```text
@@ -21,11 +21,10 @@ If every part of your code calls a provider SDK directly, switching models, addi
 *All model traffic passes through one controlled door.*
 
 ## How It Works
-- Your code sends a provider-neutral request (messages, model alias, limits) to the gateway.
-- The gateway maps the alias to a real provider and model, and holds the API keys.
+- Your code sends a provider-neutral request (messages, model alias) to the gateway.
+- The gateway maps the alias to a real provider and holds the API keys.
 - It applies timeouts, retries, rate limits and budgets.
-- It records tokens, latency, cost and errors for every call.
-- It returns a normalized response; it can be a small module, a separate service, or a hosted/open-source product.
+- It logs tokens, latency, cost and errors, and returns a normalized response.
 
 ## Example
 ```python
@@ -33,35 +32,24 @@ class LLMGateway:
     def __init__(self, providers, log):
         self.providers, self.log = providers, log
     def chat(self, messages, model="default"):
-        provider = self.providers[model]
-        reply = provider.complete(messages)   # retries/timeouts go here
+        reply = self.providers[model].complete(messages)  # retries go here
         self.log(model, len(messages))
         return reply
-
-gw = LLMGateway({"default": FakeProvider()}, print)
-print(gw.chat([{"role": "user", "content": "Hi"}]))
 ```
-Callers only know `gw.chat`; swapping providers changes one dict entry.
+- Callers only know `gw.chat`; swapping providers changes one dict entry.
 
 ## Watch Out
 - Start as a simple internal module; split into a service only when several teams need it.
-- A gateway adds a hop, so keep it thin; it is also a single point of failure without health checks or fallback.
-- Common mistake: leaking provider-specific features everywhere so the abstraction does nothing.
-- Centralizing keys means fewer places for secrets to leak.
+- It adds a hop and a single point of failure, so keep it thin and add fallbacks.
+
+## Key Takeaways
+- One door to all providers means every rule applies to every call.
+- Callers never see provider SDKs, so switching models is cheap.
+- Keys, budgets and logs live in one place.
 
 ## Remember
 A gateway is the one door to model providers, so every rule applies to every call.
 
-## Script Overview
-- **Hook:** "What if swapping your LLM provider took one line, not fifty?"
-  - Show: Face-to-camera, then text overlay: one dict entry changed.
-- **Point 1:** "Route every model call through one gateway."
-  - Show: The diagram, services on the left all pointing into one box.
-- **Point 2:** "It holds keys, retries, rate limits, budgets and logging."
-  - Show: Highlight the gateway box contents in the diagram.
-- **Point 3:** "Callers get a normalized response and do not care who answered."
-  - Show: Diagram, tracing the arrows to the two providers.
-- **Example:** "A tiny gateway class where the provider is one dict entry."
-  - Show: The LLMGateway code block, highlighting the providers dict.
-- **Takeaway:** "One door to providers means every rule applies to every call."
-  - Show: Face-to-camera, Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [ComputingForGeeks: LiteLLM proxy gateway diagram (clients, key check, cache, routing to providers)](https://computingforgeeks.com/litellm-proxy-llm-gateway/) · credit: ComputingForGeeks

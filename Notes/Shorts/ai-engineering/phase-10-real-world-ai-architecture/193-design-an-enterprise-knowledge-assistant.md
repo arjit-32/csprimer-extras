@@ -4,57 +4,40 @@
 - **Why it matters:** This is the flagship real-world AI system: it combines retrieval, security, evaluation and operations.
 
 ## Overview
-Employees need answers from scattered documents. A model alone does not know company data and may invent answers; search alone does not synthesize. An enterprise assistant combines both with access control, citations and monitoring, like an analyst who only opens files you may see and cites the page.
+Employees need answers from scattered documents. A model alone invents answers, and search alone does not synthesize. The assistant combines both with access control, citations and monitoring, like an analyst who only opens files you may see and cites the page.
 
 ## Diagram
 ```text
- Sources --> Ingest (jobs: parse, chunk, embed, ACL metadata)
-                   |
-                   v
-             +-----------+
- User -----> | Retrieval |  hybrid search, filtered by entitlements
- (auth)      +-----------+
-                   | passages
-                   v
-         Grounded prompt --> LLM --> answer + citations
-                   |
-        Eval + monitoring (quality, freshness, cost)
+ Sources -> ingest jobs (parse, chunk, embed, ACL metadata)
+ User(auth) -> retrieval (hybrid, entitlement-filtered)
+            -> grounded prompt -> LLM -> answer + citations
+ eval + monitoring: quality, freshness, cost
 ```
-*Ingestion, entitlement-filtered retrieval, grounded generation and monitoring.*
+*Ingestion, entitlement-filtered retrieval, grounded generation, monitoring.*
 
 ## How It Works
-- **Ingestion:** connectors pull documents, parse, chunk, embed and store with metadata (source, owner, access groups, updated time); runs as background jobs and syncs deletions.
+- **Ingestion:** background jobs parse, chunk and embed documents with metadata (source, owner, access groups, updated time), and sync deletions.
 - **Retrieval:** hybrid keyword plus vector search, filtered by the user's entitlements, optionally reranked.
-- **Generation:** prompt with retrieved passages, answer only from them and cite; refuse when evidence is missing.
-- **Safety:** prompt-injection defences for retrieved text, output checks, no data leaving allowed boundaries.
-- **Operations:** evaluation set, feedback, monitoring of retrieval quality, latency, cost and freshness.
+- **Generation:** answer only from retrieved passages, cite them, refuse when evidence is missing.
+- **Operations:** evaluation set, feedback, and monitoring of retrieval quality, latency, cost and freshness.
 
 ## Example
-- **Ingestion + sync**: Stale or deleted docs shown
-- **ACL metadata**: Data leaks
-- **Retrieval + rerank**: Wrong or no answer
-- **Grounded prompt + citations**: Unverifiable answers
-- **Eval + monitoring**: Silent decay
+```text
+Ingestion + sync        -> else stale or deleted docs appear
+ACL metadata            -> else data leaks
+Retrieval + rerank      -> else wrong or no answer
+Grounding + citations   -> else unverifiable answers
+Eval + monitoring       -> else silent decay
+```
 
 ## Watch Out
-- Index syncs and removals must be reliable, since documents change and get deleted.
-- Enforce access control at retrieval time using entitlements synced from source systems.
-- Evaluate retrieval and answers separately with a curated question set.
-- Do not ingest everything without quality filtering or ownership; outdated documents pollute answers. Show citations so users can verify.
+- Treat prompt injection in retrieved text as a threat.
+- Evaluate retrieval and answers separately. Do not ingest everything without ownership or quality filtering.
+
+## Key Takeaways
+- It is RAG plus access control, citations and monitoring.
+- Every layer prevents a specific failure.
+- Reliable sync and deletion matter as much as the model.
 
 ## Remember
-An enterprise assistant is retrieval plus grounded generation, wrapped in access control, citations and monitoring.
-
-## Script Overview
-- **Hook:** "Your company's knowledge is scattered, and a plain chatbot does not know it."
-  - Show: face-to-camera with a text overlay: docs, wikis, tickets
-- **Point 1:** "Ingest documents with access metadata, and keep the index in sync."
-  - Show: the diagram, highlighting the ingest box
-- **Point 2:** "Retrieve with the user's entitlements, then answer only from passages, with citations."
-  - Show: the diagram, highlighting retrieval and grounded prompt
-- **Point 3:** "Defend against injection, and monitor quality, freshness and cost."
-  - Show: the diagram, highlighting the monitoring line
-- **Example:** "Each component, and what breaks if it is missing."
-  - Show: the Example list on screen, one row revealed at a time
-- **Takeaway:** "Retrieval, grounding, access control, citations and monitoring, together."
-  - Show: face-to-camera with the Remember line as text overlay
+Retrieval plus grounded generation, wrapped in access control, citations and monitoring.

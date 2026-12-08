@@ -6,11 +6,17 @@
 ## Overview
 A cache key must include everything the response depends on. If it leaves out user or tenant identity, one customer's data is served to another.
 
+## Diagram
+```text
+ Alice --> GET /me/orders --> key "orders" --> miss, caches Alice's data
+ Bob   --> GET /me/orders --> key "orders" --> HIT: Bob sees Alice's orders
+```
+*A shared key turns a cache hit into a data leak.*
+
 ## How It Works
-- **Misconception:** The URL or resource ID is a good enough cache key.
-- **Reality:** Include user, tenant, locale, permissions and query parameters.
+- Include user, tenant, locale, permissions and query parameters in the key.
 - Caching `GET /me/orders` under the key `orders` serves the first user's response to everyone.
-- The same risk applies to shared HTTP caches or CDNs when a personalized response lacks proper `Cache-Control: private` or `Vary`.
+- Shared HTTP caches and CDNs carry the same risk if a personalized response lacks proper `Cache-Control: private` or `Vary`.
 
 ## Example
 ```js
@@ -20,25 +26,16 @@ const key = 'orders';
 // Right: scoped by tenant and user
 const key = `tenant:${tenantId}:user:${userId}:orders:v1`;
 ```
-Including tenant and user isolates entries; the version suffix lets you invalidate a whole key format later.
+- The `v1` suffix lets you invalidate a whole key format later.
 
 ## Watch Out
-- This is a data leak between users or tenants, a security incident and not just a bug.
+- This is a data leak, a security incident and not just a bug.
 - Check HTTP caching headers on personalized responses.
+
+## Key Takeaways
+- The key must carry every input that changes the response.
+- Always scope by tenant and user.
+- A wrong key leaks data.
 
 ## Remember
 Put every input that changes the response into the cache key.
-
-## Script Overview
-- **Hook:** "User B just saw User A's orders."
-  - Show: Face to camera, overlay of two accounts with swapped data.
-- **Point 1:** "The cache key was just 'orders', identical for everyone."
-  - Show: Text overlay: key = 'orders' for both users.
-- **Point 2:** "Put user, tenant, locale and permissions into the key."
-  - Show: The Right key in the Example code block.
-- **Point 3:** "CDNs need Cache-Control private or Vary for personalized responses."
-  - Show: Overlay: 'Cache-Control: private'.
-- **Example:** "A key scoped by tenant, user and version."
-  - Show: The Wrong and Right keys in the Example block.
-- **Takeaway:** "Every input that changes the response goes in the key."
-  - Show: Remember line as text overlay.

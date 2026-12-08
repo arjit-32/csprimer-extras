@@ -9,51 +9,35 @@ On deploy or scale-down, the platform asks your app to stop with `SIGTERM`. With
 ## Diagram
 ```text
 time -->
-|-- running --|SIGTERM|---- grace period (e.g. 30 s) ----|SIGKILL|
-                  |                                           |
-                  +-- stop accepting, finish requests,        |
-                      close DB, exit(0)  <-- must finish -----+
- no handler: process dies at SIGTERM, in-flight requests dropped
+|-- running --|SIGTERM|--- grace period (e.g. 30 s) ---|SIGKILL|
+                  +-- stop accepting, finish requests,
+                      close DB, exit  <-- before SIGKILL
 ```
 *Finish your cleanup before the grace period ends, or SIGKILL ends it for you.*
 
 ## How It Works
-- Misconception: when the platform stops my app, it just exits cleanly.
-- Docker and Kubernetes send `SIGTERM`, wait a grace period (Kubernetes default 30 seconds), then send unhandleable `SIGKILL`.
-- With no handler, Node terminates immediately, dropping in-flight requests.
-- Graceful shutdown: stop accepting connections (`server.close()`), let in-flight requests finish, close DB pools and queues, exit.
-- In Docker, `CMD npm start` or a shell script may swallow the signal; use exec form `node server.js`.
-- `server.close()` also waits for keep-alive connections; Node 19+ closes idle ones on `close()`, and `server.closeIdleConnections()` exists in newer versions.
+- Docker and Kubernetes send `SIGTERM`, wait a grace period (30 seconds by default in Kubernetes, 10 in Docker), then send `SIGKILL`, which can't be handled.
+- With no handler, Node exits immediately and in-flight requests are dropped.
+- Graceful shutdown: `server.close()` to stop new connections, let requests finish, close DB pools, exit.
+- In Docker, `CMD npm start` or a shell wrapper may swallow the signal; run `node server.js` directly in exec form.
 
 ## Example
 ```js
 process.on('SIGTERM', () => {
-  server.close(async () => {
-    await db.end();
-    process.exit(0);
-  });
+  server.close(async () => { await db.end(); process.exit(0); });
   setTimeout(() => process.exit(1), 10000).unref(); // hard stop
 });
 ```
-Stop new connections, close the DB once requests finish, then exit; the timer is a safety net for stuck requests.
+- The timer is a safety net for stuck requests.
 
 ## Watch Out
-- Users see errors on every deploy and in-progress jobs or writes get lost.
+- Users see errors on every deploy and in-progress writes get lost.
 - Keep the hard-stop timeout under the platform's grace period.
+
+## Key Takeaways
+- Platforms send SIGTERM first, SIGKILL after a grace period.
+- Stop new work, finish current work, then exit.
+- Make sure the signal actually reaches your Node process.
 
 ## Remember
 Handle SIGTERM: stop new work, finish current work, then exit.
-
-## Script Overview
-- **Hook:** "Every deploy was dropping requests, and we didn't know why."
-  - Show: Face-to-camera with a terminal showing errors during a deploy.
-- **Point 1:** "The platform sends SIGTERM, waits a grace period, then sends SIGKILL."
-  - Show: The Diagram: the timeline from SIGTERM to SIGKILL.
-- **Point 2:** "Ignore SIGTERM and in-flight requests die midway."
-  - Show: Diagram: highlight the "no handler" line at the bottom.
-- **Point 3:** "Stop accepting connections, finish the work, close the database, then exit."
-  - Show: Diagram: highlight the cleanup steps inside the grace period.
-- **Example:** "A `process.on('SIGTERM')` handler with a hard-stop timer."
-  - Show: The code block in Example; highlight `server.close` and the `setTimeout`.
-- **Takeaway:** "Shut down like leaving a conversation: finish, then go."
-  - Show: Face-to-camera with the Remember line as a text overlay.

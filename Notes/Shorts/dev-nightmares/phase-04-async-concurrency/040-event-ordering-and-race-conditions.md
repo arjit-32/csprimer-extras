@@ -18,41 +18,32 @@ Distributed systems rarely guarantee global ordering. An event can arrive before
 *The handler tolerates early, duplicate and out-of-order events.*
 
 ## How It Works
-- **Misconception:** Events arrive in the order they were sent, after the data is saved.
-- **Reality:** A webhook can arrive before your own transaction commits, a queue with several consumers can process messages out of order, and a replica may not have the row yet.
+- A webhook can beat your own commit, parallel consumers can reorder messages, and a replica may not have the row yet.
 - Publish events only after commit.
-- Include a version or timestamp so stale events are ignored.
+- Include a version or sequence number so stale events are ignored.
 - Retry or defer when the referenced data is missing.
 
 ## Example
 ```js
-async function onEvent(evt) {
-  const row = await db.getOrder(evt.orderId);
-  if (!row) throw new Error('not yet'); // let the queue retry later
-  if (evt.version <= row.version) return; // stale or duplicate event
-  await db.applyEvent(row, evt);
-}
+const row = await db.getOrder(evt.orderId);
+if (!row) throw new Error('not yet');   // queue retries later
+if (evt.version <= row.version) return; // stale or duplicate
+await db.applyEvent(row, evt);
 ```
-A missing row triggers a retry, a non-newer version is ignored, otherwise the event is applied.
 
 ## Watch Out
-- Webhooks can fail with "order not found".
 - An old status can overwrite a new one (shipped reverted to pending).
-- State can become inconsistent across services.
+- Prefer sequence numbers over timestamps, which suffer clock drift.
+
+## Key Takeaways
+- Never assume events arrive in order or after the data.
+- Publish after commit and version every event.
+- Retry when data is missing, ignore stale events.
 
 ## Remember
-Never assume event order: version your events, publish after commit, and tolerate missing data.
+Never assume event order: version your events and tolerate missing data.
 
-## Script Overview
-- **Hook:** "The event arrived, but the order didn't exist yet."
-  - Show: Terminal or overlay with 'order not found' error.
-- **Point 1:** "Distributed systems rarely guarantee ordering or visibility."
-  - Show: Diagram: event arrow landing before COMMIT.
-- **Point 2:** "Publish after commit, and version your events."
-  - Show: Text overlay: 'after commit' and 'version'.
-- **Point 3:** "Retry when data is missing; ignore stale events."
-  - Show: Diagram: the handler decision list.
-- **Example:** "The handler throws if the row is missing and skips old versions."
-  - Show: The onEvent function in the Example code block.
-- **Takeaway:** "Never assume event order."
-  - Show: Remember line as text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Hookdeck: webhook ordering, why it's hard and how to handle it](https://hookdeck.com/webhooks/guides/webhook-ordering-why-its-hard-and-how-to-handle-it) · credit: Hookdeck
+- [Wise docs: event ordering](https://docs.wise.com/guides/developer/webhooks/event-ordering) · credit: Wise

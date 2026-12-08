@@ -7,10 +7,9 @@
 `Promise.all` waits for parallel work but does not limit it. Mapping a large array into promises starts every call immediately and can flood your own dependencies.
 
 ## How It Works
-- **Misconception:** Promise.all is the fast, correct way to process a list in parallel.
-- **Reality:** `ids.map(fetchOne)` starts every call immediately; with 10,000 items you open 10,000 requests at once.
+- `ids.map(fetchOne)` starts every call immediately: 10,000 items means 10,000 requests at once.
 - The result is pool exhaustion, 429s, memory growth and a flood against the dependency.
-- Limit concurrency by processing in batches or using a limiter such as `p-limit`, which queues calls and keeps a fixed number running.
+- Cap concurrency by processing in batches or with a limiter such as `p-limit`, which queues calls and keeps a fixed number running.
 
 ## Example
 ```js
@@ -22,26 +21,20 @@ import pLimit from 'p-limit';
 const limit = pLimit(10);
 await Promise.all(ids.map(id => limit(() => fetchUser(id))));
 ```
-Both wait for all results, but the second throttles the work.
+- Both wait for all results, but the second throttles the work.
 
 ## Watch Out
-- Rate-limit errors and database connection pool exhaustion are typical symptoms.
-- It can act as a DDoS against your own downstream service.
-- Thousands of open requests also cause memory spikes.
+- It can act as a DDoS against your own database or downstream service.
+- Rate-limit errors and connection pool exhaustion are the typical symptoms.
+
+## Key Takeaways
+- `Promise.all` collects results, it does not limit anything.
+- Unbounded fan-out floods your own dependencies.
+- Cap in-flight work with a limiter or batches.
 
 ## Remember
-Promise.all waits for parallel work, it does not limit it, so cap concurrency yourself.
+Promise.all waits for parallel work, it does not limit it.
 
-## Script Overview
-- **Hook:** "One line of Promise.all took down our own service."
-  - Show: Face to camera, overlay of the one-line Promise.all.
-- **Point 1:** "map starts every promise immediately, not one at a time."
-  - Show: Highlight ids.map in the first Example snippet.
-- **Point 2:** "Ten thousand items means ten thousand requests, exhausted pools and 429s."
-  - Show: Text overlay: '10,000 at once'.
-- **Point 3:** "Cap concurrency with batches or a limiter like p-limit."
-  - Show: Second Example snippet with pLimit(10) highlighted.
-- **Example:** "Unlimited Promise.all versus pLimit(10)."
-  - Show: The two snippets from the Example block, stacked.
-- **Takeaway:** "Promise.all waits, it doesn't limit. Cap concurrency yourself."
-  - Show: Remember line as text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [p-limit README: limiting concurrency with Promise.all](https://chromium.googlesource.com/devtools/devtools-frontend/+show/HEAD/node_modules/p-limit/readme.md) · credit: Sindre Sorhus (p-limit)

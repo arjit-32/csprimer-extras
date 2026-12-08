@@ -1,6 +1,6 @@
 # I Accidentally Trashed My Changes!
 
-- **Series:** Oh Sh*t Git → Mistake Recovery (#6)
+- **Series:** Oh Sh*t Git → Mistake Recovery (#5)
 - **Why it matters:** `git restore` is the right tool to undo edits, but it is destructive. Knowing which direction it goes prevents real data loss.
 
 ## Overview
@@ -14,7 +14,7 @@ There are two versions of this panic with opposite fixes. A: you messed up or de
 ## Example
 ```bash
 git restore <file>                 # discard unstaged edits (or bring back a deleted file)
-git restore --source=HEAD <file>   # also discard staged edits
+git restore --source=HEAD --staged --worktree <file>   # discard staged and unstaged edits
 git restore --staged <file>        # just unstage, keep the edits
 git checkout -- <file>             # older equivalent of restore
 ```
@@ -24,19 +24,14 @@ git checkout -- <file>             # older equivalent of restore
 - `git restore .` discards everything unstaged in the current directory.
 - Prevention: commit or stash often (WIP commits can be squashed later), and check `git diff` before restoring.
 
+## Key Takeaways
+- Git can only restore what you staged or committed. Unsaved-to-Git edits are not in Git.
+- `git restore <file>` has no undo. Check `git diff` before you run it.
+- Committed it and lost it? `git reflog` is your safety net.
+
 ## Remember
 `git restore` brings back the committed version and destroys your uncommitted edits. There is no undo.
 
-## Script Overview
-- **Hook:** "You ran git restore and your edits are gone. Can Git get them back?"
-  - Show: Face-to-camera with a terminal showing a clean git status.
-- **Point 1:** "Git only tracks what you add or commit. Unsaved edits exist nowhere in Git."
-  - Show: Text overlay: edit, add, commit, with the first stage marked 'not in Git'.
-- **Point 2:** "Restore copies the committed version over your file, with no undo."
-  - Show: Terminal: git restore file, then the edits vanishing from the editor.
-- **Point 3:** "Deleted something you never committed? Try your editor's local history."
-  - Show: VS Code Timeline panel showing old versions.
-- **Example:** "Restore fixes a messed-up file, but not lines you never committed."
-  - Show: Code block from Example, case A versus case B side by side.
-- **Takeaway:** "Restore brings back the committed version and destroys your edits. No undo."
-  - Show: Text overlay: commit or stash often.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Atlassian: git reflog (for the committed-and-lost case)](https://www.atlassian.com/git/tutorials/rewriting-history/git-reflog) · credit: Atlassian

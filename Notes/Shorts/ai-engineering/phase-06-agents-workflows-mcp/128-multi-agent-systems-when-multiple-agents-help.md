@@ -4,58 +4,42 @@
 - **Why it matters:** Multiple agents add cost and failure modes; knowing the few cases where they pay off saves you from over-engineering.
 
 ## Overview
-A multi-agent system splits work across several agents with focused roles. One agent with many tools and a long task hits limits: a crowded tool list, bloated context, mixed instructions and no parallelism. Splitting can fix that, at a price.
+A multi-agent system splits work across agents with focused roles. One agent with many tools and a long task hits limits: a crowded tool list, bloated context and no parallelism. Splitting helps, at a price.
 
 ## Diagram
 ```text
-            +--------------+
- task ----->| Orchestrator |
-            +--+---+---+---+
-               |   |   |      (parallel, fresh contexts)
-         +-----+   |   +-----+
-         v         v         v
-     +--------+ +--------+ +--------+
-     |Worker A| |Worker B| |Worker C|
-     +---+----+ +---+----+ +---+----+
-         |  short   |  short   |  short
-         +----------+----------+
-                    v
-          Orchestrator merges --> answer
+ task --> Orchestrator --+--> Worker A --+
+                         +--> Worker B --+--> short results
+                         +--> Worker C --+        |
+                         (parallel, fresh contexts) v
+                                 Orchestrator merges --> answer
 ```
 *Orchestrator-worker: delegate, run in parallel, merge short results.*
 
 ## How It Works
-- **Orchestrator-worker:** a lead agent splits the task, delegates to workers and combines results. The most common pattern.
-- **Handoff / routing:** one agent passes the conversation to a specialist. **Peer review:** one produces, another critiques.
-- Each sub-agent gets its own prompt, tool subset and often a fresh context, returning only a short result. This keeps the lead's context clean.
-- Workers can run in parallel.
-- Costs: more LLM calls and tokens, coordination latency, and errors compounding across handoffs.
+- Orchestrator-worker is the most common pattern: a lead agent splits the task and combines results.
+- Other patterns: handoff to a specialist, or one agent producing while another critiques.
+- Each sub-agent has its own prompt, tool subset and fresh context, and returns only a short result.
+- Cost: many more LLM calls and tokens, coordination latency, and errors that compound across handoffs.
 
 ## Example
 "Compare our contracts across 5 cloud vendors":
-- One agent: reads five long contracts in one context, slow and cluttered.
-- Orchestrator-worker: five workers each read one contract and return a 10-line summary in parallel; the orchestrator compares them.
-- Not worth it: "answer this one HR question". A single call or workflow is enough.
+- One agent: five long contracts in one cluttered context.
+- Orchestrator-worker: five workers each return a 10-line summary in parallel; the lead compares.
+- Not worth it: one HR question.
 
 ## Watch Out
-- Try a single agent or workflow first; add agents only when you can name the problem they solve.
-- Define clear contracts for what each agent receives and returns (structured output), and give each only the tools it needs.
-- Apply limits (#113) per agent and overall, and trace across agents.
-- Common mistake: many chatty agents with vague roles passing errors and assumptions to each other.
+- Try a single agent or workflow first; add agents only for a problem you can name.
+- Give each agent a structured contract and only the tools it needs, with limits per agent.
+
+## Key Takeaways
+- Multiple agents help with context, parallelism and focus.
+- They cost tokens, latency and compounding errors.
+- Start with one agent or a workflow.
 
 ## Remember
 Add agents only for a named problem, because every extra agent costs tokens, latency and compounding errors.
 
-## Script Overview
-- **Hook:** "Is a team of AI agents better than one? Usually not."
-  - Show: Face-to-camera, then a text overlay: 'more agents = more cost'.
-- **Point 1:** "One overloaded agent hits limits: crowded tools, bloated context, no parallelism."
-  - Show: Text overlay listing those three limits.
-- **Point 2:** "Orchestrator-worker fixes that: a lead delegates and merges short results."
-  - Show: The Diagram, tracing tasks down and summaries back up.
-- **Point 3:** "The price is more tokens, more latency and errors compounding across handoffs."
-  - Show: Text overlay: 'tokens, latency, compounding errors'.
-- **Example:** "Five workers each summarize one vendor contract; the orchestrator compares them."
-  - Show: The Example bullets, then the Diagram with five workers sketched.
-- **Takeaway:** "Start with one agent or workflow; split only for a named problem."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Anthropic Engineering: How we built our multi-agent research system (lead agent and subagents diagram)](https://www.anthropic.com/engineering/multi-agent-research-system) · credit: Anthropic

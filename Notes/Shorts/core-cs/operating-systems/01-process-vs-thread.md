@@ -25,10 +25,10 @@ A process is a running program with its own isolated address space, file descrip
 - The OS creates a process with its own virtual address space and at least one thread.
 - Threads in the same process share heap, code and open files, but each has its own stack and registers.
 - Shared memory makes thread communication easy, but threads can corrupt each other's data.
-- Processes can't touch each other's memory and need IPC, so a crash in one usually doesn't take down another.
+- Processes can't touch each other's memory, so a crash in one usually doesn't take down another.
 
 ## Example
-An Express app is one process. JavaScript runs on one main thread; libuv has a small thread pool (default 4) for file I/O and crypto. A CPU-heavy route blocks the main thread, so other requests wait. Offload it to a worker:
+A Node app runs JavaScript on one main thread. A CPU-heavy route blocks it, so other requests wait. Offload the work to a worker thread:
 
 ```js
 const { Worker } = require('worker_threads');
@@ -39,23 +39,18 @@ app.get('/hash', (req, res) => {
 ```
 
 ## Watch Out
-- Thread vs async/await: threads are OS-scheduled and can run in parallel on multiple cores. Async in Node is one thread interleaving tasks via the event loop: concurrency, not parallelism.
-- Alternative fix for CPU-bound routes: `cluster` or PM2 to run one process per core.
+- Async/await is not threading: it interleaves tasks on one thread (concurrency), while threads can run in parallel on multiple cores.
 - If one thread crashes the process, all its threads die.
+
+## Key Takeaways
+- A process is isolated; threads inside it share memory.
+- Sharing is fast but risky; isolation is safe but needs IPC.
+- Async on one thread is concurrency, not parallelism.
 
 ## Remember
 A process is a house with its own walls; threads are the people inside sharing the same rooms.
 
-## Script Overview
-- **Hook:** "Your Node server is one process, so why does it have threads?"
-  - Show: Face-to-camera, then a terminal showing thread count for a node process.
-- **Point 1:** "A process owns private memory; threads inside it share that memory."
-  - Show: The Diagram: highlight the shared heap, then each thread's own stack.
-- **Point 2:** "Processes are isolated and need IPC; threads are cheaper but can corrupt shared data."
-  - Show: Diagram: point to the IPC arrow between Process A and B.
-- **Point 3:** "Node runs JavaScript on one main thread, with a libuv pool behind it."
-  - Show: Text overlay: main thread + libuv pool (4 by default).
-- **Example:** "A CPU-heavy route blocks every request until you move it to a worker."
-  - Show: The worker_threads code block in the Example section.
-- **Takeaway:** "A process is a house with its own walls; threads are the people inside sharing the same rooms."
-  - Show: Text overlay of the Remember line over the Diagram.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [OpenCSF: processes vs threads, concurrency with multithreading](https://w3.cs.jmu.edu/kirkpams/OpenCSF/Books/csf/html/ProcVThreads.html) · credit: OpenCSF (James Madison University)
+- [Rutgers CS 416 threads notes (thread vs process memory)](https://people.cs.rutgers.edu/pxk/416/notes/05-threads.html) · credit: Paul Krzyzanowski, Rutgers

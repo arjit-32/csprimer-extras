@@ -17,11 +17,10 @@ Opening a database connection is slow, and databases cap them. A pool keeps a fi
 *When the pool is drained, new requests wait instead of failing loudly.*
 
 ## How It Works
-- **Misconception:** Each request can just open its own database connection.
-- **Reality:** Databases cap connections (Postgres defaults to 100), and opening them is slow.
-- When all pooled connections are in use, new requests wait in a queue.
-- Forgetting to release a connection, or holding one during slow work, drains the pool.
-- Pool size times number of app instances must stay under the database's max connections.
+- Databases cap connections (Postgres defaults to 100) and opening them is slow.
+- When all pooled connections are in use, new requests queue up.
+- Forgetting to release, or holding a connection during slow non-database work, drains the pool.
+- Pool size times app instances must stay under the database max.
 
 ## Example
 ```js
@@ -31,28 +30,17 @@ try {
 } finally {
   client.release();   // forget this and the pool slowly drains
 }
-// simpler for one-off queries: await pool.query('SELECT ...')
+// one-off queries: await pool.query('SELECT ...') releases for you
 ```
-`finally` guarantees release even if the query throws; `pool.query` borrows and releases automatically.
 
 ## Watch Out
-- Symptoms are requests hanging with no errors and connection timeouts.
-- "Too many connections" errors often appear after scaling out instances.
-- Don't hold a connection during slow non-database work.
+- Symptoms: requests hanging with no errors, then connection timeouts.
+- "Too many connections" often appears right after scaling out instances.
+
+## Key Takeaways
+- Connections are scarce, so pool them.
+- Always release in `finally`.
+- Pool size times instances must fit under the database limit.
 
 ## Remember
-Always release connections in finally, and size the pool against the database limit across all instances.
-
-## Script Overview
-- **Hook:** "Requests hung, there were no errors, and the database looked fine."
-  - Show: Face to camera, overlay of a spinner.
-- **Point 1:** "Databases cap connections, so apps share a pool."
-  - Show: Diagram: the pool between requests and database.
-- **Point 2:** "A forgotten release slowly drains the pool until everything waits."
-  - Show: Diagram: the waiting queue below the pool.
-- **Point 3:** "Pool size times instances must stay under the database limit."
-  - Show: Overlay: '10 x 12 instances = 120 > 100'.
-- **Example:** "pool.connect with release in finally."
-  - Show: The Example code block, finally highlighted.
-- **Takeaway:** "Release in finally, and size the pool across all instances."
-  - Show: Remember line as text overlay.
+Release in finally, and size the pool against the database limit across all instances.

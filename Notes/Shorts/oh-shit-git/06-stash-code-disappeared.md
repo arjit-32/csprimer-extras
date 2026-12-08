@@ -1,6 +1,6 @@
 # My Code Disappeared! (Stash)
 
-- **Series:** Oh Sh*t Git → Mistake Recovery (#7)
+- **Series:** Oh Sh*t Git → Mistake Recovery (#6)
 - **Why it matters:** `git stash` is useful but easy to forget, and a stash is not part of any branch.
 
 ## Overview
@@ -38,19 +38,15 @@ git stash apply stash@{1}   # apply a specific one, keep it
 - Forgotten stashes pile up. Run `git stash list` before ending the day.
 - Prefer a WIP branch for anything long-lived.
 
+## Key Takeaways
+- Stash isn't deletion. Your changes sit on a stack, tied to no branch.
+- `git stash list` to look, `git stash pop` to bring the latest back.
+- Add `-u` to include untracked files, and name stashes with `-m`.
+
 ## Remember
 `git stash list`, then `git stash pop`.
 
-## Script Overview
-- **Hook:** "You ran git stash and your code vanished. Is it gone for good?"
-  - Show: Face-to-camera, then an empty git diff after stashing.
-- **Point 1:** "Stash saves your changes on a separate stack and resets the tree."
-  - Show: Diagram: working dir to stash stack and back.
-- **Point 2:** "Untracked files are skipped unless you pass dash u."
-  - Show: Terminal: git stash with a new file still sitting there.
-- **Point 3:** "Stashes stay until you drop them, tied to no branch."
-  - Show: Terminal: git stash list with several entries.
-- **Example:** "Stash list to look, stash pop to bring the latest back."
-  - Show: Code block from Example: list, show -p, pop, apply.
-- **Takeaway:** "Git stash list, then git stash pop."
-  - Show: Text overlay of the two commands.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Kodeco, Advanced Git: chapter on stashes](https://www.kodeco.com/books/advanced-git/v1.0/chapters/3-stashes) · credit: Kodeco
+- [CodeProject: Inside Git Stash (how a stash is stored as commits)](https://www.codeproject.com/Articles/5378745/Inside-Git-Stash) · credit: CodeProject

@@ -6,6 +6,13 @@
 ## Overview
 A mutex (mutual exclusion lock) ensures only one thread at a time runs a critical section, the code that touches shared data. It exists to prevent race conditions.
 
+## Diagram
+```text
+   Thread A: lock() -> [ critical section ] -> unlock()
+   Thread B:    lock() ... blocked ...........-> runs next
+```
+*Only the holder runs the critical section; others wait.*
+
 ## How It Works
 - A thread calls `lock()` before touching shared data; if the mutex is free, it takes it and continues.
 - If another thread holds it, the caller blocks until it is released.
@@ -21,27 +28,22 @@ app.post('/pay', async (req, res) => {
   res.sendStatus(200);
 });
 ```
-Serializes an async critical section within one process. Across processes or servers an in-memory mutex doesn't help; use a database lock (`SELECT ... FOR UPDATE`) or a distributed lock (e.g. Redis-based).
+- This serializes an async critical section within one process only.
+- Across processes or servers, use a database lock (`SELECT ... FOR UPDATE`) or a distributed lock.
 
 ## Watch Out
-- Mutex vs semaphore: a mutex has an owner and guards one resource; a semaphore is an ownerless counter allowing up to N holders.
-- Synchronous JS can't be preempted, but async code interleaves at each `await`.
-- With `SharedArrayBuffer` and `worker_threads`, shared memory needs `Atomics`.
+- A mutex has an owner and guards one resource; a semaphore is an ownerless counter allowing up to N holders.
 - Locks add contention, and wrong use leads to deadlocks.
+
+## Key Takeaways
+- A mutex lets one thread at a time into the critical section.
+- Always unlock, even on errors.
+- An in-memory mutex doesn't protect across processes.
 
 ## Remember
 A mutex is a single key to a room: whoever holds it works alone; everyone else waits.
 
-## Script Overview
-- **Hook:** "Why do threads need locks?"
-  - Show: Face-to-camera holding up a single key.
-- **Point 1:** "A mutex lets only one thread at a time into a critical section."
-  - Show: Hand-drawn sketch: one door, one thread inside, others queued.
-- **Point 2:** "Others block until the owner unlocks, so always unlock on every path."
-  - Show: Text overlay: lock, work, unlock, even on error.
-- **Point 3:** "An in-memory mutex only works inside one process."
-  - Show: Text overlay: multiple servers need a DB or distributed lock.
-- **Example:** "An async-mutex wrapping a payment handler."
-  - Show: The async-mutex code block in the Example section.
-- **Takeaway:** "A mutex is a single key to a room: whoever holds it works alone; everyone else waits."
-  - Show: Face-to-camera with the Remember line as text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Wikipedia: Critical section](https://wikipedia.com/wiki/Critical_section) · credit: Wikipedia contributors
+- [Michigan Tech: Locks, basic concept (threads queued at a lock)](https://pages.mtu.edu/~shene/NSF-3/e-Book/MUTEX/locks.html) · credit: C.-K. Shene, Michigan Technological University

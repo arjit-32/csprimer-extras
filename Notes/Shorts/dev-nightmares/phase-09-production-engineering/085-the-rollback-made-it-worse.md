@@ -9,7 +9,7 @@ Rolling back code is easy; rolling back data and schema changes often isn't. A "
 ## Diagram
 ```text
 release N   : ADD COLUMN full_name      (old + new code both work)
-release N+1 : code writes/reads full_name, backfill data
+release N+1 : code uses full_name, backfill data
 release N+2 : DROP COLUMN name          (nothing uses it any more)
 
  bad: drop + new code in ONE release
@@ -18,39 +18,27 @@ release N+2 : DROP COLUMN name          (nothing uses it any more)
 *Expand, migrate, then contract so every step can be rolled back.*
 
 ## How It Works
-- Misconception: if a release goes wrong, redeploy the previous version.
-- Reality: a code rollback reverts only code. A destructive or incompatible migration (dropped column, changed type, rewritten data) stays, and the old code can crash on it.
-- Use expand/contract: add new columns or tables, deploy code supporting both, migrate data, remove the old structure much later.
-- Also: backward-compatible migrations, feature flags, canary releases, and sometimes rolling forward with a quick fix is safer.
-- Rehearse rollbacks and keep tested backups.
+- A code rollback reverts only code. A destructive migration (dropped column, changed type, rewritten data) stays, and old code can crash on it.
+- Use expand/contract: add new structure, deploy code supporting both, migrate data, remove the old structure much later.
+- Also: feature flags, canary releases, and sometimes rolling forward with a fix is safer.
 
 ## Example
 ```sql
 -- release N: expand (safe for old and new code)
 ALTER TABLE users ADD COLUMN full_name text;
-
--- release N+2, after all code uses full_name: contract
+-- release N+2, once nothing uses name: contract
 ALTER TABLE users DROP COLUMN name;
 ```
-Adding a nullable column leaves rollback safe; dropping `name` waits until nothing uses it. Dropping it in the same release would leave rolled-back code hitting a missing column.
+- Dropping `name` in the same release as the new code leaves rolled-back code hitting a missing column.
 
 ## Watch Out
 - Old code often can't read migrated data.
-- Don't ship destructive migrations in the same release as the code that needs them.
+- Never ship a destructive migration in the same release as the code that needs it.
+
+## Key Takeaways
+- Rollback reverts code, not data.
+- Expand, migrate, contract.
+- Make every release safe to roll back.
 
 ## Remember
 Make every release safe to roll back, especially the database part.
-
-## Script Overview
-- **Hook:** "The deploy failed, so we rolled back, and then everything broke."
-  - Show: Face-to-camera with a terminal showing a column-not-found error.
-- **Point 1:** "Rollback reverts the code, not the migration."
-  - Show: Text overlay: "Code: reverted. Database: unchanged."
-- **Point 2:** "The new release dropped a column the old code still needs."
-  - Show: The Diagram: the "bad" path at the bottom ending in missing column.
-- **Point 3:** "Add first, deploy, remove much later; feature flags and canaries help too."
-  - Show: Diagram: the three-release expand and contract timeline.
-- **Example:** "Expand with `ADD COLUMN`, then contract with `DROP COLUMN` releases later."
-  - Show: The SQL block in Example; highlight the release N and N+2 comments.
-- **Takeaway:** "Code rolls back easily, data doesn't; plan before you ship."
-  - Show: Face-to-camera with the Remember line as a text overlay.

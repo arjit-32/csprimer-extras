@@ -4,70 +4,52 @@
 - **Why it matters:** Every agent framework is this loop underneath; if you can write it by hand you can debug any of them.
 
 ## Overview
-One model call cannot finish multi-step tasks, because the next step depends on what the previous one returned. The agent loop lets the model see results and adapt. Every agent framework is this loop underneath.
+An agent is a model plus tools plus this loop. One model call cannot finish multi-step tasks because the next step depends on what the last one returned, so you call the model repeatedly and feed it the results.
 
 ## Diagram
 ```text
  messages = [system, user goal]
         |
         v
- +----------------+   plain text    +--------------+
- | call model     | --------------> | final answer |
- | (with tools)   |                 +--------------+
- +-------+--------+
-         | tool calls
-         v
- +----------------+
- | run each tool  |
- +-------+--------+
-         v
- append results to messages --> back to call model
+ call model (with tools) --plain text--> final answer
+        | tool calls
+        v
+ run each tool -> append results -> call model again
  (stop at MAX_STEPS)
 ```
 *Decide, act, observe, repeat, with a step cap as the safety net.*
 
 ## How It Works
-- Start with messages: system prompt plus user goal.
+- Start with messages: system prompt plus the user goal.
 - Call the model with the messages and tool definitions.
-- Plain text in the response means the final answer: stop.
-- Tool calls mean you run each tool in your code.
-- Append the assistant message and tool results, then call the model again.
-- Set a maximum step count as a safety net.
+- Plain text means the final answer; tool calls mean your code runs them.
+- Append the assistant message and tool results, call again. The message list is the agent's memory.
 
 ## Example
 ```python
-messages = [{"role": "user", "content": goal}]
 for step in range(MAX_STEPS):
-    reply = call_llm(messages, tools)       # decide
+    reply = call_llm(messages, tools)          # decide
     messages.append(reply)
-    if not reply.tool_calls:                # no tool wanted -> done
-        return reply.text
-    for call in reply.tool_calls:           # act
-        result = run_tool(call.name, call.args)
-        messages.append({"role": "tool", "id": call.id, "content": result})
+    if not reply.tool_calls: return reply.text # done
+    for call in reply.tool_calls:              # act
+        messages.append(tool_result(call, run_tool(call)))
 raise RuntimeError("step limit reached")
 ```
-Provider-neutral sketch; `call_llm` and `run_tool` are placeholders and message fields differ per provider. The messages list is the agent's memory.
+Provider-neutral sketch; message fields differ per provider.
 
 ## Watch Out
-- Always cap steps (see #113) and set a timeout per tool call.
-- Return tool errors to the model as text so it can recover instead of crashing.
-- The message list grows each step; watch token cost and context limits.
-- Common mistake: ignoring that one model turn can request several tool calls.
+- Always cap steps, and return tool errors to the model as text so it can recover.
+- One model turn can request several tool calls, and the message list grows every step.
+
+## Key Takeaways
+- An agent is a loop: call the model, run its tools, feed results back.
+- The model requests actions; your code executes them.
+- The loop is simple; the guardrails are the engineering.
 
 ## Remember
 The loop is simple; the guardrails are the engineering.
 
-## Script Overview
-- **Hook:** "Every agent framework hides the same few lines of code. What are they?"
-  - Show: Face to camera, then the Python code block.
-- **Point 1:** "Call the model with messages and tools. Plain text means you are done."
-  - Show: The Diagram's top row.
-- **Point 2:** "Tool calls mean you run them and append the results."
-  - Show: The Diagram's lower boxes.
-- **Point 3:** "Then call the model again, with a maximum step count as a safety net."
-  - Show: Highlight the for loop and the RuntimeError in the code.
-- **Example:** "The messages list grows each step and serves as the agent's memory."
-  - Show: The code block, highlighting messages.append.
-- **Takeaway:** "The loop is simple; the guardrails are the engineering."
-  - Show: Face to camera with the line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [ByteByteGo: The agent loop, from answering questions to doing things](https://blog.bytebytego.com/p/the-agent-loop-how-ai-goes-from-answering) · credit: ByteByteGo
+- [Hugging Face Agents Course: thought, action, observation cycle](https://huggingface.co/learn/agents-course/en/unit1/agent-steps-and-structure) · credit: Hugging Face

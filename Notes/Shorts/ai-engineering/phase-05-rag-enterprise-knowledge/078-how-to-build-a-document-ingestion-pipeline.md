@@ -4,7 +4,7 @@
 - **Why it matters:** Retrieval can only find what ingestion put in the index, so ingestion quality caps answer quality.
 
 ## Overview
-Enterprise documents live in drives, wikis, tickets and emails, in many formats, and they change. A one-off script breaks when a file is updated, fails halfway or runs twice, leaving duplicates, missing documents and no record of what is indexed.
+Enterprise documents live in many places and formats, and they change. A one-off script breaks when a file is updated, fails halfway or runs twice, leaving duplicates, gaps and no record of what is indexed.
 
 ## Diagram
 ```text
@@ -16,49 +16,35 @@ fetch --> parse/clean --> chunk --> embed --> upsert by doc ID
 *Each stage is idempotent, and every document's status is recorded.*
 
 ## How It Works
-- Fetch: pull documents with an ID, a version or hash, and permissions.
-- Parse and clean: extract text and structure (headings, pages, tables), remove headers, footers and navigation.
-- Chunk and embed: split text and create vectors in batches.
-- Upsert by stable ID so rerunning replaces instead of duplicating.
+- Fetch each document with a stable ID, a version or hash, and its permissions.
+- Parse, clean, chunk and embed in batches.
+- Upsert by stable ID so a rerun replaces instead of duplicating.
 - Record status per document (indexed, failed, reason) so failures are visible and retryable.
 
 ## Example
-Idempotent by content hash:
-
 ```python
-import hashlib
-
 def ingest(doc):
     h = hashlib.sha256(doc.text.encode()).hexdigest()
     if store.get_hash(doc.id) == h:
-        return "skipped"          # unchanged
-    chunks = chunk(doc.text)
-    index.upsert(doc.id, chunks)   # replaces old chunks
+        return "skipped"                # unchanged
+    index.upsert(doc.id, chunk(doc.text))   # replaces old chunks
     store.set_hash(doc.id, h)
     return "indexed"
 ```
-
-Running twice on the same document returns "indexed" then "skipped": same input, same result, no duplicates.
+- Run twice on the same document: "indexed", then "skipped". No duplicates.
 
 ## Watch Out
-- Run as background jobs with retries, not inside a web request.
-- Make each step idempotent so a crash can be safely re-run.
-- Surface failures; silent skips are the worst bug.
-- Carry permissions and source metadata through from the start; adding them later is painful. You must be able to answer "is document X indexed, and which version?"
+- Run as background jobs with retries, not inside a web request; silent skips are the worst bug.
+- Carry permissions and source metadata through from the start, because adding them later is painful.
+
+## Key Takeaways
+- Ingestion must be idempotent so reruns are safe.
+- Track a status per document so you can answer "is it indexed, and which version?"
+- Retrieval can only find what ingestion indexed.
 
 ## Remember
-Ingestion must be idempotent, observable and permission-aware, because retrieval can only find what it indexed.
+Ingestion must be idempotent, observable and permission-aware.
 
-## Script Overview
-- **Hook:** "A script that dumps files into a vector store breaks on the first update."
-  - Show: Face-to-camera, then a terminal showing duplicate search results.
-- **Point 1:** "Fetch, parse, clean, chunk, embed, and upsert by stable ID."
-  - Show: Diagram: the top row.
-- **Point 2:** "Make every step idempotent so reruns never create duplicates."
-  - Show: Diagram: the skip branch.
-- **Point 3:** "Track per-document status and carry permissions from the start."
-  - Show: Text overlay: 'Status + permissions per document'.
-- **Example:** "A content hash makes the second run return skipped."
-  - Show: Code block from Example, then a terminal printing indexed, then skipped.
-- **Takeaway:** "Ingestion must be idempotent, observable and permission-aware, because retrieval can only find what it indexed."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Red Hat: three-stage RAG ingestion pipeline (parse and chunk, embed, store)](https://developers.redhat.com/articles/2026/07/28/build-distributed-rag-pipeline-ray-data-openshift-ai) · credit: Red Hat Developer

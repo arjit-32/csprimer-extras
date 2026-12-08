@@ -4,58 +4,43 @@
 - **Why it matters:** Knowing who is who tells you where connections, permissions and trust boundaries sit.
 
 ## Overview
-MCP has three roles: host, client and server. The host is the AI app, a client is one connection inside it, and a server provides capabilities. Knowing who is who shows where connections, permissions and trust boundaries sit.
+MCP has three roles. The host is the AI app, a client is one connection inside it, and a server provides capabilities. The host is where trust decisions are made.
 
 ## Diagram
 ```text
-+--------------------- HOST (AI app) ---------------------+
-|  Model + user consent + policy (trust boundary)         |
-|     |                         |                         |
-|  +--v------+              +---v-----+                   |
-|  |Client 1 |              |Client 2 |                   |
-|  +--+------+              +---+-----+                   |
-+-----|-------------------------|-------------------------+
-      | stdio                   | Streamable HTTP
-+-----v---------+         +-----v---------+
-| Server: files |         | Server: wiki  |
-+---------------+         +---------------+
++---------------- HOST (AI app) ----------------+
+|  model + user consent + policy                 |
+|   Client 1                 Client 2            |
++-----|--------------------------|---------------+
+      | stdio                    | Streamable HTTP
+ Server: files              Server: wiki
 ```
 *One host, one client per server; servers never see each other.*
 
 ## How It Works
-- **Host:** the AI app the user uses (chat app, IDE, your agent). It runs the model, manages user consent and decides what the model sees.
-- **Client:** a component inside the host holding one connection to one server. One host usually has several clients, one per server.
-- **Server:** a program exposing tools, resources and prompts for some system.
-- On connect, an initialization handshake negotiates protocol version and capabilities.
-- Transport is stdio (host launches a local subprocess) or Streamable HTTP (remote). Servers can also ask the client for things like model sampling or user input, if supported.
+- Host: the app the user runs (chat app, IDE, your agent). It runs the model, handles consent and decides what the model sees.
+- Client: lives in the host, holds one connection to one server.
+- Server: exposes tools, resources and prompts for some system.
+- Connection starts with a handshake that negotiates version and capabilities.
 
 ## Example
 Your knowledge assistant (host) starts two clients:
-
-- **Client 1**: Server: Local filesystem server; Transport: stdio
-- **Client 2**: Server: Company wiki server; Transport: Streamable HTTP
-
-The model sees tools from both, but each server talks only through its own client and cannot see the other.
+- Client 1: local filesystem server over stdio.
+- Client 2: company wiki server over Streamable HTTP.
+- The model sees tools from both, but each server only talks through its own client.
 
 ## Watch Out
-- The host is the trust boundary: it decides which servers to connect and which calls to allow.
-- Keep servers isolated; one should not read another's data.
-- Local stdio servers run with your user's permissions, so be careful what you launch. Remote servers need proper authentication (#126).
-- Commonly confused: host and client. The client is a part inside the host.
+- The host is the trust boundary: it picks which servers to connect and which calls to allow.
+- Local stdio servers run with your user's permissions. Do not confuse host with client.
+
+## Key Takeaways
+- Host contains clients; each client talks to one server.
+- The host enforces consent and policy.
+- Servers are isolated from each other.
 
 ## Remember
 The host is the trust boundary: one client per server, and the host decides what is allowed.
 
-## Script Overview
-- **Hook:** "MCP has three roles, and mixing them up misplaces your security."
-  - Show: Face-to-camera, then three text labels: host, client, server.
-- **Point 1:** "The host is the AI app: it owns the model, the user and the rules."
-  - Show: The Diagram, highlighting the outer HOST box.
-- **Point 2:** "Inside it, each client holds one connection to exactly one server."
-  - Show: The Diagram, tracing the two arrows down from the clients.
-- **Point 3:** "Servers expose tools, resources and prompts, and stay isolated from each other."
-  - Show: The two server boxes with a crossed-out line between them.
-- **Example:** "A filesystem client over stdio and a wiki client over HTTP, neither sees the other."
-  - Show: The Example list next to the Diagram.
-- **Takeaway:** "The host is the trust boundary: it decides which servers and calls are allowed."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [MCP specification: Architecture (host, client, server)](https://modelcontextprotocol.io/specification/latest/architecture) · credit: Model Context Protocol project

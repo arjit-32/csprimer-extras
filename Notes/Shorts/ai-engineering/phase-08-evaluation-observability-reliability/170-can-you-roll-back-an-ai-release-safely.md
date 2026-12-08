@@ -4,61 +4,43 @@
 - **Why it matters:** Rolling back code is easy, but AI releases also involve prompts, models, indexes and stored data that may not roll back cleanly.
 
 ## Overview
-AI changes can degrade quality in ways tests missed, visible only on real traffic, and a slow or impossible rollback turns a bad release into a prolonged incident. For each component ask: if this is bad, can I go back in minutes? A prompt file yes; a retired model, a re-embedded index with no snapshot, or conversation history in a new format maybe not.
+Quality problems often show only on real traffic, so for each component ask: if this is bad, can I go back in minutes? A prompt file, yes. A retired model, a re-embedded index with no snapshot, or conversation history in a new format, maybe not.
 
 ## Diagram
 ```text
- shadow         canary          gradual           full
- (copy of  -->  1-10% of   -->  25% -> 50%  -->  100%
-  traffic,      users           watching quality,
-  unseen)                       errors, cost, latency
-    |             |                  |
-    +-------------+------------------+
-                  | bad metric? set percent = 0 (flag), no redeploy
-                  v
-        old prompt + index snapshot + model still warm
+shadow --> canary 1-10% --> 25% --> 50% --> 100%
+  bad metric at any step? set percent = 0 (flag), no redeploy
+  old prompt + index snapshot + model kept warm
 ```
-*Staged rollout with a flag lets you roll back by changing a number.*
+*A staged rollout behind a flag rolls back by changing a number.*
 
 ## How It Works
-- **Make components switchable:** prompt version, model and retrieval config chosen by config or feature flag, not hard-coded.
-- **Staged rollout:** shadow mode (new version on copies of traffic, users do not see it), then canary, then gradual increase, monitoring quality, errors, cost and latency.
-- **Automatic rollback triggers** on alerts, with agreed success metrics.
-- **Keep the old version warm:** old prompt, index snapshot and model during the rollout window.
-- **Watch the non-reversible parts:** stored-data format changes, re-embedding the corpus (keep the old index until the new is proven), provider deprecations, and side effects agents already performed.
-- Rehearse rollback and write a runbook saying who decides.
+- Make prompt version, model and retrieval config switchable by config or flag.
+- Roll out in stages: shadow (copies of traffic, users do not see it), canary, gradual, watching quality, errors, cost and latency.
+- Keep the old prompt, index and model available during the rollout window.
+- Rehearse the rollback and write a runbook saying who decides.
 
 ## Example
 ```python
 import hashlib
-
 def use_new_prompt(user_id: str, percent: int) -> bool:
     bucket = int(hashlib.md5(user_id.encode()).hexdigest(), 16) % 100
     return bucket < percent
-
-print(use_new_prompt("alice", 10), use_new_prompt("alice", 0))
 ```
-Output: the second value is always `False`; the first depends on alice's hash bucket. A stable per-user bucket gives a consistent canary group, and rolling back is setting percent to 0 with no redeploy.
+- A stable per-user bucket gives a consistent canary group; `percent = 0` is the rollback.
 
 ## Watch Out
-- Changing prompt, model and index in one release, so you cannot isolate the cause.
-- Assuming a retired model version can be restored.
-- Index changes are the classic trap: build the new index alongside, switch an alias, keep the old one for a while.
-- Agent side effects (emails sent, records changed) cannot be reverted by rolling back the release.
+- Changing prompt, model and index in one release hides the cause.
+- Agent side effects (emails sent, records changed) and retired model versions cannot be rolled back.
+
+## Key Takeaways
+- Make every AI component switchable.
+- Roll out in stages and keep the old version warm.
+- Some things, like side effects, cannot be undone.
 
 ## Remember
 Keep the old prompt, model and index available, change one thing at a time, and remember that side effects already performed by agents cannot be undone.
 
-## Script Overview
-- **Hook:** "You shipped a new prompt and quality dropped. Can you undo it in five minutes?"
-  - Show: Face-to-camera, then a text overlay of a countdown timer.
-- **Point 1:** "Make prompt, model and retrieval config switchable by flag, not hard-coded."
-  - Show: Editor showing a config flag.
-- **Point 2:** "Roll out in stages: shadow, canary, gradual, with rollback criteria set beforehand."
-  - Show: The rollout diagram, left to right.
-- **Point 3:** "Keep the old prompt, index snapshot and model, because some things cannot be undone."
-  - Show: Overlay: 'emails already sent'.
-- **Example:** "Hash-bucket users into a canary percentage; rollback means setting it to zero."
-  - Show: The Example code block and its output.
-- **Takeaway:** "Keep old versions, change one thing at a time, and remember agent side effects stay done."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [MLflow: canary deployment for AI models guide](https://mlflow.org/articles/tags/ai-in-deployment-strategies/) · credit: MLflow

@@ -1,6 +1,6 @@
 # I Made a Typo / Forgot a File!
 
-- **Series:** Oh Sh*t Git → Mistake Recovery (#3)
+- **Series:** Oh Sh*t Git → Mistake Recovery (#2)
 - **Why it matters:** Fixing the last commit locally is a daily task, and `--amend` is the cleanest way.
 
 ## Overview
@@ -31,20 +31,18 @@ git commit --amend -m "Correct message"  # message only
 - `-m` with nothing staged just rewrites the message.
 
 ## Watch Out
-- Don't amend a commit you've already pushed: you'd rewrite shared history. If you must, use `git push --force-with-lease` (see #13), only on your own branch.
+- Don't amend a commit you've already pushed: you'd rewrite shared history. If you must, use `git push --force-with-lease` (safer than `--force`), only on your own branch.
 - Prevention: run `git status` and `git diff --staged` before committing.
+
+## Key Takeaways
+- `--amend` doesn't edit a commit. It replaces it with a new one (new hash).
+- Forgot a file? `git add` it, then `git commit --amend --no-edit`.
+- Only amend commits you haven't pushed.
 
 ## Remember
 `git add`, then `git commit --amend`: it replaces the last commit, so only do it before pushing.
 
-## Script Overview
-- **Hook:** "Committed, then spotted a typo? You don't need a second commit."
-  - Show: Face-to-camera, then a git log with a 'fix typo' commit following the original.
-- **Point 1:** "A commit is a snapshot of the staging area, so unstaged files get left out."
-  - Show: Terminal: git status showing the forgotten file untracked.
-- **Point 2:** "Amend builds a new commit with the same parent and swaps the pointer."
-  - Show: Diagram: C replaced by C prime, old C orphaned.
-- **Example:** "Add the file, then commit amend, and the old commit is replaced."
-  - Show: Code block from Example: git add, git commit --amend --no-edit, then git log.
-- **Takeaway:** "Git add, then commit amend, but only before you push."
-  - Show: Text overlay: amend = replace, not edit.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Atlassian: rewriting history, `git commit --amend` (amended commit shown as a new commit)](https://www.atlassian.com/git/tutorials/rewriting-history/git-commit--amend) · credit: Atlassian
+- [DataCamp: git amend guide (diagram of how amend changes the commit)](https://www.datacamp.com/tutorial/git-amend) · credit: DataCamp

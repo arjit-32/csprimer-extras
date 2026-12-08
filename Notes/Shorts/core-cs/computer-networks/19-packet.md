@@ -8,36 +8,30 @@ A packet is a small chunk of data with a header (source, destination, control in
 
 ## How It Works
 - Data is split to fit the **MTU** (typically 1500 bytes on Ethernet), leaving about 1460 bytes of TCP payload after IP and TCP headers.
-- Each packet gets an IP header with source and destination addresses.
-- Routers forward each packet hop by hop, independently; packets of one message may take different paths.
+- Each packet carries source and destination IPs; routers forward each one hop by hop, possibly on different paths.
 - Packets can arrive out of order, duplicated or lost. TCP reorders and retransmits; UDP leaves it to you.
 - The receiver reassembles the original data.
 
 ## Example
-`res.json(bigObject)` with 1 MB of JSON becomes roughly 700 or more packets. Your code sees one write; the network sees many. One lost packet makes TCP wait and retransmit, delaying the whole response, so smaller responses mean fewer chances of delay.
-
 ```js
 app.use(require('compression')()); // fewer bytes, fewer packets
 ```
+- `res.json(bigObject)` with 1 MB of JSON becomes roughly 700 or more packets.
+- Your code sees one write; the network sees many. One lost packet makes TCP retransmit and delays the response.
 
 ## Watch Out
-- **Commonly confused with circuit switching:** the old phone network reserved a dedicated path per call; packet switching reserves nothing and delivery is best effort.
-- Large payloads cost more than small ones, which is part of why latency and loss behave as they do.
-- The network never sees your message, only packets.
+- The old phone network used circuit switching (a dedicated path per call). Packet switching reserves nothing and delivery is best effort.
+- The network never sees your message, only packets, so bigger payloads mean more chances of delay.
+
+## Key Takeaways
+- Data is split into small packets that travel independently.
+- Packets can be lost, duplicated or reordered; TCP repairs that.
+- Smaller responses mean fewer packets and fewer chances of delay.
 
 ## Remember
 The network never sees your message, only small packets, delivered best effort and reassembled at the end.
 
-## Script Overview
-- **Hook:** "Your data never travels as one message. So what does the network see?"
-  - Show: Face-to-camera with a text overlay: "1 MB JSON".
-- **Point 1:** "It is split into packets that fit the MTU, about 1500 bytes on Ethernet."
-  - Show: Text overlay: 1 MB / 1460 bytes = about 700 packets.
-- **Point 2:** "Routers forward each packet independently, so they can arrive out of order or get lost."
-  - Show: Text overlay: packets 1 to 5 shown arriving as 1, 3, 2, 5.
-- **Point 3:** "TCP reorders and retransmits; UDP leaves that to you."
-  - Show: Text overlay: TCP vs UDP, two short labels.
-- **Example:** "A 1 MB JSON response becomes hundreds of packets; compression means fewer of them."
-  - Show: Code block with the compression middleware line from this file.
-- **Takeaway:** "The network never sees your message, only packets, reassembled at the end."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Baeldung: circuit switching vs packet switching](https://www.baeldung.com/cs/circuit-switching-vs-packet-switching) · credit: Baeldung
+- [Infosec Write-ups: how data travels, packet vs circuit switching](https://infosecwriteups.com/how-data-travels-packet-switching-vs-circuit-switching-f097ca6e2d9b) · credit: Infosec Write-ups

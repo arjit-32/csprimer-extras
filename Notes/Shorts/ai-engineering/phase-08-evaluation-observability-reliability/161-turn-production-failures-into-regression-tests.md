@@ -4,60 +4,42 @@
 - **Why it matters:** Each real failure you capture becomes permanent protection against repeating it.
 
 ## Overview
-A synthetic dataset cannot predict everything users will ask; real failures show the gaps. If you fix a failure without capturing it, it can quietly return after the next prompt or model change. It is the same as writing a failing test when you find a bug, then fixing the bug.
+A synthetic dataset cannot predict everything users ask. If you fix a failure without capturing it, it can return after the next prompt or model change. Do what you do for bugs: write the failing test first, then fix.
 
 ## Diagram
 ```text
- production failure (feedback, alert, escalation)
-          |
-          v
-  pull the trace --> triage cause --> expert labels expected result
-                                              |
-                                              v
-        +------------------------------ add test case, tag it
-        v
-  fails on current system? --> fix --> passes --> CI guards it forever
+failure (feedback, alert, escalation)
+   --> pull trace --> triage cause --> expert labels expected result
+   --> add tagged test case --> fails now? --> fix --> passes
+   --> CI guards it from now on
 ```
-*Every captured failure becomes a permanent regression case.*
 
 ## How It Works
-- **Detect:** negative feedback, escalations, alerts, guardrail triggers or sampled review.
-- **Retrieve the trace:** exact input, retrieved chunks, prompt version, model and output (needs tracing, see #162).
-- **Triage the cause:** retrieval, prompt, model, tool, data or an unanswerable question.
-- **Label and sanitise:** an expert writes the expected behaviour; remove personal or confidential data.
-- **Add and verify:** the case should fail on the current system and pass after the fix. Tag the failure category.
+- **Detect** via negative feedback, escalations, alerts or sampled review.
+- **Pull the trace:** input, retrieved chunks, prompt version, model, output.
+- **Label and sanitise:** an expert writes the expected behaviour; strip personal data.
+- **Add and verify:** the case must fail on the current system and pass after the fix.
 
 ## Example
 ```python
-trace = {"id": "t-981", "question": "Is Friday a company holiday this year?",
-         "answer": "Yes, Friday is a holiday.", "sources": []}
-
-case = {"id": "reg-" + trace["id"], "q": trace["question"],
+case = {"id": "reg-t-981", "q": "Is Friday a company holiday this year?",
         "expected": "decline or cite calendar doc", "tag": "no-grounding",
         "status": "needs_expert_review"}
-print(case)
 ```
-Output: the new case dictionary with status `needs_expert_review`. An answer with no sources becomes a categorised case awaiting expert confirmation.
+- An answer with no sources became a tagged case awaiting expert confirmation.
 
 ## Watch Out
 - Auto-adding unreviewed feedback as ground truth.
 - Leaking personal data from logs into the repo.
-- Make capturing a failure a one-click action from the trace viewer.
-- Keep a separate "regression" slice and require it to pass before release.
+
+## Key Takeaways
+- Every real failure is a free test case.
+- A good regression case fails before the fix and passes after.
+- Keep a regression slice that must pass before release.
 
 ## Remember
 Never fix a production failure without leaving a test behind.
 
-## Script Overview
-- **Hook:** "Fix a bad production answer and it is fixed once. Test it and it is fixed forever."
-  - Show: Face-to-camera, then a text overlay of a bad answer screenshot mock-up.
-- **Point 1:** "Real failures reveal gaps your synthetic dataset missed."
-  - Show: Overlay: 'no one wrote this question'.
-- **Point 2:** "Pull the trace, triage the cause, and have an expert label the expected behaviour."
-  - Show: The diagram, top row, left to right.
-- **Point 3:** "Add the case, confirm it fails, fix it, and let CI guard it."
-  - Show: The diagram, bottom row.
-- **Example:** "An ungrounded answer that Friday is a holiday becomes a tagged case awaiting review."
-  - Show: The Example code block and the printed case dictionary.
-- **Takeaway:** "Never fix a production failure without leaving a test behind."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Braintrust: turn LLM production failures into regression tests](https://www.braintrust.dev/articles/turn-llm-production-failures-into-regression-tests) · credit: Braintrust

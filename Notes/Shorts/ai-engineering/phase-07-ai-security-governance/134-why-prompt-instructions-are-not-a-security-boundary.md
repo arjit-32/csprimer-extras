@@ -4,38 +4,32 @@
 - **Why it matters:** Teams put rules in the system prompt and call it secure; real security needs layered controls enforced outside the model.
 
 ## Overview
-A security boundary must hold even against a hostile actor, and a prompt is only a probabilistic nudge. Without layered, deterministic controls, one successful injection means total compromise. The prompt is the "staff only" sign; authorization code is the lock.
+A security boundary must hold against a hostile actor, and a prompt is only a probabilistic nudge. The prompt is the "staff only" sign; authorization code is the lock.
 
 ## Diagram
 ```text
-untrusted text --> [1 Input filters]   soft: reduces noise
-                   [2 Prompt hardening] soft: delimiters, roles
-                           |
-                           v
-                      +---------+
-                      |  MODEL  |   (assume it can be fooled)
-                      +----+----+
-                           | proposed action
-                           v
-                   [3 Authz in code]   HARD: least privilege
-                   [4 Validate output] HARD: schemas, rules
-                   [5 Human approval]  HARD: high impact
-                           |
-                           v
-                   action + [audit log + alerts]
+untrusted text --> [Input filters]     soft
+                   [Prompt hardening]  soft
+                        |
+                    +---------+
+                    |  MODEL  |  (assume it can be fooled)
+                    +----+----+
+                         | proposed action
+                [Authz in code]     HARD
+                [Validate output]   HARD
+                [Human approval]    HARD (high impact)
+                         |
+                      action + audit log
 ```
 *Soft layers lower the odds; hard layers in code limit the damage.*
 
 ## How It Works
-- Assume the model can be fooled and ask what happens next.
-- Layer 1: filter and classify inputs, strip hidden content. Reduces noise, no guarantee.
-- Layer 2: prompt hardening, delimiters and role separation. Soft.
-- Layer 3 (hard): minimal-permission tools, authorization checked in code per request.
-- Layer 4 (hard): validate outputs and tool arguments against schemas and business rules; human approval for high-impact actions. Layer 5: logging and alerts.
+- Assume the model can be fooled, then ask what happens next.
+- Soft layers (input filters, delimiters, role separation) reduce noise but guarantee nothing.
+- Hard layers run in code: least-privilege tools, per-request authorization, output validation.
+- Add human approval for high-impact actions, plus logging and alerts.
 
 ## Example
-Output: a non-HR user's request fails in code no matter what the model says. If the model never receives the data, no injection can leak it.
-
 ```python
 # Wrong: rule only in the prompt
 system = "Never reveal salaries."
@@ -46,26 +40,21 @@ def get_salary(user, employee_id):
         raise PermissionError("not allowed")
     return db.salary(employee_id)
 ```
+- If the model never receives the data, no injection can leak it.
 
 ## Watch Out
-- Rule of thumb: if breaking it would hurt, enforce it outside the model.
-- Prompts and classifiers lower attack rate; code controls cap the damage.
-- Test each layer independently so one failure does not hide another.
-- Common mistake: counting a guardrail model as a boundary without adversarial testing.
+- If breaking a rule would hurt, enforce it outside the model.
+- A guardrail model is not a boundary until adversarially tested.
+
+## Key Takeaways
+- Prompts lower the odds of an attack.
+- Code-level controls limit the damage.
+- Test each layer independently.
 
 ## Remember
 Prompts lower the odds of an attack; only code-level controls limit the damage.
 
-## Script Overview
-- **Hook:** "Your system prompt says never reveal salaries. Why is that not security?"
-  - Show: Face-to-camera, then the prompt text 'Never reveal salaries.' on screen.
-- **Point 1:** "A security boundary must hold against a hostile actor; a prompt is only a nudge."
-  - Show: Text overlay: 'sign on the door vs lock on the door'.
-- **Point 2:** "Assume the model can be fooled, then ask what happens next."
-  - Show: The Diagram, highlighting the MODEL box labelled 'can be fooled'.
-- **Point 3:** "Soft layers reduce risk; hard layers in code actually limit damage."
-  - Show: The Diagram, coloring the soft layers and the hard layers differently.
-- **Example:** "Authorization runs in code, so the model never receives data it may not see."
-  - Show: The Python code block, comparing the Wrong and Right versions.
-- **Takeaway:** "Prompts lower the odds of an attack; only code-level controls limit the damage."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Red Hat: defending against prompt injection and unsafe actions (input, output, runtime guardrails)](https://www.redhat.com/en/blog/ai-security-defending-against-prompt-injection-and-unsafe-actions) · credit: Red Hat
+- [AWS Prescriptive Guidance: LLM input and guardrail layers diagram](https://docs.aws.amazon.com/prescriptive-guidance/latest/llm-prompt-engineering-best-practices/faq.html) · credit: AWS

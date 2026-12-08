@@ -4,60 +4,42 @@
 - **Why it matters:** Two different storage layers solve two different problems; mixing them up causes context bloat or forgetful agents.
 
 ## Overview
-Context windows are finite, yet users expect continuity across long tasks and sessions. Two storage layers solve two problems: cheap working memory for the current task and durable storage for what outlives it. Mixing them causes context bloat or forgetful agents.
+Context windows are finite, yet users expect continuity. Short-term memory is the context for the current task; long-term memory is external storage that outlives it.
 
 ## Diagram
 ```text
-   SHORT-TERM (context window)        LONG-TERM (external)
- +-----------------------------+    +------------------------+
- | summary + last ~6 turns     |    | key-value / SQL: facts |
- | (trim or summarize old)     |    | vector store: notes    |
- +--------------+--------------+    +-----------+------------+
-                ^                               |
-                |    read: retrieve top 3       |
-                +-------------------------------+
-                |
-                +----> write: distill after run, save with metadata
+ SHORT-TERM (context)            LONG-TERM (external)
+ summary + last ~6 turns   <---  SQL / key-value: exact facts
+                           read: vector store: fuzzy notes
+          --> write: distill after the run, save with metadata
 ```
-*Work from the desk (context) and fetch from the filing cabinet (storage).*
+*Work from the desk, fetch from the filing cabinet.*
 
 ## How It Works
-- Short-term: the message history in the context window, within a session or run.
-- When it grows too long, trim old turns or replace them with a running summary.
-- Long-term: external storage, a relational or key-value store for exact facts (preferences, profile) and a vector store for fuzzy recall of past notes.
-- Write: after a run, distill what is worth keeping and save it with metadata.
-- Read: at the start (or when needed), retrieve relevant items by user, recency and similarity, and inject a few into the prompt.
+- Short-term: message history in the context. When long, trim old turns or replace them with a running summary.
+- Long-term: a database for exact facts (preferences), a vector store for fuzzy recall of past notes.
+- Write: after a run, distill what matters and save it.
+- Read: retrieve a few relevant items by user and similarity and inject them.
 
 ## Example
 ```python
-# short-term: keep recent turns, summarize the rest
-messages = [summary_msg] + messages[-6:]
-# long-term: recall before answering
-facts = memory_store.search(user_id, query=user_msg, top_k=3)
-prompt_context = "\n".join(f["text"] for f in facts)
+messages = [summary_msg] + messages[-6:]                   # short-term
+facts = memory_store.search(user_id, user_msg, top_k=3)    # long-term
 ```
-`memory_store` is a placeholder. The model sees a short recent window plus 3 relevant remembered facts, not the whole history.
+`memory_store` is a placeholder. The model sees a short window plus 3 relevant facts, not the whole history.
 
 ## Watch Out
-- Retrieval adds latency and tokens; fetch a few items, not dozens.
-- Summaries lose detail and can drift; keep important facts in structured storage too.
-- Letting the model write memory freely can store errors or injected text; check what gets saved.
-- Enforce per-user isolation and deletion.
-- Common mistake: relying on one ever-growing message list as memory.
+- Summaries lose detail; keep key facts in structured storage too.
+- Retrieval adds latency and tokens, so fetch a few items. Check what the model writes to memory.
+
+## Key Takeaways
+- Short-term is the context window; long-term is external storage.
+- Summarize to shrink, retrieve to recall.
+- One ever-growing message list is not memory.
 
 ## Remember
 Work from the desk, and fetch from the filing cabinet only what is relevant.
 
-## Script Overview
-- **Hook:** "Your agent forgets everything between sessions. Or it drowns in its own history. Which is it?"
-  - Show: Face to camera, then the Diagram's two boxes.
-- **Point 1:** "Short-term memory is the message history in the context window."
-  - Show: The Diagram's left box.
-- **Point 2:** "Long-term memory is external: structured facts and a vector store for fuzzy recall."
-  - Show: The Diagram's right box.
-- **Point 3:** "Write by distilling after a run, and read by retrieving a few relevant items."
-  - Show: The Diagram's read and write arrows.
-- **Example:** "The model sees a short recent window plus three remembered facts, not the whole history."
-  - Show: The Python code block, highlighting messages[-6:] and top_k=3.
-- **Takeaway:** "Work from the desk, and fetch from the filing cabinet only what is relevant."
-  - Show: Face to camera with the line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [DEV Community: AI agent memory, short-term and long-term design (flow diagram)](https://dev.to/merbayerp/ai-agent-memory-short-term-and-long-term-memory-design-2onl) · credit: DEV Community author

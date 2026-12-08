@@ -30,28 +30,22 @@ The CPU runs code at different privilege levels. User mode is restricted: no dir
 
 ## Example
 - `app.listen(3000)` asks the kernel to create a socket, bind and listen.
-- Each request: the kernel handles the network card and TCP, then Node reads the data via a syscall.
 - `fs.readFile` crosses into kernel mode to read the disk.
 - `JSON.stringify` is pure JS and stays in user mode.
 
 ## Watch Out
-- Root vs kernel mode: root is an OS permission (who may ask); kernel mode is a CPU privilege level (what code can execute). A root process still runs in user mode.
+- Root is an OS permission (who may ask); kernel mode is a CPU privilege level (what code can execute). A root process still runs in user mode.
 - A user-space bug crashes one process; a kernel bug can crash the machine.
-- Crossing into the kernel is part of why I/O is costlier than pure computation.
+
+## Key Takeaways
+- User mode is restricted; kernel mode is fully privileged.
+- Apps reach the kernel only through system calls.
+- Crossing the boundary costs time, which is part of why I/O is slower than computation.
 
 ## Remember
 User mode asks, kernel mode does.
 
-## Script Overview
-- **Hook:** "Your Express server can't read a single byte from the network on its own."
-  - Show: Face-to-camera, then the Diagram appears.
-- **Point 1:** "The CPU has a restricted user mode and a fully privileged kernel mode."
-  - Show: The Diagram: highlight the two boxes.
-- **Point 2:** "Apps ask the kernel through system calls; the CPU switches up and back."
-  - Show: Diagram: trace the syscall and return arrows.
-- **Point 3:** "Root is an OS permission, not kernel mode; a root process still runs in user mode."
-  - Show: Text overlay: root vs kernel mode.
-- **Example:** "listen and readFile enter the kernel, while JSON.stringify stays in user mode."
-  - Show: Code editor with those three calls, each labelled user or kernel.
-- **Takeaway:** "User mode asks, kernel mode does."
-  - Show: Text overlay of the Remember line.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Delta College OER: dual mode execution (user to kernel transition figure, CC BY-SA per the page)](https://eng.libretexts.org/Courses/Delta_College/Introduction_to_Operating_Systems/08%3A_Processes/8.09%3A_Execution_within_the_Operating_System/8.9.01%3A_Execution_within_the_Operating_System_-_Dual_Mode) · credit: Delta College / LibreTexts
+- [GeeksforGeeks: user mode and kernel mode switching](https://www.geeksforgeeks.org/?p=500619) · credit: GeeksforGeeks

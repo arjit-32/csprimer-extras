@@ -4,7 +4,7 @@
 - **Why it matters:** An LLM alone knows nothing about your company's private, current documents; RAG is how it gets that knowledge.
 
 ## Overview
-An LLM is trained on public data up to a cutoff date; it has never seen your HR policy or last week's incident report. Asked, it says it does not know or invents a confident answer. Retraining per document change is impractical, and pasting everything into every prompt is too big, costly and a leak risk.
+An LLM is trained on public data up to a cutoff; it has never seen your HR policy or last week's incident report. Retraining per change is impractical and pasting every document into every prompt is too big, costly and a leak risk. RAG fetches only the relevant passages at question time.
 
 ## Diagram
 ```text
@@ -17,39 +17,29 @@ RAG:        question --> search company docs --> top passages
 *The only difference is the retrieved context in the prompt.*
 
 ## How It Works
-- Documents are stored outside the model in a searchable index.
-- At question time, only the most relevant passages are retrieved.
-- Those passages go into the prompt as context.
-- The model answers from that context, ideally citing it.
+- Documents live outside the model in a searchable index.
+- At question time, the most relevant passages are retrieved.
+- They go into the prompt, and the model answers from them, ideally citing them.
 - Update a document and the next answer changes, with no retraining.
 
 ## Example
-For "How many days of parental leave do we offer?":
+"How many days of parental leave do we offer?"
 
-- **LLM alone**: What the model sees: Only the question; Likely result: Generic or invented number
-- **RAG**: What the model sees: Question + the HR policy paragraph; Likely result: Correct number, with source
-
-The only difference is the retrieved paragraph in the prompt.
+- LLM alone sees only the question and returns a generic or invented number.
+- RAG also sees the HR policy paragraph and returns the right number with its source.
 
 ## Watch Out
-- RAG is far cheaper than fine-tuning for facts: you pay for retrieval plus a longer prompt.
 - Answer quality is capped by retrieval quality; bad retrieval means bad answers.
-- Retrieval must respect who may see which documents.
-- RAG reduces hallucination; it does not eliminate it.
+- RAG reduces hallucination but does not eliminate it, and retrieval must respect who may see which documents.
+
+## Key Takeaways
+- RAG gives a model your knowledge at question time, not in its weights.
+- It is cheaper and fresher than fine-tuning for facts.
+- It only works as well as what it retrieves.
 
 ## Remember
 RAG gives a model your knowledge at question time instead of baking it into the weights.
 
-## Script Overview
-- **Hook:** "Ask an LLM about your leave policy and it may confidently invent an answer."
-  - Show: Face-to-camera, then a chat mock-up showing a made-up number.
-- **Point 1:** "Models know public data up to a cutoff, not your private documents."
-  - Show: Text overlay: 'Public data + cutoff'.
-- **Point 2:** "RAG retrieves relevant passages and puts them in the prompt."
-  - Show: Diagram: the RAG row.
-- **Point 3:** "It beats retraining: update a document and the next answer changes."
-  - Show: Text overlay: 'No retraining needed'.
-- **Example:** "For parental leave, the LLM alone guesses and RAG answers from the policy."
-  - Show: Diagram: both rows side by side, with the two answers shown.
-- **Takeaway:** "RAG gives a model your knowledge at question time instead of baking it into the weights."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [NVIDIA RAG 101: RAG pipeline overview](https://developer.nvidia.com/blog/rag-101-demystifying-retrieval-augmented-generation-pipelines) · credit: NVIDIA

@@ -20,39 +20,26 @@ A connection pool keeps a set of open database connections that your app reuses.
 *Requests borrow open connections and release them; extras wait in a queue.*
 
 ## How It Works
-- At startup (or lazily) the pool opens a few connections and keeps them.
-- A request borrows a connection, runs its queries, and releases it back.
-- If all are busy, new requests wait in a queue until one frees up or a timeout hits.
-- Pool size bounds the load on the database; bigger is not always better.
-- Leaks (borrowing without releasing) eventually exhaust the pool, so requests hang.
+- The pool opens a few connections and keeps them.
+- A request borrows one, runs its queries, and releases it.
+- If all are busy, requests queue until one frees up or a timeout hits.
+- Leaks (borrowing without releasing) eventually exhaust the pool and requests hang.
 
 ## Example
 ```js
-const pool = new Pool({ max: 10 });          // pg default max is 10
-app.get('/u/:id', async (req, res) => {
-  const { rows } = await pool.query('SELECT * FROM users WHERE id=$1', [req.params.id]);
-  res.json(rows[0]);
-});
+const pool = new Pool({ max: 10 });   // pg default max is 10
+const { rows } = await pool.query('SELECT * FROM users WHERE id=$1', [id]);
 ```
-Create one pool at startup; `pool.query` borrows and releases automatically. With `pool.connect()`, always release in `finally`.
+Create one pool at startup. `pool.query` borrows and releases automatically. With `pool.connect()`, release in `finally`.
 
 ## Watch Out
-- Not a thread pool (reuses workers) or HTTP keep-alive (reuses a client-server HTTP connection). External poolers like PgBouncer pool across many app instances.
-- App instances times pool size can exceed the database's limit; "too many connections" and hanging requests are common production errors.
+- App instances times pool size can exceed the database limit, giving "too many connections". External poolers like PgBouncer help.
+- Bigger pools are not always faster: pool size bounds load on the database.
+
+## Key Takeaways
+- Reuse connections instead of opening one per request.
+- Always release what you borrow.
+- Size the pool against the database's limit.
 
 ## Remember
 Reuse connections: open once, borrow, release, and size the pool carefully.
-
-## Script Overview
-- **Hook:** "Opening a database connection per request will hurt you."
-  - Show: Face-to-camera, then a stopwatch text overlay on 'connect'.
-- **Point 1:** "Connecting costs a handshake, TLS, auth and session setup."
-  - Show: Text overlay: the four steps as a short list.
-- **Point 2:** "A pool keeps connections open. Requests borrow and release them."
-  - Show: Diagram: trace borrow, use, release.
-- **Point 3:** "Too many instances times pool size exceeds limits, and leaks hang requests."
-  - Show: Diagram: the queue and the max_conn box.
-- **Example:** "One pg Pool at startup; pool.query borrows and releases for you."
-  - Show: JS block from the Example in the editor.
-- **Takeaway:** "Open once, borrow, release, and size the pool carefully."
-  - Show: Face-to-camera with the Remember line as text overlay.

@@ -19,39 +19,31 @@ An in-memory lock exists only inside one Node process. With several instances or
 *Only a lock in shared storage can exclude other instances.*
 
 ## How It Works
-- **Misconception:** A lock in my code protects the resource from concurrent access.
-- **Reality:** A variable or mutex is local to one process; a distributed lock needs shared storage, for example Redis `SET key value NX PX ttl`.
-- NX sets only if the key is absent, PX expires the lock so a crashed holder can't lock forever, and the unique value lets release verify ownership.
-- If the holder pauses past the TTL, two holders can overlap, so critical work should also use fencing tokens or database constraints.
+- A distributed lock needs shared storage, for example Redis `SET key value NX PX ttl`.
+- NX sets only if absent, PX expires the lock so a crashed holder can't lock forever, and a unique value lets release verify ownership.
+- If the holder pauses past the TTL, two holders can overlap, so critical work also needs fencing tokens or database constraints.
 
 ## Example
 ```js
-// acquire: only sets if absent, auto-expires in 10s
 const ok = await redis.set('lock:report', myId, { NX: true, PX: 10000 });
-if (!ok) return;            // someone else holds it
+if (!ok) return;                 // someone else holds it
 try { await generateReport(); }
-finally { /* release only if value === myId (use a Lua script) */ }
+finally { /* release only if value === myId (Lua script) */ }
 ```
-If generateReport outlives 10s, the lock expires and another instance can enter.
+- If `generateReport` outlives 10s, the lock expires and another instance can enter.
 
 ## Watch Out
-- Release only if you still own the lock, atomically (for example with a Lua script).
-- Locks give mutual exclusion on a best-effort basis, not a guarantee.
-- Symptoms are duplicate cron runs across instances, double-processing and corrupted shared state.
+- Release atomically and only if you still own the lock, for example with a Lua script. A plain `DEL` can remove someone else's lock.
+- Redis locks are best-effort mutual exclusion, not a guarantee.
+
+## Key Takeaways
+- A local lock only locks one process.
+- Shared locks need a shared store, an expiry and an ownership check.
+- Back critical work with constraints, not just a lock.
 
 ## Remember
 A local lock locks one process; shared locks need a shared store, an expiry and ownership checks.
 
-## Script Overview
-- **Hook:** "We added a lock, and the job still ran twice."
-  - Show: Face to camera, overlay: 'Lock acquired x2'.
-- **Point 1:** "An in-memory lock only exists inside one process."
-  - Show: Diagram: top half, Instance A and B with separate locks.
-- **Point 2:** "Use shared storage, like Redis SET with NX and an expiry."
-  - Show: Diagram: bottom half, A gets OK and B gets nil.
-- **Point 3:** "Release only if you own it, and expect expiry races."
-  - Show: Highlight the release comment in the Example code block.
-- **Example:** "Redis SET NX PX around generateReport."
-  - Show: The Example code block, NX and PX highlighted.
-- **Takeaway:** "Local locks lock one process. Shared locks need a store, expiry and ownership."
-  - Show: Remember line as text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Redis docs: Distributed Locks with Redis](https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/) · credit: Redis

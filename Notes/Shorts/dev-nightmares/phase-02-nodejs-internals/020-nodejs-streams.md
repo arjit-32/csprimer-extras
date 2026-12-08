@@ -18,10 +18,9 @@
 *Streams keep memory near chunk size, whatever the file size.*
 
 ## How It Works
-- **Misconception:** `fs.readFile` is fine for everything.
-- **Reality:** ten concurrent requests for a 1 GB file means roughly 10 GB of memory.
+- Ten concurrent requests for a 1 GB file via `readFile` means roughly 10 GB of memory.
 - File streams read in chunks (64 KiB by default), so memory stays near chunk size.
-- `pipeline` pipes each chunk to the response, respecting backpressure.
+- `pipeline` sends each chunk to the response, respecting backpressure.
 - `pipeline` also cleans up streams on errors or client disconnects.
 
 ## Example
@@ -34,25 +33,18 @@ app.get("/video", (req, res) => {
   });
 });
 ```
-The file is sent in small chunks, so memory is flat regardless of file size.
 
 ## Watch Out
 - Big downloads, CSV exports, and log processing with `readFile` cause out-of-memory crashes under load.
 - Prefer `pipeline` over bare `.pipe()` so errors and disconnects are cleaned up.
 
+## Key Takeaways
+- `readFile` buffers the whole file in memory.
+- Streams keep memory near chunk size.
+- Use `pipeline` for backpressure and cleanup.
+
 ## Remember
 Don't buffer what you can stream.
 
-## Script Overview
-- **Hook:** "Ten users download one big file, and your server runs out of memory."
-  - Show: Terminal memory graph or `process.memoryUsage()` spiking.
-- **Point 1:** "`readFile` loads the entire file into memory before sending a byte."
-  - Show: The Diagram, top half.
-- **Point 2:** "Streams move small chunks, so memory stays flat and bytes start early."
-  - Show: The Diagram, bottom half.
-- **Point 3:** "`pipeline` handles backpressure and cleans up on errors and disconnects."
-  - Show: Code: the `pipeline(...)` call from the Example.
-- **Example:** "The video route streams the file in small chunks."
-  - Show: The Example code block, then a flat memory reading.
-- **Takeaway:** "Don't buffer what you can stream."
-  - Show: Face-to-camera with the Remember line as text.
+## Visuals to Pull Up
+- [Backpressure between readable, transform and writable streams, with an accompanying diagram](https://nodejs.org/en/guides/backpressuring-in-streams/) · credit: Node.js docs

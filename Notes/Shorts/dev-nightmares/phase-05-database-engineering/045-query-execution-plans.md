@@ -6,9 +6,15 @@
 ## Overview
 You can't tell if a query is efficient by reading the SQL. The planner decides how to run it, and EXPLAIN shows that plan.
 
+## Diagram
+```text
+ SQL --> planner picks: scan type, index, join order --> plan --> executor
+                           EXPLAIN shows this plan
+```
+*Same SQL can run very differently depending on the plan.*
+
 ## How It Works
-- **Misconception:** I can tell if a query is efficient by reading the SQL.
-- **Reality:** The planner chooses indexes, join order and scan type.
+- The planner chooses indexes, join order and scan type.
 - `EXPLAIN` shows the plan; `EXPLAIN ANALYZE` runs the query and shows real timing and row counts.
 - Look for Seq Scan on big tables, big gaps between estimated and actual rows, and expensive sorts.
 
@@ -16,31 +22,20 @@ You can't tell if a query is efficient by reading the SQL. The planner decides h
 ```sql
 EXPLAIN ANALYZE
 SELECT * FROM orders WHERE user_id = 42;
-
--- Seq Scan on orders  (cost=... rows=...)   <- no index used
+-- Seq Scan on orders ...        <- no index used
 -- After CREATE INDEX on user_id:
 -- Index Scan using idx_orders_user_id ...
 ```
-Seq Scan means every row was read; Index Scan means the index was used.
+- Seq Scan reads every row; Index Scan uses the index.
 
 ## Watch Out
-- EXPLAIN ANALYZE actually executes the query; for INSERT/UPDATE/DELETE, wrap it in a transaction and roll back.
-- Teams add indexes blindly based on guesses; the plan shows the real bottleneck.
-- Compare actual time and rows against estimates to find the slow node.
+- `EXPLAIN ANALYZE` really executes the query. For INSERT/UPDATE/DELETE, wrap it in a transaction and roll back.
+- Don't add indexes blindly; the plan shows the real bottleneck.
+
+## Key Takeaways
+- The SQL does not tell you how it runs; the plan does.
+- Use EXPLAIN ANALYZE to see real time and rows.
+- Find the slow node before changing anything.
 
 ## Remember
 Measure with EXPLAIN ANALYZE before optimizing.
-
-## Script Overview
-- **Hook:** "We guessed the problem for days. EXPLAIN showed it in seconds."
-  - Show: Face to camera, then terminal with EXPLAIN output.
-- **Point 1:** "The planner decides how your SQL actually runs."
-  - Show: Text overlay: 'SQL says what, planner says how'.
-- **Point 2:** "EXPLAIN ANALYZE gives real timings and row counts."
-  - Show: Terminal showing EXPLAIN ANALYZE output.
-- **Point 3:** "Watch for Seq Scans and gaps between estimated and actual rows."
-  - Show: Highlight Seq Scan in the output.
-- **Example:** "A Seq Scan on orders becomes an Index Scan after indexing."
-  - Show: The Example SQL before and after CREATE INDEX.
-- **Takeaway:** "Measure with EXPLAIN ANALYZE before optimizing."
-  - Show: Remember line as text overlay.

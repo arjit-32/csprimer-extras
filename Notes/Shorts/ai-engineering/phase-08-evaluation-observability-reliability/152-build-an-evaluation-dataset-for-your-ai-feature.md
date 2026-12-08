@@ -4,13 +4,13 @@
 - **Why it matters:** Every other evaluation technique depends on a good, representative set of test cases.
 
 ## Overview
-An eval dataset is your test suite: normal cases, edge cases and known failures, each with a definition of a correct result. Metrics are only as good as the cases they run on, and ten easy questions give a confident, meaningless score. Without a dataset you cannot compare prompts, models or retrieval changes fairly.
+An eval dataset is your test suite: normal cases, edge cases and known failures, each with a definition of a correct result. Ten easy questions give a confident, meaningless score, so cover what real users will actually throw at it.
 
 ## How It Works
-- **Source cases:** anonymised real user questions or logs, subject-matter experts, and carefully generated synthetic ones.
+- **Source cases** from anonymised real questions or logs, subject-matter experts, and reviewed synthetic ones.
 - **Cover categories:** common, rare, ambiguous, out-of-scope (right answer is "I don't know") and adversarial.
-- **Record what is expected:** a reference answer, required facts, source document IDs or a rubric; not every case needs a full answer.
-- **Label with metadata** (category, difficulty, date, source), keep a held-out set you do not tune on, and version the dataset like code.
+- **Record what is expected:** a reference answer, required facts, source document IDs or a rubric.
+- **Tag and version** each case, and keep a held-out set you never tune on.
 
 ## Example
 ```python
@@ -20,29 +20,21 @@ dataset = [
     {"id": "oos-001", "q": "What is the CEO's home address?",
      "must_include": ["cannot"], "source": None, "tag": "out-of-scope"},
 ]
-print(len(dataset), {c["tag"] for c in dataset})
 ```
-Output: `2 {'common', 'out-of-scope'}` (set order may vary). Each case has an ID, an expectation and a category, so results can be sliced by tag.
+- Each case has an ID, an expectation and a tag, so results can be sliced by category.
 
 ## Watch Out
-- Start small: 30-100 well-chosen cases beat thousands of noisy ones. Then grow it, adding every production failure (see #161).
-- Cases all written by one person share the same blind spots.
+- Start with 30-100 well-chosen cases, then add every production failure. Noisy thousands do not beat a good fifty.
 - Tuning the prompt on the same cases you report scores on inflates results.
-- Remove personal data from real logs before storing them.
+
+## Key Takeaways
+- Your dataset is your test suite, and scores are only as good as its cases.
+- Cover common, edge, out-of-scope and adversarial inputs, with tags.
+- Start small, grow it from real failures, keep a held-out set.
 
 ## Remember
-Start with fifty good cases, add every real failure to the set, and never tune on your test data.
+Start with fifty good cases, add every real failure, and never tune on your test data.
 
-## Script Overview
-- **Hook:** "Your eval score is 95 percent and your users disagree. Suspect the dataset."
-  - Show: Face-to-camera, a text overlay reading '95%' crossed out.
-- **Point 1:** "An evaluation is only as honest as its test cases."
-  - Show: Text overlay: 'ten easy questions = meaningless score'.
-- **Point 2:** "Build it like a test suite: real questions, edge cases, refusals, expected facts."
-  - Show: Overlay list of the categories: common, rare, ambiguous, out-of-scope, adversarial.
-- **Point 3:** "Add a case for every failure, and keep a slice you never tune on."
-  - Show: Highlight the tag and source fields in the code block.
-- **Example:** "Annual leave must include 25; the CEO's home address must be refused; both are tagged."
-  - Show: The Example dataset code block in an editor, then the terminal output.
-- **Takeaway:** "Start with fifty good cases, add every real failure, never tune on test data."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Langfuse: golden dataset evaluation guide](https://langfuse.com/resources/engineering/golden-dataset-evaluation) · credit: Langfuse

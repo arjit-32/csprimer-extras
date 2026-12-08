@@ -4,53 +4,36 @@
 - **Why it matters:** The schema is the contract between the model and your code; a clear one cuts wrong arguments and retries.
 
 ## Overview
-The model generates tool arguments as JSON, so it needs to know exactly what each field means and which values are allowed. Ambiguous schemas lead to invented fields, wrong formats and wrong calls. The schema is the contract between model and code.
+The model writes tool arguments as JSON, so it must know what each field means and which values are allowed. Treat the schema like an API for a smart new colleague who cannot ask questions.
 
 ## How It Works
-- Most providers describe a tool as name, description and a JSON Schema for parameters.
-- Name: specific verb plus noun (`search_policies`, not `search`).
-- Description: what it does, when to use it, what it returns, any limits.
-- Parameters: each with a type and short description; use `enum` for fixed choices, `required`, and min/max where supported.
-- Prefer a few flat parameters over deeply nested objects.
-- Return concise, structured results, since output goes back into the context.
+- A tool is a name, a description and a JSON Schema for parameters.
+- Name: verb plus noun (`search_policies`, not `search`).
+- Description: what it does, when to use it, what it returns.
+- Parameters: types, short descriptions, `enum` for fixed choices, `required`, min/max. Prefer a few flat fields.
 
 ## Example
 ```python
-tool = {
-    "name": "search_policies",
-    "description": "Search HR policy docs. Use for leave, benefits, conduct.",
-    "parameters": {
-        "type": "object",
-        "properties": {
-            "query": {"type": "string", "description": "Keywords, not a full sentence"},
-            "department": {"type": "string", "enum": ["hr", "finance", "it"]},
-            "limit": {"type": "integer", "minimum": 1, "maximum": 10},
-        },
-        "required": ["query"],
-    },
-}
+"parameters": {"type": "object", "properties": {
+    "query": {"type": "string", "description": "Keywords, not a sentence"},
+    "department": {"type": "string", "enum": ["hr", "finance", "it"]},
+    "limit": {"type": "integer", "minimum": 1, "maximum": 10}},
+  "required": ["query"]}
 ```
-The enum stops invented departments and the bounds stop huge result sets. The wrapper key (`parameters` vs `input_schema`) differs per provider.
+The enum stops invented departments; the bounds stop huge result sets. The wrapper key (`parameters` vs `input_schema`) differs per provider.
 
 ## Watch Out
-- Treat schema changes like API changes: version and test them.
-- Still validate arguments in code (#111); the schema alone is not enough.
-- Keep outputs small; huge results burn tokens and distract the model.
-- Common mistake: free-text parameters where an enum would remove ambiguity.
+- Keep outputs small and structured; they go back into the context.
+- Still validate arguments in code. Version schema changes like API changes.
+
+## Key Takeaways
+- A precise schema prevents invented fields and wrong formats.
+- Use enums and bounds instead of free text.
+- The schema guides the model; your code must still check.
 
 ## Remember
 Design the tool like an API for a smart new colleague who cannot ask questions.
 
-## Script Overview
-- **Hook:** "Your model invented a department that does not exist. What stopped it from doing that?"
-  - Show: Face to camera, then a text overlay of the bad call.
-- **Point 1:** "The schema is the contract between the model and your code."
-  - Show: The tool dict in the Python code block.
-- **Point 2:** "Use specific names, clear descriptions, and an enum for fixed choices."
-  - Show: Highlight name, description and the enum line.
-- **Point 3:** "Keep parameters flat, and return small structured results."
-  - Show: Text overlay: flat params, concise output.
-- **Example:** "The enum stops invented departments, and the bounds stop huge result sets."
-  - Show: The code block, highlighting enum and maximum.
-- **Takeaway:** "Design the tool like an API for a smart new colleague who cannot ask questions."
-  - Show: Face to camera with the line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Anthropic Engineering: Writing effective tools for agents](https://anthropic.com/engineering/writing-tools-for-agents) · credit: Anthropic

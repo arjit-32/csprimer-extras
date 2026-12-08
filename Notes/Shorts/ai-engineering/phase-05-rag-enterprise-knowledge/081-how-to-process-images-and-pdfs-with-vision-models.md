@@ -4,7 +4,7 @@
 - **Why it matters:** Charts, diagrams and screenshots hold knowledge that text extraction and OCR lose.
 
 ## Overview
-An architecture diagram or sales chart carries meaning in its shape, not its words; OCR only gives scattered labels. Without something that understands the picture, that knowledge is missing from your RAG index.
+An architecture diagram or sales chart carries meaning in its shape, while OCR only returns scattered labels. A vision model can describe it in text, which you then index like any other content.
 
 ## Diagram
 ```text
@@ -18,41 +18,31 @@ page / figure --> render as image --> vision model + instruction
 ## How It Works
 - Render the page or crop the figure as an image.
 - Send it with a clear instruction (describe, transcribe the table, summarise the chart).
-- Store the returned text with the page number and a flag saying it is model-generated.
-- Chunk and embed that text like any other content, optionally linking the original image.
+- Store the returned text with the page number and a model-generated flag.
+- Chunk and embed it like any other text.
 
 ## Example
-Provider-neutral pseudo-code; the exact SDK differs:
+Provider-neutral pseudo-code:
 
 ```python
-description = vision_model(
-    image=page_png,
-    prompt="Transcribe the table as markdown. Do not guess missing values.",
-)
-index.add(text=description, meta={"page": 12, "source": "q3.pdf", "generated": True})
+text = vision_model(image=page_png,
+    prompt="Transcribe the table as markdown. Do not guess missing values.")
+index.add(text=text, meta={"page": 12, "source": "q3.pdf", "generated": True})
 ```
 
-The output is searchable text. The generated flag lets you treat it with more caution than original text.
-
 ## Watch Out
-- Vision calls are slower and pricier than OCR; use them only for pages that need it.
-- Models can misread numbers or invent details; verify important values and tell the model not to guess.
+- Vision calls are slower and pricier than OCR, and models can misread numbers or invent details, so verify important values.
 - You are sending page images to a provider; check your data rules.
-- Generated descriptions are derived content, not ground truth.
+
+## Key Takeaways
+- Vision models turn charts and diagrams into searchable text.
+- Use them only on pages that need them.
+- Generated text is derived, not ground truth, so flag it.
 
 ## Remember
 Vision models can unlock diagrams and charts, but treat what they write as derived, not verified.
 
-## Script Overview
-- **Hook:** "A chart holds the answer, but OCR only sees scattered labels."
-  - Show: Face-to-camera, then a bar chart with a few OCR-style labels floating over it.
-- **Point 1:** "Send the image to a vision model with a clear instruction."
-  - Show: Diagram: the top row.
-- **Point 2:** "Store the output with page number and a generated flag, then embed it."
-  - Show: Diagram: the bottom row.
-- **Point 3:** "Verify numbers, and check privacy rules before sending page images."
-  - Show: Text overlay: 'Derived, not verified'.
-- **Example:** "Ask the model to transcribe a table as markdown, and tell it not to guess."
-  - Show: Code block from Example, highlighting the prompt and the generated flag.
-- **Takeaway:** "Vision models can unlock diagrams and charts, but treat what they write as derived, not verified."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [NVIDIA: introduction to multimodal RAG](https://developer.nvidia.com/blog/an-easy-introduction-to-multimodal-retrieval-augmented-generation) · credit: NVIDIA
+- [Microsoft: integrating vision into RAG applications](https://techcommunity.microsoft.com/blog/azuredevcommunityblog/integrating-vision-into-rag-applications/4239460) · credit: Microsoft Tech Community

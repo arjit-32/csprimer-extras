@@ -19,42 +19,29 @@ One Node process serves many requests concurrently, and module-level variables a
 *Every await lets another request run and touch shared variables.*
 
 ## How It Works
-- **Misconception:** each request runs separately, so a module-level variable is safe temporary storage.
-- **Reality:** every `await` lets another request run.
-- Request A sets `currentUser` and waits; request B overwrites it; A resumes and reads B's user.
+- Every `await` lets another request run.
+- Request A sets `currentUser` and waits; B overwrites it; A resumes and reads B's user.
 - Keep per-request data on `req`, `res.locals`, or in `AsyncLocalStorage`.
 
 ## Example
 ```js
 let currentUser;                    // shared by ALL requests
 app.use(async (req, res, next) => {
-  currentUser = await loadUser(req);
-  next();
+  currentUser = await loadUser(req); next();
 });
 app.get("/me", (req, res) => res.json(currentUser));   // leak
-
-// fix
-app.use(async (req, res, next) => { req.user = await loadUser(req); next(); });
+// fix: req.user = await loadUser(req);
 ```
-`req.user` belongs to one request only, so it is isolated.
+- `req.user` belongs to one request only.
 
 ## Watch Out
 - Users see other users' profiles, orders, or tokens.
-- It rarely appears in testing because it needs concurrent load, so it often reaches production.
+- It needs concurrent load to appear, so it rarely shows in testing and often reaches production.
+
+## Key Takeaways
+- Module-level variables are shared by every request.
+- Each await lets another request interleave.
+- Attach per-request data to the request.
 
 ## Remember
 Never keep per-request data in module-level variables; attach it to the request.
-
-## Script Overview
-- **Hook:** "A user saw someone else's profile, and the code looked fine."
-  - Show: Face-to-camera, then the Diagram timeline.
-- **Point 1:** "One process handles many requests, and every await lets another one run."
-  - Show: The Diagram, A and B interleaving.
-- **Point 2:** "A module-level variable is shared, so request B overwrites request A's value."
-  - Show: The Diagram, the overwrite line highlighted.
-- **Point 3:** "Keep per-request data on `req`, `res.locals` or `AsyncLocalStorage`."
-  - Show: Code: the fixed middleware using `req.user`.
-- **Example:** "The `/me` route leaks data until the user moves onto `req`."
-  - Show: The Example code block, leak then fix.
-- **Takeaway:** "Never keep per-request data in module-level variables; attach it to the request."
-  - Show: Face-to-camera with the Remember line as text.

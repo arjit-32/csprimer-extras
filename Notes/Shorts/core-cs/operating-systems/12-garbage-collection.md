@@ -6,11 +6,18 @@
 ## Overview
 Garbage collection (GC) automatically frees heap memory the program can no longer reach. It removes the need for manual `free()` and prevents bugs like use-after-free and double free.
 
+## Diagram
+```text
+   roots (globals, stack) --> A --> B        C --> D
+                              ^ reachable     ^ unreachable: collected
+```
+*Mark everything reachable from the roots; reclaim the rest.*
+
 ## How It Works
 - The GC starts from roots (globals, stack variables) and marks every object reachable from them.
-- Anything unmarked is unreachable garbage and is reclaimed.
-- Generational GC (V8, JVM) relies on most objects dying young: a small young generation is collected often and cheaply; survivors are promoted to an old generation collected less often.
-- Collection can pause the program (stop-the-world); modern collectors reduce this with incremental, concurrent and parallel work.
+- Anything unmarked is garbage and is reclaimed.
+- Generational GC (V8, JVM) bets that most objects die young: a small young generation is collected often and cheaply; survivors move to an old generation collected less often.
+- Collection can pause the program; modern collectors reduce this with incremental, concurrent and parallel work.
 
 ## Example
 ```js
@@ -20,26 +27,22 @@ app.get('/u/:id', (req, res) => {
   res.sendStatus(200);
 });
 ```
-Everything stored stays reachable, so memory grows until the process crashes. Per-request listeners never removed do the same. Inspect with `node --trace-gc app.js` or a heap snapshot via `node --inspect`.
+- Everything stored stays reachable, so memory grows until the process crashes.
+- Inspect with `node --trace-gc app.js` or a heap snapshot.
 
 ## Watch Out
 - GC frees what you can't reach, not what you're done using, so it doesn't prevent leaks.
-- Reference counting frees at count zero but can't handle cycles; tracing GC (V8, JVM) handles cycles.
-- Huge old-generation heaps mean longer pauses and latency spikes.
+- Huge old-generation heaps can mean longer pauses and latency spikes.
+
+## Key Takeaways
+- GC frees memory no longer reachable from the roots.
+- Most objects die young, so generational GC is cheap.
+- Forgotten references (caches, listeners) still leak.
 
 ## Remember
 GC frees what you can't reach, not what you're done using.
 
-## Script Overview
-- **Hook:** "Who cleans up your memory in JavaScript?"
-  - Show: Face-to-camera, then a terminal running node --trace-gc.
-- **Point 1:** "GC marks everything reachable from roots and frees the rest."
-  - Show: Hand-drawn sketch: roots with arrows to objects, one orphan crossed out.
-- **Point 2:** "Generational GC collects young objects often and old ones rarely."
-  - Show: Text overlay: young generation vs old generation.
-- **Point 3:** "Reachable means never freed, so leaks still happen."
-  - Show: Text overlay: reachable = kept.
-- **Example:** "A global cache that stores every request grows until the process crashes."
-  - Show: The cache code block in the Example section.
-- **Takeaway:** "GC frees what you can't reach, not what you're done using."
-  - Show: Face-to-camera with the Remember line as text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [V8 blog: Trash talk, the Orinoco garbage collector (generational GC figures)](https://v8.dev/blog/trash-talk) · credit: V8 team (v8.dev)
+- [V8 blog: Orinoco, young generation garbage collection](https://v8.dev/blog/orinoco-parallel-scavenger) · credit: V8 team (v8.dev)

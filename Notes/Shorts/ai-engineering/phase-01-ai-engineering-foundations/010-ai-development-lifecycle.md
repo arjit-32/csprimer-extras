@@ -1,10 +1,10 @@
 # The Engineering Lifecycle of an AI Feature
 
 - **Series:** AI Engineering → Phase 1 — AI Engineering Foundations (#10)
-- **Why it matters:** AI features need a measure-and-iterate loop; shipping without it means you can't tell if changes help or hurt.
+- **Why it matters:** AI features need a measure-and-iterate loop; without it you can't tell if changes help or hurt.
 
 ## Overview
-Traditional code is deterministic: it passes tests or it doesn't. AI output varies and can drift after launch, so quality must be measured on sample data. The lifecycle is a loop, not a line: define, prototype, evaluate, improve, deploy, monitor, repeat.
+Traditional code passes tests or it doesn't. AI output varies and can drift after launch, so quality must be measured on sample data. The lifecycle is a loop, not a line.
 
 ## Diagram
 ```text
@@ -20,42 +20,32 @@ Traditional code is deterministic: it passes tests or it doesn't. AI output vari
 *A loop, not a line: evaluation repeats after every change.*
 
 ## How It Works
-- Define what the feature does, for whom, and what counts as a good answer.
-- Collect real questions with expected answers, including hard and failure cases.
-- Prototype the simplest thing that could work (often a prompt plus retrieval).
-- Evaluate: run the examples, score, read failures; improve the prompt, retrieval, model or validation and re-run the same set.
-- Deploy gradually with limits, logging and security; monitor quality, cost, latency and errors, and feed real failures back into the example set.
+- Define the feature and what a good answer looks like.
+- Collect real questions with expected answers, including hard cases.
+- Prototype the simplest thing, then evaluate: run the set, score, read failures, change one thing, re-run.
+- Deploy with logging and limits; feed real production failures back into the set.
 
 ## Example
 ```python
 cases = [("leave days?", "30"), ("notice period?", "60")]
-
-def score(app):
-    return sum(exp in app(q) for q, exp in cases) / len(cases)
+score = lambda app: sum(exp in app(q) for q, exp in cases) / len(cases)
 
 print(score(lambda q: "You get 30 days"))   # 0.5
 ```
-Output: `0.5`. Change the app, re-run `score`, and see whether the number goes up. That number, not gut feeling, decides whether a change ships.
+- Change the app, re-run `score`, and ship only if the number improves.
 
 ## Watch Out
-- Build the evaluation set early; it is your test suite for AI behavior.
-- Version prompts and models so a regression can be traced and rolled back.
-- Common mistake: tweaking prompts by feel with no fixed examples.
-- Common mistake: treating launch as the end; production inputs differ from your test inputs.
+- Tweaking prompts by feel, with no fixed examples, is guessing.
+- Launch isn't the end: production inputs differ from your test inputs.
+
+## Key Takeaways
+- Evaluation is the test suite for AI behavior.
+- Re-run the same fixed set after every change.
+- Production failures become new test cases.
 
 ## Remember
-Measure on a fixed example set before and after every change, and let production failures become new test cases.
+Measure on a fixed example set before and after every change.
 
-## Script Overview
-- **Hook:** "You changed the prompt. Did the app get better or worse?"
-  - Show: Face-to-camera, then a before-and-after prompt diff.
-- **Point 1:** "AI development is a loop, not a line."
-  - Show: The lifecycle diagram, tracing the loop with a cursor.
-- **Point 2:** "Keep a fixed example set and score every change against it."
-  - Show: Highlight the evaluate box; text overlay: same cases, every time.
-- **Point 3:** "Production failures feed back in as new test cases."
-  - Show: Diagram, tracing monitor back to define.
-- **Example:** "A tiny score function returns 0.5 on two cases."
-  - Show: Terminal running the Example code, then showing the number change.
-- **Takeaway:** "Measure before and after every change; failures become tests."
-  - Show: Face-to-camera, Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Microsoft Learn: development lifecycle of an LLM app (initialization, experimentation, evaluation, production)](https://learn.microsoft.com/en-us/training/modules/get-started-prompt-flow/2-understand-lifecycle) · credit: Microsoft Learn

@@ -4,49 +4,37 @@
 - **Why it matters:** AI assistants touch many documents and tools; you need an access model that scales beyond a few roles.
 
 ## Overview
-RBAC and ABAC are two ways to model access rules. Hard-coding "if user is admin" does not scale to rules like "managers see their department's documents, but not HR files, unless on the legal team", and inconsistent logic leaks.
+RBAC and ABAC are two ways to model access rules. Hard-coded "if user is admin" cannot express "managers see their department's documents, but not HR files", and inconsistent logic leaks.
 
 ## How It Works
-- **RBAC:** permissions attach to roles (viewer, editor, admin) and users get roles. Simple and auditable.
-- **ABAC:** policies are rules over attributes of user, resource, action and context (department, sensitivity, region, time). More flexible and fine-grained, but harder to reason about.
-- RBAC suffers role explosion when rules get specific; ABAC computes from attributes instead.
-- Many systems combine them: roles for coarse access, attributes for document-level conditions.
-- For RAG, document metadata (department, sensitivity, tenant) is the resource attribute set the retrieval filter uses.
+- RBAC: permissions attach to roles (viewer, editor, admin) and users get roles. Simple and auditable.
+- ABAC: rules over attributes of user, resource, action and context (department, sensitivity, region). Flexible and fine-grained, but harder to reason about.
+- RBAC suffers role explosion as rules get specific. Many systems use roles for coarse access and attributes for document-level checks.
+- For RAG, document metadata (department, sensitivity, tenant) is what the retrieval filter evaluates.
 
 ## Example
-Output: `True` then `False`. The role gates coarse access; attributes decide per document.
-
 ```python
 def can_read(user, doc):
-    if "reader" not in user["roles"]:                # RBAC
+    if "reader" not in user["roles"]:                # RBAC: coarse
         return False
-    return (user["dept"] == doc["dept"]              # ABAC
+    return (user["dept"] == doc["dept"]              # ABAC: per document
             and doc["sensitivity"] <= user["clearance"])
-
-u = {"roles": ["reader"], "dept": "finance", "clearance": 2}
-print(can_read(u, {"dept": "finance", "sensitivity": 1}))
-print(can_read(u, {"dept": "hr", "sensitivity": 1}))
 ```
+- A finance reader with clearance 2 can read a finance doc at sensitivity 1 (`True`), but not an HR doc (`False`).
 
 ## Watch Out
-- Use one policy decision point, called from retrieval and tool execution alike.
-- Keep attributes accurate and synced from your identity provider; stale attributes mean wrong access.
+- Use one policy decision point, called from both retrieval and tool execution.
+- Stale attributes mean wrong access, so sync them from your identity provider.
+
+## Key Takeaways
+- Roles for coarse access, attributes for fine-grained.
+- One shared policy for retrieval and tools.
 - Policy engines (for example OPA) help once rules grow.
-- Common mistake: separate permission logic in the app, vector store and tools that drift apart.
 
 ## Remember
 Use roles for coarse access and attributes for fine-grained decisions, from one shared policy.
 
-## Script Overview
-- **Hook:** "Managers see their department's files, except HR, unless they are legal. Is that a role?"
-  - Show: Face-to-camera, then that rule as a text overlay.
-- **Point 1:** "RBAC attaches permissions to roles: simple and auditable."
-  - Show: Text overlay: user -> role -> permissions.
-- **Point 2:** "ABAC evaluates attributes of user, resource and context: flexible but harder to reason about."
-  - Show: Text overlay: department, sensitivity, region, time.
-- **Point 3:** "Combine them: roles for coarse access, attributes for per-document decisions."
-  - Show: Text overlay: 'role gate, then attribute check'.
-- **Example:** "One finance reader gets True for a finance doc and False for an HR doc."
-  - Show: The Python code block and its two printed results.
-- **Takeaway:** "Roles for coarse access, attributes for fine-grained decisions, one shared policy."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [WorkOS: RBAC vs ABAC (side-by-side images)](https://workos.com/blog/rbac-vs-abac) · credit: WorkOS
+- [AWS Prescriptive Guidance: types of access control (RBAC, ABAC comparison table)](https://docs.aws.amazon.com/prescriptive-guidance/latest/saas-multitenant-api-access-authorization/access-control-types.html) · credit: AWS

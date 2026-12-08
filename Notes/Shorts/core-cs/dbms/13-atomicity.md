@@ -21,14 +21,13 @@ Result: no order, no items. Never "order with 1 item".
 *A failure partway through undoes every earlier statement in the transaction.*
 
 ## How It Works
-- While a transaction runs, the database records enough to undo its changes (an undo log, or in PostgreSQL, old row versions that simply stay invisible).
-- `COMMIT` marks it finished, and its changes become visible together.
-- `ROLLBACK`, an error, or a crash before commit means the changes are undone or ignored.
-- After a crash, recovery uses the write-ahead log (WAL) to finish committed work and discard unfinished work.
+- The database records enough to undo changes (an undo log, or in PostgreSQL, old row versions that stay invisible).
+- `COMMIT` makes all changes visible together. `ROLLBACK`, an error, or a crash before commit undoes or ignores them.
+- After a crash, recovery uses the write-ahead log (WAL) to redo committed work and discard unfinished work.
 - In PostgreSQL, an error aborts the whole transaction until you roll back (or use a `SAVEPOINT`).
 
 ## Example
-`POST /orders` inserts an order, then 3 items. The third violates a constraint. Without a transaction you keep an order with 2 items. With one, `ROLLBACK` removes everything.
+`POST /orders` inserts an order, then items. One item violates a constraint. Without a transaction you keep a half-built order. With one, `ROLLBACK` removes everything.
 
 ```sql
 BEGIN;
@@ -38,22 +37,17 @@ ROLLBACK;  -- order 1 does not exist
 ```
 
 ## Watch Out
-- Atomicity is about whether a transaction happens fully. Durability is about whether a committed one stays after a crash.
-- It lets error handling be "roll back and retry" instead of manual cleanup of half-written rows.
+- Atomicity is whether a transaction happens fully. Durability is whether a committed one survives a crash.
+- Error handling becomes "roll back and retry", not manual cleanup of half-written rows.
+
+## Key Takeaways
+- A failed transaction leaves no trace.
+- Logs let the database undo or finish work after errors and crashes.
+- Handle failure by rolling back and retrying.
 
 ## Remember
 Atomicity means a failed transaction leaves no trace.
 
-## Script Overview
-- **Hook:** "An order is saved but its items aren't. How did that happen?"
-  - Show: face-to-camera, an order row with zero items on screen
-- **Point 1:** "Atomicity: every change in a transaction applies, or none do."
-  - Show: the rollback diagram
-- **Point 2:** "The database keeps undo information, and the WAL drives crash recovery."
-  - Show: text overlay: undo log, WAL
-- **Point 3:** "Don't confuse it with durability, which is about surviving a crash after commit."
-  - Show: two-column text: atomicity vs durability
-- **Example:** "The third item fails, and ROLLBACK removes the whole order."
-  - Show: the BEGIN ... ROLLBACK code block
-- **Takeaway:** "A failed transaction leaves no trace."
-  - Show: text overlay of the Remember line
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [AWS: what is atomicity in a database](https://aws.amazon.com/what-is/atomicity-in-a-database/) · credit: Amazon Web Services

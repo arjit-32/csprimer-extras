@@ -4,66 +4,48 @@
 - **Why it matters:** Research is the classic open-ended agent task; adding hard bounds is what makes it safe to ship.
 
 ## Overview
-A bounded research agent searches, reads and writes up a cited answer within hard limits. "Research this topic" has no natural end, so an unbounded agent keeps searching, drifts off-topic and returns long unsupported answers. Bounds give predictable cost and a defined finish.
+"Research this topic" has no natural end, so an unbounded agent keeps searching, drifts and writes unsupported answers. A bounded research agent gathers short notes within hard limits, then writes a cited answer only from those notes.
 
 ## Diagram
 ```text
-question
-   |
-   v
-+------+   query   +----------+   note + source id   +-------+
-| Plan |---------->| Search / |--------------------->| Notes |
-+------+  (deduped)|  Read    |                      +---+---+
-   ^               +----------+                          |
-   |   bounds: max steps, tokens, time, domains          |
-   +------------ loop until done or bound hit <----------+
-                                                         |
-                                           +-------------v----+
-                                           | Write cited answer|
-                                           +------------------+
+ question -> Plan -> Search/Read -> Notes (+ source IDs)
+               ^   bounds: steps, tokens, time, domains  |
+               +------ loop until done or bound hit -----+
+                                                         v
+                                        Write cited answer from notes
 ```
-*A bounded loop gathers notes, then writes only from those notes.*
+*Gather notes in a bounded loop, then write only from them.*
 
 ## How It Works
-- **Plan:** the model proposes a few focused queries. **Gather loop:** call search and read tools, storing short notes with source IDs, not full pages.
-- **Bounds:** max steps, tool calls per type, token budget, wall-clock timeout and allowed sources/domains.
-- **Dedupe:** skip repeated queries and already-read sources.
-- **Stop:** when the model has enough or a bound hits. **Synthesize:** the final call uses only the notes, and every claim cites a source ID.
-- Optionally verify that cited sources support the claims. If evidence is thin, say so rather than fill gaps.
+- Plan a few focused queries; store short notes with source IDs, not full pages.
+- Bounds: max steps, per-tool limits, token budget, timeout, allowed domains.
+- Dedupe repeated queries and already-read sources.
+- Synthesize from the notes only, citing a source ID per claim. If evidence is thin, say so.
 
 ## Example
-`decide_next`, `run_search`, `summarize` and `write_answer` are placeholders. Result: at most 6 searches, then one cited write-up.
-
+`decide_next`, `run_search`, `summarize`, `write_answer` are placeholders.
 ```python
 notes, seen = [], set()
 for step in range(MAX_STEPS):               # e.g. 6
-    action = decide_next(question, notes)   # {"query": ...} or {"done": true}
-    if action.get("done") or action["query"] in seen:
-        break
+    action = decide_next(question, notes)
+    if action.get("done") or action["query"] in seen: break
     seen.add(action["query"])
-    notes.append(summarize(run_search(action["query"])))  # short note + source id
+    notes.append(summarize(run_search(action["query"])))
 return write_answer(question, notes)        # cited, only from notes
 ```
 
 ## Watch Out
-- Treat fetched content as untrusted; it can contain injected instructions.
-- Restrict domains or use your own index (e.g. company wiki) for internal assistants.
-- Keep notes compact to protect context, with raw pages in storage for audit.
-- Report when a bound stopped the run, so users know results may be partial. Common mistake: letting the answer draw on model memory instead of the notes.
+- Fetched content is untrusted and can carry injected instructions. Restrict domains where you can.
+- Tell users when a bound stopped the run, since results may be partial.
+
+## Key Takeaways
+- Give the agent a budget and a stop rule.
+- Keep compact notes with source IDs.
+- Answer only from the notes, not model memory.
 
 ## Remember
 Give a research agent a budget and a stop rule, and make it answer only from cited notes.
 
-## Script Overview
-- **Hook:** "'Research this' has no natural end, so an unbounded agent never stops."
-  - Show: Face-to-camera, then a terminal with a runaway search counter.
-- **Point 1:** "Plan a few queries, then gather short notes with source IDs."
-  - Show: The Diagram, highlighting Plan, Search and Notes.
-- **Point 2:** "Hard bounds: max steps, token budget, timeout, allowed domains, deduped queries."
-  - Show: The Diagram's bounds line, with a text overlay of the limits.
-- **Point 3:** "The final answer uses only the notes, with every claim cited."
-  - Show: The Diagram's last box, highlighting 'cited answer'.
-- **Example:** "A loop capped at six searches, then one cited write-up."
-  - Show: The Python code block, highlighting MAX_STEPS and the seen set.
-- **Takeaway:** "Budget, stop rule, and answers only from cited notes."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [NVIDIA AI-Q blueprint: Shallow Researcher agent (bounded tool loop with budget)](https://docs.nvidia.com/aiq-blueprint/2.2.1/architecture/agents/shallow-researcher.html) · credit: NVIDIA

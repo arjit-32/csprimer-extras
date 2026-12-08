@@ -4,29 +4,23 @@
 - **Why it matters:** Two employees asking the same question should get answers based only on what each is allowed to see.
 
 ## Overview
-Documents have different access levels. If the assistant retrieves everything and relies on a prompt saying "do not reveal secrets", it will eventually leak. Permissions must be enforced by code before the model sees the text.
+If the assistant retrieves everything and a prompt says "do not reveal secrets", it will eventually leak. Permissions must be enforced by code before the model sees any text.
 
 ## Diagram
 ```text
- Same question: "What is the bonus policy?"
-
- HR user    --> groups: [hr, everyone] --+
-                                         +--> ACL filter --> index
- Other user --> groups: [everyone]     --+         |
-                                                   v
-              HR sees HR docs + public docs; Other sees public only
-                                                   |
-                                                   v
-                                         LLM sees only allowed text
+ "What is the bonus policy?"
+ HR user    groups [hr, everyone] --+
+ Other user groups [everyone]     --+--> ACL filter --> index
+                                              |
+              LLM sees only text this user could already open
 ```
-*The filter runs in code before retrieval, so the model never sees forbidden text.*
+*The filter runs in code before retrieval.*
 
 ## How It Works
-- Authentication says who you are; entitlements say what you may see or do. The model should only receive text the user could already open.
-- Authenticate (for example a verified token) and resolve identity, tenant, groups and roles.
-- Documents carry access metadata copied from the source system; keep it in sync, including revoked access.
-- Retrieval filters by the user's entitlements, so unauthorized chunks are never fetched.
-- Call tools or MCP servers with the user's identity or a scoped on-behalf-of token, not a powerful shared service account; log access decisions and apply the same checks to caches and citations.
+- Authentication says who you are. Entitlements say what you may see or do.
+- Resolve identity, tenant, groups and roles from a verified token.
+- Documents carry access metadata copied from the source system, kept in sync including revocations.
+- Call tools with the user's identity or a scoped token, not a powerful shared service account.
 
 ## Example
 ```python
@@ -35,27 +29,16 @@ def retrieve(q_vec, user):
     return index.query(q_vec, top_k=5,
                        filter={"acl": {"$in": allowed}})
 ```
-Filter syntax varies by vector database. Two users, same question: the HR user sees HR documents and the other does not, so answers differ. The model never sees what the filter excluded.
+- Filter syntax varies by vector database. The HR user gets HR documents and the other does not, so answers differ.
 
 ## Watch Out
-- Never rely on prompt wording as a security control.
-- Entitlement sync lag is a risk; consider live checks at query time for sensitive sources.
-- Even a document's existence can be sensitive; do not leak titles in error messages.
-- Avoid a shared service account that reads everything; test with different roles on every release.
+- Never use prompt wording as a security control.
+- Entitlement sync lag is a risk. Check live for sensitive sources, and apply the same filter to caches and citations.
+
+## Key Takeaways
+- Filter by entitlements in code, before retrieval.
+- The model should only see what the user could open.
+- Test with different roles on every release.
 
 ## Remember
-Filter by entitlements in code before retrieval, so the model never sees what the user could not open.
-
-## Script Overview
-- **Hook:** "Two employees ask the same question and should get different answers."
-  - Show: face-to-camera with a text overlay: same question, two users
-- **Point 1:** "Authentication is who you are; entitlements are what you may see."
-  - Show: text overlay: authn versus entitlements
-- **Point 2:** "Filter retrieval by the user's groups, so forbidden text never reaches the model."
-  - Show: the diagram, tracing the two users through the ACL filter
-- **Point 3:** "Use on-behalf-of tokens for tools, not a shared super account."
-  - Show: text overlay: user-scoped token versus shared service account
-- **Example:** "A query filter on ACL groups; HR sees HR documents, others do not."
-  - Show: the retrieve() code block
-- **Takeaway:** "Enforce permissions in code, not in the prompt."
-  - Show: face-to-camera with the Remember line as text overlay
+If the user could not open it, the model must never see it.

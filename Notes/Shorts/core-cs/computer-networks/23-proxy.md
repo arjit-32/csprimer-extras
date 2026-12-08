@@ -20,10 +20,10 @@ A proxy is a server between a client and a destination that makes requests on th
 - The client is configured (or forced by the network) to send requests to the proxy.
 - The proxy opens its own connection to the destination and forwards the request.
 - The destination sees the **proxy's IP**, not the client's.
-- The proxy can filter, cache, log or require authentication. For HTTPS it can tunnel with `CONNECT` without reading contents, or inspect traffic if the client trusts its certificate.
+- The proxy can filter, cache, log or require authentication. For HTTPS it tunnels with `CONNECT`, or inspects traffic if the client trusts its certificate.
 
 ## Example
-Your company routes outbound traffic through a proxy. Node's `fetch` and `https` do not use `HTTP_PROXY` by default (check current docs for runtime proxy settings), so configure an agent. Debugging with mitmproxy works the same way.
+Node's `https` does not read `HTTP_PROXY` by default, so pass an agent. Check your Node version's docs for built-in proxy support.
 
 ```js
 const { HttpsProxyAgent } = require('https-proxy-agent');
@@ -32,23 +32,18 @@ https.get('https://api.example.com', { agent });
 ```
 
 ## Watch Out
-- **Commonly confused with reverse proxy:** a forward proxy represents the **client**; a reverse proxy represents the **server**.
-- **Commonly confused with NAT:** NAT rewrites packet headers; a proxy terminates the connection and opens a new one.
-- Corporate networks, scrapers with rotating IPs and tools like Charles or mitmproxy all rely on proxies.
+- A forward proxy represents the **client**; a reverse proxy represents the **server**.
+- NAT rewrites packet headers; a proxy terminates the connection and opens a new one.
+
+## Key Takeaways
+- A forward proxy is the client's middleman.
+- The server sees the proxy, not you.
+- Proxies filter, cache, log and anonymize.
 
 ## Remember
 A forward proxy is the client's middleman: the server talks to the proxy and never meets you.
 
-## Script Overview
-- **Hook:** "What if the server you're talking to never actually sees you?"
-  - Show: Face-to-camera, then the proxy diagram.
-- **Point 1:** "A forward proxy makes requests for the client, so the server sees the proxy's IP."
-  - Show: Diagram: highlight the Proxy box and the destination note.
-- **Point 2:** "It can filter, cache, log, or tunnel HTTPS with CONNECT."
-  - Show: Text overlay: filter, cache, log, CONNECT.
-- **Point 3:** "Don't confuse it with a reverse proxy, which fronts servers, or with NAT."
-  - Show: Text overlay: forward = client side, reverse = server side.
-- **Example:** "In Node you configure a proxy agent, and mitmproxy shows every outbound request."
-  - Show: Code block with the HttpsProxyAgent snippet from this file.
-- **Takeaway:** "The server talks to the proxy and never meets you."
-  - Show: Diagram with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Baeldung: proxy vs reverse proxy (client-side and server-side diagrams)](https://www.baeldung.com/cs/proxy-vs-reverse-proxy) · credit: Baeldung
+- [Cloudflare: what is a proxy server](https://www.cloudflare.com/learning/network-layer/what-is-a-proxy-server/) · credit: Cloudflare

@@ -4,61 +4,44 @@
 - **Why it matters:** Multi-head attention is how one transformer layer tracks several kinds of relationships at once, and it appears in every model spec.
 
 ## Overview
-One attention pass gives a single set of weights per token, but a token may need several kinds of context at once, such as the subject, the nearest verb or a referenced name. Multi-head attention runs several smaller attentions in parallel, each with its own projections, and combines them.
+One attention pass gives one set of weights per token, but a token may need several kinds of context at once: the subject, the nearest verb, a referenced name. Multi-head attention runs several smaller attentions in parallel and combines them.
 
 ## Diagram
 ```text
 vector (d_model = 8)
-   |
-   +--> split into heads
-          head 1 [4 dims]: own W_Q, W_K, W_V --> attention --+
-          head 2 [4 dims]: own W_Q, W_K, W_V --> attention --+
-                                                             |
-                                          concatenate (back to 8)
-                                                             |
-                                          x W_O (mix the heads)
-                                                             v
-                                                          output
+   +--> head 1 [4 dims]: own W_Q, W_K, W_V --> attention --+
+   +--> head 2 [4 dims]: own W_Q, W_K, W_V --> attention --+
+                                         concatenate (back to 8)
+                                         x W_O (mix the heads)
 ```
 *Each head attends separately; a final matrix mixes their outputs.*
 
 ## How It Works
-- **Split:** d_model is divided among h heads, so d_head = d_model / h. The original paper used d_model = 512 with 8 heads, giving 64 per head.
-- **Each head:** applies its own learned W_Q, W_K, W_V and runs normal attention.
-- **Concatenate:** join all head outputs back to d_model size.
-- **Mix:** a final learned matrix W_O blends the heads together.
-- **Cost:** about the same compute as one big head, since each head is smaller.
-- **Caveat:** heads are not neatly assigned jobs; some learn interpretable patterns, many are redundant.
+- Split: d_head = d_model / heads. The original paper used 512 and 8 heads, so 64 per head.
+- Each head has its own learned Q, K, V projections and runs normal attention.
+- Concatenate the head outputs, then mix with a learned matrix W_O.
+- Compute is about the same as one big head, since each head is smaller.
 
 ## Example
 ```python
 d_model, heads = 8, 2
-x = list(range(d_model))
-d_head = d_model // heads
-print([x[i * d_head:(i + 1) * d_head] for i in range(heads)])
-# [[0, 1, 2, 3], [4, 5, 6, 7]]
+x, d = list(range(d_model)), d_model // heads
+print([x[i * d:(i + 1) * d] for i in range(heads)])  # [[0,1,2,3],[4,5,6,7]]
 ```
-Each head gets its own slice of 4 numbers. In a real model each head also has its own learned projections, then outputs are concatenated and mixed.
+Each head gets its own slice. Real heads also have their own projections.
 
 ## Watch Out
-- Number of heads and layers appear in model specs; they affect size and memory but you rarely tune them.
-- Variants such as grouped-query attention share keys and values across heads to cut KV cache memory and speed inference; some modern models use it.
-- Do not claim a specific head "does grammar"; research shows mixed, partly redundant roles.
-- Common mistake: assuming more heads is always better. Gains flatten and cost grows.
+- Heads are not neatly assigned jobs; some learn clear patterns, many are redundant. Do not claim "this head does grammar".
+- Variants like grouped-query attention share keys and values across heads to shrink the KV cache.
+
+## Key Takeaways
+- Multiple heads let a layer look at the text in several ways at once.
+- Outputs are concatenated and mixed.
+- More heads is not always better.
 
 ## Remember
-Multiple heads let one layer look at the same text in several ways at once, without costing much more than one.
+Multiple heads let one layer look at the same text several ways, at about the cost of one.
 
-## Script Overview
-- **Hook:** "Why does a transformer run attention many times in parallel?"
-  - Show: face-to-camera, then the Diagram appearing.
-- **Point 1:** "One attention pass averages together every kind of context a token needs."
-  - Show: text overlay: subject, verb, referenced name.
-- **Point 2:** "Split the vector into heads, each with its own Q, K, V and weights."
-  - Show: the Diagram's two head rows.
-- **Point 3:** "Concatenate the outputs and mix them with a learned matrix."
-  - Show: the Diagram's concatenate and W_O steps.
-- **Example:** "A vector of 8 numbers splits into two heads of 4."
-  - Show: the code block and its printed slices.
-- **Takeaway:** "Many heads let one layer see the text in several ways at once."
-  - Show: face-to-camera with the Remember line overlaid.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [DataCamp: multi-head attention in transformers (tutorial with diagrams)](https://www.datacamp.com/tutorial/multi-head-attention-transformers) · credit: DataCamp

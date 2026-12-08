@@ -1,6 +1,6 @@
 # Merge vs Rebase Finally Makes Sense
 
-- **Series:** Oh Sh*t Git → Mistake Recovery (#16)
+- **Series:** Oh Sh*t Git → Mistake Recovery (#10)
 - **Why it matters:** You must pick between merge, squash, and rebase on every PR, and rebase on shared branches causes real damage.
 
 ## Overview
@@ -34,26 +34,21 @@ git rebase main
 git merge main
 ```
 - Rebase your own unshared branch to tidy it. Merge when integrating shared work, or when others use the pushed branch.
-- Rebasing your own pushed PR branch needs `--force-with-lease` (#13).
+- Rebasing your own pushed PR branch needs `git push --force-with-lease`.
 
 ## Watch Out
 - Golden rule: never rebase commits others have based work on, since it rewrites public history.
 - "Rebase for personal, merge for team" is a rule of thumb. Teams differ and many pick squash-merge, so follow your team's convention.
 - Prevention: agree on one policy and configure allowed merge methods on GitHub.
 
+## Key Takeaways
+- Merge keeps history as it happened. Rebase rewrites it into a straight line.
+- Rebase your own local work. Merge shared work.
+- Never rebase commits others have built on. Follow your team's convention.
+
 ## Remember
 Rebase to tidy your own work, merge to combine shared work, never rebase public history.
 
-## Script Overview
-- **Hook:** "Merge or rebase: both combine branches, so what actually differs?"
-  - Show: Face-to-camera with two git log --graph outputs side by side.
-- **Point 1:** "Merge adds a commit with two parents and keeps history exactly as it happened."
-  - Show: Diagram: the Merge row.
-- **Point 2:** "Rebase replays your commits on top, giving linear history with new hashes."
-  - Show: Diagram: the Rebase row.
-- **Point 3:** "Never rebase commits other people already built on."
-  - Show: Text overlay: golden rule.
-- **Example:** "Git rebase main for a tidy branch, or git merge main to keep history."
-  - Show: Code block from Example.
-- **Takeaway:** "Rebase to tidy your own work, merge to combine shared work."
-  - Show: Text overlay of the Remember line.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Atlassian: merging vs rebasing (conceptual diagrams)](https://www.atlassian.com/git/tutorials/merging-vs-rebasing) · credit: Atlassian

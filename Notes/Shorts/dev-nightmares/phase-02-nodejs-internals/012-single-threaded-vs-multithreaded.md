@@ -23,9 +23,8 @@ Your JavaScript runs on one main thread, but Node itself uses more threads. Miss
 *Only your JavaScript is single-threaded; Node also runs a thread pool.*
 
 ## How It Works
-- **Misconception:** Node.js is purely single-threaded.
-- **Reality:** libuv's thread pool (4 threads by default) handles file system calls, `crypto.pbkdf2`, `zlib`, and `dns.lookup`.
-- Network I/O uses OS-level async mechanisms.
+- libuv's thread pool (4 threads by default) handles file system calls, `crypto.pbkdf2`, `zlib`, and `dns.lookup`.
+- Network I/O uses OS-level async mechanisms, not pool threads.
 - `worker_threads` runs JS in additional threads.
 - Callbacks still run on the single main JS thread.
 
@@ -40,26 +39,16 @@ for (let i = 0; i < 4; i++) {
   });
 }
 ```
-Four hashes run in parallel on the pool (given enough cores), so total time is about one hash, not four.
+- Four hashes run in parallel on the pool (given enough cores), so total time is about one hash.
 
 ## Watch Out
-- With the default pool of 4, a fifth heavy fs or crypto task waits in line.
-- Slow file or crypto work can starve unrelated operations sharing the pool.
+- A fifth heavy fs or crypto task waits in line, and can starve unrelated work sharing the pool.
 - `UV_THREADPOOL_SIZE` can raise the pool size.
+
+## Key Takeaways
+- Your JavaScript is single-threaded; Node is not.
+- A libuv pool of 4 threads handles fs, crypto, zlib, and dns.lookup.
+- A full pool makes unrelated work wait.
 
 ## Remember
 One thread runs your JavaScript, but Node as a whole is not single-threaded.
-
-## Script Overview
-- **Hook:** "Node is single-threaded, they say. Then why do four hashes finish together?"
-  - Show: Terminal running the `pbkdf2` snippet with the timer output.
-- **Point 1:** "Your JavaScript runs on one thread, but libuv keeps a thread pool."
-  - Show: The Diagram, top box and pool box.
-- **Point 2:** "File system, crypto, zlib and `dns.lookup` all use that pool."
-  - Show: Text overlay listing those four, highlighted on the Diagram.
-- **Point 3:** "Network I/O skips the pool, and `worker_threads` adds real JS threads."
-  - Show: The Diagram, bottom two lines.
-- **Example:** "Four hashes in parallel take about as long as one."
-  - Show: The Example code block and its measured time.
-- **Takeaway:** "One thread runs your JavaScript, but Node as a whole is not single-threaded."
-  - Show: Face-to-camera with the Remember line as text.

@@ -4,45 +4,31 @@
 - **Why it matters:** Choosing between a hosted API and a downloadable model affects cost, privacy, control and how you deploy.
 
 ## Overview
-Closed models are reachable only through a vendor's API: you cannot inspect, self-host or freely fine-tune them. Open-weight models release the trained parameters so you can run them on your own hardware, for data control, offline use or avoiding per-token fees.
+Closed models are reachable only through a vendor's API. Open-weight models publish the trained parameters, so you can run them on your own hardware for data control, offline use or to avoid per-token fees.
 
 ## How It Works
-- **Open-weight:** trained parameters are published for download; training data and code may not be.
-- **Open source (strict sense):** code, ideally data and training recipe, are published under an open-source licence. Many "open" models are open-weight only.
-- **Licences vary:** some are permissive (Apache 2.0, MIT), others have custom terms such as usage restrictions or limits for very large companies. Read before commercial use.
-- **Families:** Llama, Mistral, Qwen, Gemma and others; availability and licences change, so check the current model card.
-- **Running it:** needs memory for the weights. Quantisation (fewer bits per weight) shrinks memory with some quality loss.
-- **Trade-offs:** control, privacy and no per-token fee, against hardware cost, ops work and often a gap to the best closed models.
+- Open-weight: parameters are downloadable; training data and code may not be. Open source in the strict sense also releases code and ideally the training recipe.
+- Licences vary, from permissive (Apache 2.0, MIT) to custom terms with usage limits. Read before commercial use.
+- Families include Llama, Mistral, Qwen and Gemma; check the current model card.
+- Running one needs memory for the weights. Quantisation (fewer bits per weight) shrinks it with some quality loss.
+- Trade-off: control and privacy against hardware cost, ops work and often a quality gap.
 
 ## Example
 ```python
 params = 7_000_000_000
-for name, bytes_per in [("16-bit", 2), ("4-bit", 0.5)]:
-    print(name, round(params * bytes_per / 1e9, 1), "GB")
-# 16-bit 14.0 GB
-# 4-bit 3.5 GB
+for name, b in [("16-bit", 2), ("4-bit", 0.5)]:
+    print(name, params * b / 1e9, "GB")   # 14.0 GB / 3.5 GB
 ```
-Weight memory is parameters times bytes per parameter. This excludes the KV cache and runtime overhead, so real needs are higher.
+Weight memory is parameters times bytes each. The KV cache and runtime overhead come on top.
 
 ## Watch Out
-- Self-hosting suits strict data residency, offline use, high volume and custom fine-tuning; hosted APIs suit fast starts, top quality and low ops. Many teams use both.
-- Count the real cost of self-hosting: GPUs, serving software, monitoring, upgrades and security.
-- Check licence terms and model cards before shipping a product.
-- Common mistake: assuming open-weight means free to use any way, or equal in quality to the best closed model.
+- Count the real cost of self-hosting: GPUs, serving, monitoring, upgrades, security. Many teams use both hosted and self-hosted.
+- Open-weight does not mean free for any use, or equal in quality to the best closed model.
+
+## Key Takeaways
+- Open weights means you can download and run the model.
+- It is not the same as open source or unconditional use.
+- Weigh control and privacy against ops cost.
 
 ## Remember
-Open weights mean you can download and run the model yourself, which is not the same as open source or free of conditions.
-
-## Script Overview
-- **Hook:** "You can download an LLM and run it on your own server."
-  - Show: face-to-camera, then a model download page.
-- **Point 1:** "Open-weight means the trained parameters are published; data and code may not be."
-  - Show: text overlay: open-weight versus open source.
-- **Point 2:** "Licences differ, so read them before commercial use."
-  - Show: text overlay: Apache, MIT, custom terms.
-- **Point 3:** "You trade control and privacy against hardware, ops work and a possible quality gap."
-  - Show: text overlay with two columns: gains and costs.
-- **Example:** "A 7B model needs about 14 GB at 16-bit and 3.5 GB at 4-bit, for weights alone."
-  - Show: the code block and its printed sizes.
-- **Takeaway:** "Open weights give you control, not a free lunch."
-  - Show: face-to-camera with the Remember line overlaid.
+Open weights mean you can run the model yourself, which is not the same as open source or free of conditions.

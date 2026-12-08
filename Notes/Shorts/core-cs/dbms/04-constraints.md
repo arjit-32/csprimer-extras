@@ -4,17 +4,16 @@
 - **Why it matters:** Understand data integrity.
 
 ## Overview
-Constraints are rules declared on a table that the database enforces on every write. They exist because application validation can be bypassed: another service, a script, a manual fix, or a race between two requests.
+Constraints are rules declared on a table that the database enforces on every write. Application validation can be bypassed by another service, a script, a manual fix, or a race between two requests. Constraints cannot.
 
 ## How It Works
-- `NOT NULL`: value required. `UNIQUE`: no duplicates (e.g. email).
-- `PRIMARY KEY` / `FOREIGN KEY`: identity and references.
-- `CHECK`: any condition, e.g. `price >= 0` (MySQL enforces CHECK from 8.0.16).
-- `DEFAULT` supplies a value but isn't a validation rule.
-- A violating `INSERT`/`UPDATE` fails with an error and the data never lands.
+- `NOT NULL`: value required. `UNIQUE`: no duplicates.
+- `PRIMARY KEY` and `FOREIGN KEY`: identity and references.
+- `CHECK`: any row-level condition, e.g. `price >= 0` (MySQL enforces CHECK from 8.0.16).
+- A violating `INSERT`/`UPDATE` fails with an error and the data never lands. `DEFAULT` only supplies a value.
 
 ## Example
-Two simultaneous `POST /signup` requests with the same email both pass an app-level "does it exist?" check. The `UNIQUE` constraint lets one insert succeed and rejects the other. Catch the error (PostgreSQL code `23505`) and return 409.
+Two simultaneous signups with the same email both pass an app-level "does it exist?" check. The `UNIQUE` constraint lets one insert succeed and rejects the other. Catch the error (PostgreSQL code `23505`) and return 409.
 
 ```sql
 CREATE TABLE products (
@@ -25,22 +24,17 @@ CREATE TABLE products (
 ```
 
 ## Watch Out
-- Express validation gives friendly errors but only protects paths that go through it. Use both: app for UX, database as the last line of defense.
-- "Check then insert" in code has a race. Only a `UNIQUE` constraint reliably prevents duplicates under concurrency.
+- App validation gives friendly errors but only protects paths that go through it. Use both.
+- "Check then insert" in code has a race. Only a `UNIQUE` constraint reliably prevents duplicates.
+
+## Key Takeaways
+- Constraints are enforced on every write, from any source.
+- They close races that app checks cannot.
+- App validation is for UX, constraints are the last line of defense.
 
 ## Remember
 Validate in the app for users, constrain in the database for truth.
 
-## Script Overview
-- **Hook:** "Your app validates input, so why can bad data still get in?"
-  - Show: face-to-camera, then a script writing straight to the database
-- **Point 1:** "Constraints are rules the database enforces on every single write."
-  - Show: text overlay of NOT NULL, UNIQUE, CHECK, keys
-- **Point 2:** "App validation can be bypassed, or lose a race between two requests."
-  - Show: two request lanes drawn on screen both passing a check
-- **Point 3:** "Use both: the app for friendly errors, the database for truth."
-  - Show: split screen: Express error message vs database error 23505
-- **Example:** "Two signups, same email: UNIQUE accepts one and rejects the other."
-  - Show: terminal with two sessions and the CREATE TABLE code block
-- **Takeaway:** "Validate in the app for users, constrain in the database for truth."
-  - Show: text overlay of the Remember line
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [PostgreSQL manual: constraints (check, not-null, unique, primary and foreign keys)](https://www.postgresql.org/docs/18/ddl-constraints.html) · credit: PostgreSQL Global Development Group

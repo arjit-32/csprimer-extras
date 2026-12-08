@@ -2,16 +2,16 @@
 
 Learning notes and shot-list scripts for four YouTube Shorts series. One file per topic.
 
-**Each topic file has:** Overview · Diagram (optional) · How It Works · Example · Watch Out · Remember · Script Overview (spoken line + on-screen cue).
+**Each topic file has:** Overview · Diagram (optional) · How It Works · Example · Watch Out · Key Takeaways · Remember · Visuals to Pull Up (source pages to screenshot, with credit).
 
 Source topic lists and original prompts: [AI-Eng-From-Scratch-Topics.md](AI-Eng-From-Scratch-Topics.md) · [Core-Cs-Shorts-Topics.md](Core-Cs-Shorts-Topics.md) · [Dev-Nightmares-Topics.md](Dev-Nightmares-Topics.md) · [Oh-Shit-Git-Topics.md](Oh-Shit-Git-Topics.md)
 
 | Series | Topics | Folder |
 |---|---|---|
 | [Core CS](#core-cs) | 71 | `core-cs/` |
-| [Oh Sh*t Git](#oh-sht-git) | 20 | `oh-shit-git/` |
+| [Oh Sh*t Git](#oh-sht-git) | 11 | `oh-shit-git/` |
 | [Dev Nightmares](#dev-nightmares) | 90 | `dev-nightmares/` |
-| [AI Engineering](#ai-engineering) | 200 | `ai-engineering/` |
+| [AI Engineering](#ai-engineering) | 195 | `ai-engineering/` |
 
 ## Core CS
 
@@ -97,26 +97,17 @@ Source topic lists and original prompts: [AI-Eng-From-Scratch-Topics.md](AI-Eng-
 
 ## Oh Sh*t Git
 
-- [001 · I'm Stuck in a Text Editor!](oh-shit-git/01-stuck-in-text-editor.md)
-- [002 · I Committed to the Wrong Branch!](oh-shit-git/02-committed-to-wrong-branch.md)
-- [003 · I Made a Typo / Forgot a File!](oh-shit-git/03-typo-or-forgot-a-file.md)
-- [004 · I Need to Undo My Last Commit!](oh-shit-git/04-undo-my-last-commit.md)
-- [005 · I Need to Undo a Public Commit!](oh-shit-git/05-undo-a-public-commit.md)
-- [006 · I Accidentally Trashed My Changes!](oh-shit-git/06-trashed-my-changes.md)
-- [007 · My Code Disappeared! (Stash)](oh-shit-git/07-stash-code-disappeared.md)
-- [008 · Git Says "Detached HEAD"?!](oh-shit-git/08-detached-head.md)
-- [009 · I Pulled and Everything Broke!](oh-shit-git/09-pulled-and-everything-broke.md)
-- [010 · I Want to Cancel This Merge/Rebase!](oh-shit-git/10-cancel-merge-or-rebase.md)
-- [011 · Git is Ignoring My .gitignore!](oh-shit-git/11-gitignore-not-working.md)
-- [012 · I Force Pushed and Lost Everything!](oh-shit-git/12-force-pushed-and-lost-everything.md)
-- [013 · I'm Terrified to Force Push!](oh-shit-git/13-terrified-to-force-push.md)
-- [014 · I Deleted an Important Branch!](oh-shit-git/14-deleted-important-branch.md)
-- [015 · My PR Has 50 Tiny Commits...](oh-shit-git/15-pr-has-50-tiny-commits.md)
-- [016 · Merge vs Rebase Finally Makes Sense](oh-shit-git/16-merge-vs-rebase.md)
-- [017 · I Merged the Wrong Branch!](oh-shit-git/17-merged-the-wrong-branch.md)
-- [018 · I Pushed a Password to GitHub!](oh-shit-git/18-pushed-a-password-to-github.md)
-- [019 · Who Broke Production?!](oh-shit-git/19-who-broke-production.md)
-- [020 · Who Wrote This Garbage?! (It Was Me)](oh-shit-git/20-who-wrote-this-garbage.md)
+- [001 · I Committed to the Wrong Branch!](oh-shit-git/01-committed-to-wrong-branch.md)
+- [002 · I Made a Typo / Forgot a File!](oh-shit-git/02-typo-or-forgot-a-file.md)
+- [003 · I Need to Undo My Last Commit!](oh-shit-git/03-undo-my-last-commit.md)
+- [004 · I Need to Undo a Public Commit!](oh-shit-git/04-undo-a-public-commit.md)
+- [005 · I Accidentally Trashed My Changes!](oh-shit-git/05-trashed-my-changes.md)
+- [006 · My Code Disappeared! (Stash)](oh-shit-git/06-stash-code-disappeared.md)
+- [007 · Git Says "Detached HEAD"?!](oh-shit-git/07-detached-head.md)
+- [008 · I Want to Cancel This Merge/Rebase!](oh-shit-git/08-cancel-merge-or-rebase.md)
+- [009 · Git is Ignoring My .gitignore!](oh-shit-git/09-gitignore-not-working.md)
+- [010 · Merge vs Rebase Finally Makes Sense](oh-shit-git/10-merge-vs-rebase.md)
+- [011 · I Pushed a Password to GitHub!](oh-shit-git/11-pushed-a-password-to-github.md)
 
 ## Dev Nightmares
 
@@ -256,7 +247,6 @@ Source topic lists and original prompts: [AI-Eng-From-Scratch-Topics.md](AI-Eng-
 
 - [011 · Machine Learning Explained with a Real Example](ai-engineering/phase-02-ml-deep-learning-essentials/011-machine-learning.md)
 - [012 · Training vs Inference: What's the Difference?](ai-engineering/phase-02-ml-deep-learning-essentials/012-training-and-inference.md)
-- [013 · Why Models Fail on Data They Haven't Seen](ai-engineering/phase-02-ml-deep-learning-essentials/013-generalization.md)
 - [014 · Overfitting: When a Model Memorizes](ai-engineering/phase-02-ml-deep-learning-essentials/014-overfitting.md)
 - [015 · The Train, Validation and Test Split](ai-engineering/phase-02-ml-deep-learning-essentials/015-dataset-splitting.md)
 - [016 · What a Loss Function Actually Measures](ai-engineering/phase-02-ml-deep-learning-essentials/016-loss-functions.md)
@@ -280,7 +270,6 @@ Source topic lists and original prompts: [AI-Eng-From-Scratch-Topics.md](AI-Eng-
 - [031 · Why Word Order Matters to Language Models](ai-engineering/phase-03-llm-internals-transformers/031-why-word-order-matters-positional-encoding.md)
 - [032 · Attention: How a Model Focuses on Context](ai-engineering/phase-03-llm-internals-transformers/032-attention-how-a-model-focuses-on-context.md)
 - [033 · Query, Key and Value Explained Visually](ai-engineering/phase-03-llm-internals-transformers/033-query-key-and-value-explained.md)
-- [034 · Self-Attention: How Tokens Relate to Each Other](ai-engineering/phase-03-llm-internals-transformers/034-self-attention-how-tokens-relate-to-each-other.md)
 - [035 · Why Transformers Use Multiple Attention Heads](ai-engineering/phase-03-llm-internals-transformers/035-why-transformers-use-multiple-attention-heads.md)
 - [036 · What Happens Inside a Transformer Block?](ai-engineering/phase-03-llm-internals-transformers/036-what-happens-inside-a-transformer-block.md)
 - [037 · Encoder vs Decoder: Two Transformer Designs](ai-engineering/phase-03-llm-internals-transformers/037-encoder-vs-decoder-two-transformer-designs.md)
@@ -321,7 +310,6 @@ Source topic lists and original prompts: [AI-Eng-From-Scratch-Topics.md](AI-Eng-
 - [069 · Summarization vs Truncation for Long Conversations](ai-engineering/phase-04-llm-application-engineering/069-summarization-vs-truncation-for-long-conversations.md)
 - [070 · Prompt Caching: Reuse Context to Reduce Cost](ai-engineering/phase-04-llm-application-engineering/070-prompt-caching-reuse-context-to-reduce-cost.md)
 - [071 · How to Store Conversation History](ai-engineering/phase-04-llm-application-engineering/071-how-to-store-conversation-history.md)
-- [072 · Build a Multi-Provider Chat Service](ai-engineering/phase-04-llm-application-engineering/072-build-a-multi-provider-chat-service.md)
 - [073 · How to Test an LLM Application Without Calling the Real API](ai-engineering/phase-04-llm-application-engineering/073-how-to-test-an-llm-application-without-calling-the-real-api.md)
 - [074 · LangChain vs LlamaIndex vs Direct API Calls](ai-engineering/phase-04-llm-application-engineering/074-langchain-vs-llamaindex-vs-direct-api-calls.md)
 - [075 · Build a Production-Ready AI Assistant API](ai-engineering/phase-04-llm-application-engineering/075-build-a-production-ready-ai-assistant-api.md)
@@ -362,7 +350,6 @@ Source topic lists and original prompts: [AI-Eng-From-Scratch-Topics.md](AI-Eng-
 ### Phase 6 — Agents Workflows Mcp
 
 - [106 · Chatbot vs AI Agent vs Workflow](ai-engineering/phase-06-agents-workflows-mcp/106-chatbot-vs-ai-agent-vs-workflow.md)
-- [107 · What Makes an AI Agent an Agent?](ai-engineering/phase-06-agents-workflows-mcp/107-what-makes-an-ai-agent-an-agent.md)
 - [108 · The Agent Loop: Observe, Decide, Act](ai-engineering/phase-06-agents-workflows-mcp/108-the-agent-loop-observe-decide-act.md)
 - [109 · How an Agent Chooses Which Tool to Call](ai-engineering/phase-06-agents-workflows-mcp/109-how-an-agent-chooses-which-tool-to-call.md)
 - [110 · Design Tool Schemas That Models Can Use](ai-engineering/phase-06-agents-workflows-mcp/110-design-tool-schemas-that-models-can-use.md)
@@ -452,7 +439,6 @@ Source topic lists and original prompts: [AI-Eng-From-Scratch-Topics.md](AI-Eng-
 - [185 · When Should You Cache an LLM Response?](ai-engineering/phase-09-production-ai-scaling/185-when-should-you-cache-an-llm-response.md)
 - [186 · Scaling Vector Search for Large Knowledge Bases](ai-engineering/phase-09-production-ai-scaling/186-scaling-vector-search-for-large-knowledge-bases.md)
 - [187 · Multi-Tenant AI Architecture](ai-engineering/phase-09-production-ai-scaling/187-multi-tenant-ai-architecture.md)
-- [188 · How to Isolate Tenant Data, Jobs and Caches](ai-engineering/phase-09-production-ai-scaling/188-how-to-isolate-tenant-data-jobs-and-caches.md)
 - [189 · LLM Inference Serving: What Is vLLM?](ai-engineering/phase-09-production-ai-scaling/189-llm-inference-serving-what-is-vllm.md)
 - [190 · Production Readiness: Reliability, Cost and Capacity](ai-engineering/phase-09-production-ai-scaling/190-production-readiness-reliability-cost-and-capacity.md)
 

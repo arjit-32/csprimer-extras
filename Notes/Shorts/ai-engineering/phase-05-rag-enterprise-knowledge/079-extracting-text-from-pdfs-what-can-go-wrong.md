@@ -4,7 +4,7 @@
 - **Why it matters:** PDFs are the most common enterprise format and the easiest place to silently corrupt your knowledge base.
 
 ## Overview
-A PDF is a page layout format, not a text format: it stores where to draw glyphs, not paragraphs. "Extract text" is really "guess the reading order", and if you do not check, you index garbage and retrieval quietly returns garbage.
+A PDF stores where to draw glyphs, not paragraphs, so "extract text" really means "guess the reading order". If you do not check, you index garbage and retrieval quietly returns garbage.
 
 ## Diagram
 ```text
@@ -18,46 +18,32 @@ A PDF is a page layout format, not a text format: it stores where to draw glyphs
 *A PDF stores glyph positions, so reading order is a guess.*
 
 ## How It Works
-- Multi-column pages can be read straight across, mixing columns into nonsense.
-- Tables flatten into a stream of numbers with no row/column meaning.
-- Headers, footers and page numbers repeat inside the body text; hyphenated line breaks split words.
-- Scanned PDFs contain images, not text, so extraction returns nothing (see #80).
-- Odd font encodings can produce unreadable characters.
+- Multi-column pages can be read straight across, mixing the columns.
+- Tables flatten into a stream of numbers with no row or column meaning.
+- Headers, footers and page numbers repeat in the body; hyphenated line breaks split words.
+- Scanned PDFs hold images, so extraction returns nothing.
 
 ## Example
-A cheap sanity check on extracted text:
-
 ```python
 def looks_bad(text, pages):
     if len(text.strip()) < 50 * pages:
         return "too little text: maybe scanned"
-    odd = sum(not (c.isalnum() or c.isspace() or c in ".,;:-()'\"%/") for c in text)
-    if odd / len(text) > 0.1:
-        return "too many odd characters"
     return "ok"
 ```
-
-A 10-page scanned PDF returns the first message; a clean one returns "ok". It is a rough heuristic, not proof of quality.
+A 10-page scan returns the first message. It is a rough heuristic, not proof of quality.
 
 ## Watch Out
-- Spot-check extracted text from a sample of each document type.
-- Flag documents with very low text per page for OCR or review.
-- Keep page numbers while parsing so citations work later.
-- No error does not mean correct extraction; tables often need a layout-aware parser.
+- No error does not mean correct extraction; spot-check a sample of each document type.
+- Keep page numbers while parsing so citations work later, and use a layout-aware parser for tables.
+
+## Key Takeaways
+- PDF extraction is reading-order guesswork.
+- Columns, tables and scans are the usual failures.
+- Check the extracted text before you index it.
 
 ## Remember
 A successful extraction is not a correct extraction, so check the text before you index it.
 
-## Script Overview
-- **Hook:** "Your PDF parsed with no errors, yet your search returns nonsense. Why?"
-  - Show: Face-to-camera, then a two-column PDF page on screen.
-- **Point 1:** "PDFs store where to draw glyphs, not paragraphs, so reading order is a guess."
-  - Show: Diagram: the three columns of the layout.
-- **Point 2:** "Columns, tables, repeated headers and scans are the usual failures."
-  - Show: Text overlay: the four failures as a list.
-- **Point 3:** "Spot-check samples and flag pages with almost no text."
-  - Show: Text overlay: 'Spot-check each document type'.
-- **Example:** "A heuristic checks text per page and the share of odd characters."
-  - Show: Code block from Example, highlighting the two return messages.
-- **Takeaway:** "A successful extraction is not a correct extraction, so check the text before you index it."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Elastic Search Labs: parsing PDF tables for RAG](https://www.elastic.co/search-labs/de/blog/alternative-approach-for-parsing-pdfs-in-rag) · credit: Elastic

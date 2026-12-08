@@ -22,10 +22,8 @@ Promise callbacks and timers do not share a queue. Microtasks drain after every 
 *Microtasks always drain before the next macrotask starts.*
 
 ## How It Works
-- **Misconception:** promises and `setTimeout` callbacks go in the same queue.
-- **Reality:** timers, I/O, and `setImmediate` are macrotasks; `.then` and code after `await` are microtasks.
-- After each macrotask Node drains all microtasks, including the `process.nextTick` queue.
-- `nextTick` runs before promise microtasks.
+- Timers, I/O, and `setImmediate` are macrotasks; `.then` and code after `await` are microtasks.
+- After each macrotask Node drains the `process.nextTick` queue, then promise microtasks.
 - In an ES module the tick/promise order can differ, because module code itself runs inside a promise job.
 
 ## Example
@@ -36,25 +34,15 @@ process.nextTick(() => console.log("tick"));
 console.log("sync");
 // sync, tick, promise, timeout  (CommonJS)
 ```
-Order is sync, then the nextTick queue, then promise microtasks, then the timer macrotask.
 
 ## Watch Out
 - A microtask that keeps scheduling more microtasks never lets the loop reach timers or I/O; the server looks frozen.
 - Recursive `nextTick` does the same.
 
+## Key Takeaways
+- Microtasks run before the next macrotask.
+- Order is sync, nextTick, promises, then timers.
+- Endless microtasks starve the loop.
+
 ## Remember
 Microtasks run before the next macrotask, and overusing them starves the loop.
-
-## Script Overview
-- **Hook:** "A promise and a timeout both fire now. Which one goes first?"
-  - Show: Terminal output: sync, tick, promise, timeout.
-- **Point 1:** "Timers and I/O are macrotasks; `.then` and `await` are microtasks."
-  - Show: Text overlay with two columns, macrotasks and microtasks.
-- **Point 2:** "After every macrotask, Node drains all microtasks first."
-  - Show: The Diagram, tracing the arrow down through both queues.
-- **Point 3:** "A microtask that keeps scheduling microtasks starves timers and I/O."
-  - Show: Code: a recursive `nextTick` and a frozen server.
-- **Example:** "Order is sync, then tick, then promise, then timeout."
-  - Show: The Example code block and its output.
-- **Takeaway:** "Microtasks run before the next macrotask, and overusing them starves the loop."
-  - Show: Face-to-camera with the Remember line as text.

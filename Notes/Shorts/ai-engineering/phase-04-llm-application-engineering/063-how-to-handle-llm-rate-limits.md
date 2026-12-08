@@ -4,59 +4,40 @@
 - **Why it matters:** Providers cap requests and tokens per minute; hitting the cap under load turns into user-facing errors.
 
 ## Overview
-Providers protect capacity with limits, usually on requests per minute and tokens per minute. Without handling, traffic spikes cause waves of 429 errors.
+Providers cap requests per minute and tokens per minute. Without handling, a traffic spike becomes waves of 429 errors. Throttle on your side so the provider never has to say no.
 
 ## Diagram
 ```text
- incoming     +-------+     +----------------+     +----------+
- requests --->| queue |---->| throttle       |---->| Provider |
-              +-------+     | (semaphore /   |     +----------+
-        interactive         |  token bucket) |          |
-        before batch        +----------------+          | 429
-                                    ^                   v
-                                    +--- slow down -----+
+requests -> queue -> throttle (semaphore / token bucket) -> Provider
+(interactive first)         ^                                  | 429
+                            +------------ slow down -----------+
 ```
-*Throttle on your side so the provider never has to say 429.*
+*Stay under the cap before it enforces itself.*
 
 ## How It Works
-- Limits are typically per account or key, measured in requests and tokens; exact values depend on your plan and provider.
-- A 429 means slow down; some providers return remaining quota and reset time in headers.
-- Client-side throttling (such as a token bucket) keeps your outgoing rate below the cap.
-- Queue requests and process with limited concurrency; prioritise interactive over batch.
+- Limits are per account or key; exact values depend on plan and provider.
+- A 429 means slow down. Some providers return remaining quota and reset time in headers.
+- Throttle client-side and queue, with interactive traffic ahead of batch.
 - Degrade gracefully: smaller model, shorter output, or a clear "busy" message.
 
 ## Example
 ```python
-import asyncio
-
-sem = asyncio.Semaphore(5)  # at most 5 calls in flight
+sem = asyncio.Semaphore(5)      # at most 5 calls in flight
 
 async def limited_call(prompt):
     async with sem:
         return await call_llm(prompt)
 ```
-
-The semaphore caps concurrency, a simple first step. Token-per-minute limits also need estimated token counts (#66), plus backoff for the 429s that still happen.
+- Tokens-per-minute limits also need estimated token counts, plus backoff for the 429s that still happen.
 
 ## Watch Out
-- Estimate tokens before sending so one huge request does not eat the quota.
-- Use separate limits or keys for batch and interactive traffic where the provider allows.
-- Alert on 429 rate; sustained 429s mean you need more quota or routing (#64).
-- Retry storms make the limit worse.
+- Estimate tokens first so one huge request does not eat the quota.
+- Retry storms make limits worse. Alert on sustained 429s.
+
+## Key Takeaways
+- Throttle yourself before the provider does.
+- Queue, prioritise, and back off on 429.
+- Sustained 429s mean more quota or routing.
 
 ## Remember
 Respect the limit before it enforces itself on you.
-
-## Script Overview
-- **Hook:** "Launch day goes well, traffic spikes, and half your users see a 429."
-  - Show: Screen recording of a terminal filling with 429 errors.
-- **Point 1:** "Providers cap requests and tokens per minute. One giant prompt can eat the quota."
-  - Show: Text overlay: 'Requests/min + tokens/min'.
-- **Point 2:** "Throttle first: a semaphore or token bucket, plus a queue for the extras."
-  - Show: Diagram: queue and throttle boxes.
-- **Point 3:** "Serve interactive users first and degrade gracefully under pressure."
-  - Show: Diagram: the 'interactive before batch' note.
-- **Example:** "A semaphore caps concurrent calls at five."
-  - Show: Code block from Example, highlighting Semaphore(5).
-- **Takeaway:** "Respect the limit before it enforces itself on you."
-  - Show: Face-to-camera with the Remember line as a text overlay.

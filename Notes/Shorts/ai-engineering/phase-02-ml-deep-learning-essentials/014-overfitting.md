@@ -4,48 +4,36 @@
 - **Why it matters:** Overfitting is the most common reason a model looks great in testing and fails in production.
 
 ## Overview
-A flexible model can fit not only the real pattern but also the random noise in its training data, then perform worse on new data. A straight line through points captures the trend; a wild squiggle touching every point also captures every measurement error.
+Generalization means working on data the model hasn't seen, which is the only data that exists after you ship. A flexible model can instead fit the random noise in its training data and do worse on new data, like a student who memorizes past exam answers and fails a new paper.
 
 ## How It Works
-- Train the model and watch two scores: training data and separate validation data.
+- Track two scores: training data and held-out validation data.
 - Early on both improve together.
-- Overfitting begins when the training score keeps improving but the validation score stalls or drops.
-- A big gap (high training, low validation) is the warning sign; underfitting is when both are poor.
-- Remedies: more or better data, a simpler model, regularization (penalizing complexity), early stopping, dropout in neural networks.
+- Overfitting begins when training keeps improving but validation stalls or drops.
+- A big train/validation gap is the warning sign; both poor means underfitting.
+- Remedies: more or better data, a simpler model, regularization, early stopping, dropout.
 
 ## Example
 ```python
-import numpy as np
-from sklearn.tree import DecisionTreeRegressor
-
-rng = np.random.default_rng(0)
-X = rng.uniform(0, 10, (40, 1)); y = X[:, 0] + rng.normal(0, 2, 40)
-Xtr, ytr, Xva, yva = X[:30], y[:30], X[30:], y[30:]
 for depth in (2, None):
     m = DecisionTreeRegressor(max_depth=depth).fit(Xtr, ytr)
     print(depth, round(m.score(Xtr, ytr), 2), round(m.score(Xva, yva), 2))
 ```
-Expected pattern (exact numbers vary): depth 2 has similar train and validation scores; unlimited depth gets train 1.0 but a clearly lower validation score. That gap is overfitting.
+- On noisy data, depth 2 gives similar train and validation scores; unlimited depth gets train 1.0 but a clearly lower validation score (exact numbers vary). That gap is overfitting.
 
 ## Watch Out
-- Always compare training and validation metrics, never training alone.
-- Fine-tuning LLMs too: too many epochs on a small dataset makes the model memorize examples.
-- You can also overfit your evaluation set by tweaking prompts until the test set looks perfect.
-- Common mistake: celebrating a near-perfect training score, or "fixing" it by training longer.
+- Never judge by training score alone; "fixing" a gap by training longer makes it worse.
+- You can also overfit your evaluation set by tweaking prompts until it looks perfect, and over-training a fine-tune on a small dataset memorizes it.
+
+## Key Takeaways
+- High training score plus low validation score means memorization.
+- Always compare training and validation metrics.
+- Evaluate on data the model and prompts never tuned on.
 
 ## Remember
 A near-perfect training score with a weak validation score means memorization, not learning.
 
-## Script Overview
-- **Hook:** "Your model scores 100% in training. That is a red flag."
-  - Show: Face-to-camera with a 100% training score on screen.
-- **Point 1:** "Overfitting means memorizing noise, so new data suffers."
-  - Show: Text overlay: straight line vs squiggle through points.
-- **Point 2:** "Spot it by a high training score and a much lower validation score."
-  - Show: Terminal output of the Example showing the gap.
-- **Point 3:** "Fix it with more data, simpler models, regularization or early stopping."
-  - Show: Text overlay listing the four remedies.
-- **Example:** "An unlimited-depth tree gets train 1.0 but a lower validation score."
-  - Show: Terminal running the Example code, circling the gap.
-- **Takeaway:** "Perfect training and weak validation means memorization, not learning."
-  - Show: Face-to-camera, Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Google ML Crash Course: interpreting loss curves (training vs validation)](https://developers.google.com/machine-learning/crash-course/overfitting/interpreting-loss-curves) · credit: Google for Developers
+- [Baeldung: loss vs epoch graphs for each fit case](https://www.baeldung.com/cs/loss-vs-epoch-graphs) · credit: Baeldung

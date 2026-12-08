@@ -1,6 +1,6 @@
 # Git Says "Detached HEAD"?!
 
-- **Series:** Oh Sh*t Git → Mistake Recovery (#8)
+- **Series:** Oh Sh*t Git → Mistake Recovery (#7)
 - **Why it matters:** The scary warning is harmless if you know it, but commits made in this state can be lost.
 
 ## Overview
@@ -35,17 +35,16 @@ git switch -              # return to where you were
 - Browsing without committing is safe. `git switch --detach <commit>` does it on purpose.
 - Prevention: check out branches, not commits, for real work.
 
+## Key Takeaways
+- Detached HEAD just means HEAD points at a commit, not a branch.
+- Looking around is safe. Making commits here without a branch is the danger.
+- Keep your work with `git switch -c my-branch`, or go back with `git switch -`.
+
 ## Remember
 Detached HEAD means no branch. Make one with `git switch -c`.
 
-## Script Overview
-- **Hook:** "Git says you're in detached HEAD. Did you just break something?"
-  - Show: Terminal showing the detached HEAD warning after checking out a commit.
-- **Point 1:** "Normally HEAD points to a branch. Here it points straight at a commit."
-  - Show: Diagram: Normal versus Detached lines.
-- **Point 2:** "Commits made here belong to no branch, so switching away orphans them."
-  - Show: Diagram: commit D hanging off B with HEAD only.
-- **Example:** "Switch dash c makes a branch right here and keeps your work."
-  - Show: Terminal: git switch -c my-branch, then git log showing the branch label.
-- **Takeaway:** "Detached HEAD means no branch. Make one with git switch dash c."
-  - Show: Text overlay of the Remember line.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Wizard Zines: detached HEAD state comic (dotted line off HEAD)](https://wizardzines.com/comics/detached-head-state) · credit: Julia Evans / Wizard Zines
+- [CircleCI: Git detached HEAD (normal vs detached diagrams)](https://circleci.com/blog/git-detached-head-state/) · credit: CircleCI
+- [GoLinuxCloud: detached HEAD explained (before/after diagram)](https://www.golinuxcloud.com/git-detached-head-examples/) · credit: GoLinuxCloud

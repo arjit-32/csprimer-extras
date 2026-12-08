@@ -4,46 +4,33 @@
 - **Why it matters:** Hallucinations are the biggest reliability risk in AI products; understanding the cause tells you which fixes actually work.
 
 ## Overview
-LLMs are trained to produce plausible text, not to check facts. When the model lacks knowledge it still must emit some next token, and a fluent wrong answer is often more likely than "I don't know". The result is confident invented policies, citations or numbers.
+LLMs are trained to produce plausible text, not to check facts. When the model lacks knowledge it still must emit some next token, and a fluent wrong answer is often more likely than "I don't know".
 
 ## How It Works
-- **Training objective:** reward is for predicting plausible next tokens, not for being true or admitting ignorance.
-- **Knowledge gaps:** rare, private or recent facts were absent or thin in training data, and training ends at a cutoff date.
-- **Compression:** knowledge lives as patterns in parameters, not retrievable records, so details blur.
-- **Forced to continue:** at every step some token must be chosen, and a wrong one can be built upon.
-- **Mitigations:** ground answers in sources (RAG), tell the model to answer only from context and say when it does not know, ask for citations to check, use lower temperature for factual work, verify automatically where possible, and measure the rate with evaluation. No method removes hallucination entirely.
+- The training objective rewards plausible next tokens, not truth or admitting ignorance.
+- Rare, private or recent facts were thin or absent in training, and training stops at a cutoff date.
+- Knowledge is stored as blurry patterns in parameters, not retrievable records.
+- Every step must choose a token, and one wrong token gets built upon.
+- No method removes hallucination entirely; you reduce and measure it.
 
 ## Example
+A grounded prompt that supplies facts and a way out.
 ```python
 context = "Annual leave: 25 days (HR policy 2024)."
-question = "How many sick days do we get?"
-prompt = (
-    "Answer only from the context. If the answer is not there, say \"I don't know\".\n\n"
-    f"Context: {context}\n\nQuestion: {question}"
-)
-print(prompt)
+prompt = ("Answer only from the context. If the answer is not there, "
+          'say "I don\'t know".\n\n'
+          f"Context: {context}\n\nQuestion: How many sick days do we get?")
 ```
-A grounded prompt that supplies facts and a way out. The context says nothing about sick days, so "I don't know" is correct; whether a model follows this reliably must be tested, not assumed.
+The context says nothing about sick days, so "I don't know" is correct. Test whether the model follows this; do not assume.
 
 ## Watch Out
-- Ground answers in retrieved company documents and show sources so users can verify.
-- Allow and test for refusal; add evaluation questions with no answer in the data to measure fabrication.
-- High-stakes uses (legal, medical, finance) need human review or hard checks.
-- Common mistake: trusting confident tone or fluent citations. Fabricated references look real.
+- Ground answers in retrieved documents (RAG), show sources, and add eval questions with no answer in the data to measure fabrication.
+- Do not trust confident tone or fluent citations; fabricated references look real. High-stakes uses need human review.
+
+## Key Takeaways
+- Hallucination is plausible continuation without facts.
+- Fix it with grounding, a refusal path, and evaluation.
+- It can be reduced, never eliminated.
 
 ## Remember
-A hallucination is the model doing exactly what it was trained for, continuing text plausibly, so give it facts and a way to say "I don't know".
-
-## Script Overview
-- **Hook:** "Your AI assistant just invented a company policy, confidently."
-  - Show: a mock chat showing a made-up sick-day policy.
-- **Point 1:** "LLMs are trained to produce plausible text, not true text."
-  - Show: text overlay: plausible is not the same as true.
-- **Point 2:** "Gaps in training data and forced next-token choices produce fluent falsehoods."
-  - Show: text overlay listing cutoff date, rare facts, forced to continue.
-- **Point 3:** "Ground answers with RAG, allow "I don't know", and evaluate; nothing removes it fully."
-  - Show: text overlay of the three mitigations.
-- **Example:** "The context has no sick-day info, and the prompt tells the model to say so."
-  - Show: the code block and its printed prompt.
-- **Takeaway:** "Hallucination is plausibility without truth, so supply facts and a way to say "I don't know"."
-  - Show: face-to-camera with the Remember line overlaid.
+A hallucination is the model doing what it was trained for, so give it facts and a way to say "I don't know".

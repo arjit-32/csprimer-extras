@@ -4,60 +4,44 @@
 - **Why it matters:** Naive retries multiply load on an already struggling API and can turn a blip into a full outage.
 
 ## Overview
-Transient failures (429, 503, timeouts) are common with LLM APIs, so retrying is reasonable. But if every client retries immediately, a slow service gets more traffic exactly when it can least handle it, like a crowd retrying at a shop door. Layers amplify it: three layers each retrying 3 times turn one user action into 3 x 3 x 3 = 27 calls.
+Transient failures (429, 503, timeouts) are common with LLM APIs, so retrying is reasonable. But if every client retries immediately, a slow service gets more traffic exactly when it is weakest. Layers amplify it: three layers retrying 3 times each means 27 calls.
 
 ## Diagram
 ```text
-one user action
-   |-- app layer retries x3
-         |-- SDK retries x3
-               |-- HTTP client retries x3 --> API
-
-   3 x 3 x 3 = 27 calls hitting an API that is already struggling
-
-backoff + jitter:  wait 0-1 s, 0-2 s, 0-4 s ... (random, so
-clients spread out instead of retrying in sync)
+user action
+ |-- app retries x3
+      |-- SDK retries x3
+           |-- HTTP client retries x3 --> API
+3 x 3 x 3 = 27 calls on an API that is already struggling
 ```
-*Stacked retry layers multiply load; backoff with jitter spreads it out.*
+*Backoff with jitter spreads retries out instead of syncing them.*
 
 ## How It Works
-- **Exponential backoff:** wait longer after each failure, e.g. 1 s, 2 s, 4 s.
-- **Jitter:** add randomness so thousands of clients do not retry in sync.
-- **Cap attempts** (2-3) and total time, and respect `Retry-After` headers.
-- **Retry budget:** allow retries only as a small fraction of traffic (e.g. 10%).
-- Retry only retryable errors (429, 5xx, timeouts), not 400-style or content-policy rejections, and retry in one layer only.
-- Use idempotency keys when retries can duplicate side effects (emails, tickets via tools), and combine with circuit breakers (#167) and a fallback.
+- **Exponential backoff:** wait longer each time (1 s, 2 s, 4 s).
+- **Jitter:** randomise the wait so clients do not retry in sync.
+- **Cap attempts** (2-3) and total time; respect `Retry-After`.
+- Retry only retryable errors (429, 5xx, timeouts), in one layer only, and use idempotency keys for side effects.
 
 ## Example
 ```python
 import random
-
 def backoff(attempt, base=1.0, cap=20.0):
-    return random.uniform(0, min(cap, base * 2 ** attempt))  # "full jitter"
-
-print([round(backoff(a), 1) <= 2 ** a for a in range(4)])
+    return random.uniform(0, min(cap, base * 2 ** attempt))  # full jitter
 ```
-Output: `[True, True, True, True]`. Each wait is random up to a growing ceiling, so clients spread out instead of stampeding.
+- Each wait is random up to a growing ceiling, so clients spread out.
 
 ## Watch Out
-- Retrying inside the SDK, the HTTP client and the queue worker at once.
-- Retrying non-idempotent tool actions.
-- Long timeouts with retries tie up connections and threads.
-- Each retry is a paid call and adds latency, so bound the total timeout.
+- Retrying in the SDK, HTTP client and queue worker at once.
+- Retrying non-idempotent tool actions, like sending an email.
+
+## Key Takeaways
+- Retries help with blips and hurt during outages.
+- Backoff plus jitter, a cap, and one retry layer.
+- Pair retries with circuit breakers and a fallback.
 
 ## Remember
 Retries help with blips and hurt during outages, so bound them.
 
-## Script Overview
-- **Hook:** "The API hiccuped, then your own retry logic turned it into a full outage."
-  - Show: Face-to-camera, then a text overlay of a graph of traffic spiking.
-- **Point 1:** "Immediate retries from everyone add load when the service is weakest."
-  - Show: Text overlay: crowd at a shop door.
-- **Point 2:** "Layered retries multiply: three layers of three retries is 27 calls."
-  - Show: The diagram's top half, with 27 highlighted.
-- **Point 3:** "Use backoff, jitter, capped attempts and a retry budget, in one layer only."
-  - Show: The diagram's bottom lines.
-- **Example:** "Full-jitter backoff picks a random wait up to a doubling ceiling."
-  - Show: The Example code block and its output, four True values.
-- **Takeaway:** "Retries help with blips and hurt during outages, so bound them."
-  - Show: Face-to-camera with the Remember line as a text overlay.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [AWS Architecture Blog: Exponential Backoff and Jitter (call-count graphs)](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/) · credit: Marc Brooker / AWS

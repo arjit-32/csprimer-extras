@@ -4,7 +4,7 @@
 - **Why it matters:** Understand how database indexes work internally.
 
 ## Overview
-A B-tree is a balanced tree and the default index type in PostgreSQL and MySQL (InnoDB uses a B+tree variant). It is designed for disk: each node is a page holding many keys, so the tree is very shallow and lookups need few page reads.
+A B-tree is a balanced tree and the default index type in PostgreSQL and MySQL (InnoDB uses a B+tree variant). It is built for disk: each node is a page holding many keys, so the tree is shallow and lookups need few page reads.
 
 ## Diagram
 ```text
@@ -21,13 +21,13 @@ A B-tree is a balanced tree and the default index type in PostgreSQL and MySQL (
 *A wide, shallow tree: root to leaf in a few page reads, then leaves are scanned in order.*
 
 ## How It Works
-- Each node holds many sorted keys and pointers to children (hundreds per page).
-- A lookup starts at the root and follows pointers to a leaf. With millions of rows that is usually 3-4 levels.
-- Leaf nodes are linked in order, so range queries (`BETWEEN`, `>`) and `ORDER BY` scan neighbors cheaply. (In a B+tree, only leaves hold row pointers.)
-- Inserts keep the tree balanced by splitting full pages. Lookup cost is O(log n).
+- Each node holds many sorted keys and child pointers (hundreds per page).
+- A lookup walks from the root to a leaf: usually 3-4 levels for millions of rows. Cost is O(log n).
+- Leaves are linked in order, so ranges (`BETWEEN`, `>`) and `ORDER BY` just scan neighbors.
+- Inserts keep the tree balanced by splitting full pages.
 
 ## Example
-A date-range filter finds the start key in the index, then reads leaves in order to the end key.
+A date-range filter finds the start key, then reads leaves in order to the end key.
 
 ```sql
 CREATE INDEX idx_orders_created ON orders (created_at);
@@ -36,23 +36,18 @@ WHERE created_at >= '2026-01-01' AND created_at < '2026-02-01';
 ```
 
 ## Watch Out
-- A hash index only does fast equality. B-trees handle `=`, ranges, sorting and prefix matches.
 - Wrapping the column in a function (`WHERE DATE(created_at) = ...`) usually stops the index being used.
-- `LIKE '%text'` generally can't use a B-tree index.
+- `LIKE '%text'` generally can't use a B-tree index. A hash index only does equality.
+
+## Key Takeaways
+- A B-tree is wide and shallow, so a few page reads find any row.
+- Sorted, linked leaves make range queries and sorting cheap.
+- Keep the indexed column bare in your `WHERE`.
 
 ## Remember
 A B-tree is a wide, shallow, sorted tree, so a few page reads find any row.
 
-## Script Overview
-- **Hook:** "Why do databases love trees?"
-  - Show: face-to-camera, then the B-tree diagram
-- **Point 1:** "Each node is a disk page holding hundreds of keys, so the tree stays shallow."
-  - Show: diagram with one node highlighted
-- **Point 2:** "A lookup walks root to leaf: usually 3 or 4 reads for millions of rows."
-  - Show: trace a path from root to a leaf on the diagram
-- **Point 3:** "Linked, sorted leaves make ranges and ORDER BY cheap."
-  - Show: highlight the leaf chain at the bottom of the diagram
-- **Example:** "A date-range query seeks the start key, then reads leaves in order."
-  - Show: the CREATE INDEX and range SELECT code block
-- **Takeaway:** "A B-tree is a wide, shallow, sorted tree, so a few page reads find any row."
-  - Show: text overlay of the Remember line
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [Stanford CS145: B+tree indexes (root, internal and leaf layers)](https://cs145.stanford.edu/Module3B-Indexing/btree-indexes.html) · credit: Stanford CS145
+- [Wikipedia: B+ tree (structure with linked leaves)](https://en.wikipedia.org/wiki/B%2B_tree) · credit: Wikipedia contributors

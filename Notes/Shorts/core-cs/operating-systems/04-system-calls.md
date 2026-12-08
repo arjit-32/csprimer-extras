@@ -25,33 +25,29 @@ A system call (syscall) is the controlled doorway from user mode into the kernel
 ## How It Works
 - Your code calls a library function (`read()` in libc, or `fs.readFile` in Node, which goes through libuv and then libc).
 - The library puts a syscall number and arguments in registers and executes a special instruction (`syscall` on x86-64).
-- The CPU switches to kernel mode and jumps to the kernel's syscall handler.
-- The kernel checks arguments and permissions, does the work, returns a result, and execution drops back to user mode.
+- The CPU switches to kernel mode and jumps to the kernel's handler, which checks arguments and permissions, does the work, and returns.
 
 ## Example
-- `app.listen(3000)` triggers `socket`, `bind` and `listen` syscalls.
-- Each connection: `accept`; reading the request: `read` or `recv`; responding: `write` or `send`.
+```sh
+strace -f -e trace=network node server.js
+# socket, bind, listen   <- app.listen(3000)
+# accept, read, write    <- each connection
+```
 - On Linux, Node waits for readiness with `epoll_wait` instead of blocking per connection.
-- Watch them with `strace -f -e trace=network node server.js`.
 
 ## Watch Out
-- Not a plain library call: `Math.max` is user-space code; a syscall crosses the boundary, which costs more (mode switch, argument checks).
-- Some library functions, like `printf`, eventually make a syscall (`write`).
-- Syscalls are where blocking and performance problems show up.
+- A syscall is not a plain library call: `Math.max` is pure user-space code, while a syscall crosses the boundary and costs more.
+- Many library functions, like `printf`, eventually make a syscall (`write`), so blocking and performance problems show up here.
+
+## Key Takeaways
+- Syscalls are the only way an app asks the kernel for services.
+- Libraries wrap them: your code rarely calls them directly.
+- `strace` shows exactly which ones your program makes.
 
 ## Remember
 A syscall is how your app asks the kernel to do what it isn't allowed to do itself.
 
-## Script Overview
-- **Hook:** "Your app can't open a file or socket by itself, so how does it?"
-  - Show: Face-to-camera, then a terminal with strace output.
-- **Point 1:** "A system call is the controlled doorway into the kernel."
-  - Show: The Diagram: highlight the boundary line.
-- **Point 2:** "The library loads a syscall number into registers, then traps; the kernel validates and runs it."
-  - Show: Diagram: walk top to bottom.
-- **Point 3:** "Plain library calls stay in user space, so syscalls cost more."
-  - Show: Text overlay: user-space call vs kernel crossing.
-- **Example:** "strace shows socket, bind, listen, accept and epoll_wait for an Express server."
-  - Show: Terminal running strace -f -e trace=network node server.js.
-- **Takeaway:** "A syscall is how your app asks the kernel to do what it isn't allowed to do itself."
-  - Show: Text overlay of the Remember line.
+## Visuals to Pull Up
+Source pages with a relevant diagram, to screenshot mid-short and credit on screen. Images not yet verified: open each link and check the usage terms.
+- [User-space, Kernel-space, and System Calls (Linux diagrams)](https://vuquangtrong.github.io/blog/linux/system-call) · credit: Quang Trong Vu
+- [Wikipedia: System call](https://www.wikipedia.org/wiki/Syscall) · credit: Wikipedia contributors
